@@ -1,14 +1,16 @@
 import type { Project } from '@/types'
+import { ProjectMockupFrame } from './ProjectMockupFrame'
 
 export function ProjectVisual({ project, large = false }: { project: Project; large?: boolean }) {
   if (project.coverImageUrl) {
     return (
       <div className={`project-visual ${project.tone} ${large ? 'large' : ''} !p-0`}>
-        <img
-          src={project.coverImageUrl}
+        <ProjectMockupFrame
+          imageUrl={project.coverImageUrl}
           alt={project.name}
-          className="cover-zoom-img h-full w-full object-cover"
-          loading="lazy"
+          style={project.mockupStyle ?? 'none'}
+          projectName={project.name}
+          variant={large ? 'overview' : 'hero'}
         />
       </div>
     )

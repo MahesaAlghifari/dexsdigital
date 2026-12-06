@@ -26,6 +26,7 @@ function mapProjectRow(row: ProjectRow): Project {
     services: row.services,
     overview: row.overview,
     tone: row.tone,
+    mockupStyle: row.mockup_style ?? 'none',
     coverImageUrl: row.cover_image_url,
     scopeLabel: row.scope_label,
     overviewTitle: row.overview_title,

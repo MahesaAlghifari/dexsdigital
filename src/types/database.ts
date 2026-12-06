@@ -109,6 +109,7 @@ export interface Database {
           services: string
           overview: string
           tone: 'visual-blue' | 'visual-cream' | 'visual-navy' | 'visual-violet'
+          mockup_style: 'none' | 'slate-macbook' | 'studio-glass'
           cover_image_url: string | null
           scope_label: string | null
           overview_title: string | null
@@ -136,6 +137,7 @@ export interface Database {
           services: string
           overview: string
           tone?: 'visual-blue' | 'visual-cream' | 'visual-navy' | 'visual-violet'
+          mockup_style?: 'none' | 'slate-macbook' | 'studio-glass'
           cover_image_url?: string | null
           scope_label?: string | null
           overview_title?: string | null
@@ -163,6 +165,7 @@ export interface Database {
           services?: string
           overview?: string
           tone?: 'visual-blue' | 'visual-cream' | 'visual-navy' | 'visual-violet'
+          mockup_style?: 'none' | 'slate-macbook' | 'studio-glass'
           cover_image_url?: string | null
           scope_label?: string | null
           overview_title?: string | null

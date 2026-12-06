@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
+import dexsLogo from '@/assets/logo-dexs.png'
 import { hasSupabase, supabase } from '@/lib/supabase'
 import { signOutAdmin } from '@/services/adminAuthService'
 import { getAdminHeaderNotifications } from '@/services/adminService'
@@ -183,11 +184,10 @@ export function AdminLayout({ session }: { session: AdminSession }) {
           <div className="flex items-center justify-between gap-2 px-2 pb-6">
             <Link
               to="/admin"
-              className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap font-display text-lg leading-none font-extrabold tracking-[-0.04em] text-navy"
+              className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap"
+              aria-label="Dexs Digital Admin Home"
             >
-              <span>
-                DEXS <span className="font-semibold text-blue">DIGITAL</span>
-              </span>
+              <img src={dexsLogo} alt="DEXS DIGITAL" className="h-9 w-auto object-contain" />
               <span className="rounded-full bg-soft px-2.5 py-0.5 text-[10px] font-bold tracking-[0.08em] text-blue">
                 Admin
               </span>
@@ -342,7 +342,11 @@ export function AdminLayout({ session }: { session: AdminSession }) {
                     <div className="flex items-center justify-between border-b border-line/60 pb-3">
                       <div>
                         <p className="font-display text-sm font-bold text-navy">Recent Inquiries</p>
-                        <p className="text-[11px] text-slate">{notifications.newCount} new awaiting triage</p>
+                        <p className="text-[11px] text-slate">
+                          {notifications.newCount > 0
+                            ? `${notifications.newCount} new awaiting triage`
+                            : '0 new awaiting triage · latest history'}
+                        </p>
                       </div>
                       <span className="rounded-full bg-soft px-2.5 py-0.5 text-[11px] font-semibold text-blue">
                         Inbox
@@ -353,7 +357,9 @@ export function AdminLayout({ session }: { session: AdminSession }) {
                       <p className="py-6 text-center text-xs text-slate">No client inquiries yet.</p>
                     ) : (
                       <div className="my-2 space-y-1">
-                        {notifications.recentLeads.map((lead) => (
+                        {[...notifications.recentLeads]
+                          .sort((a, b) => (a.status === 'new' ? -1 : b.status === 'new' ? 1 : 0))
+                          .map((lead) => (
                           <Link
                             key={lead.id}
                             to={`/admin/leads?id=${lead.id}`}

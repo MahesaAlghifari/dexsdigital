@@ -1,5 +1,5 @@
 import { type FormEvent, useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard'
 import {
@@ -445,14 +445,14 @@ export default function AdminInsightsPage() {
                 <span>Duplicate</span>
               </button>
               {matchedInsight.status === 'published' && (
-                <a
-                  href={`/insights/${matchedInsight.slug}`}
+                <Link
+                  to={`/insights/${matchedInsight.slug}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={ADMIN_PILL_BTN_SECONDARY}
                 >
                   <span>View Live ↗</span>
-                </a>
+                </Link>
               )}
             </>
           }

@@ -5,6 +5,7 @@ import { usePageMeta } from '@/hooks/usePageMeta'
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard'
 import { deleteLead, listLeads, updateLead } from '@/services/adminService'
 import { exportLeadsToCsv } from '@/utils/exportLeads'
+import { buildWhatsAppUrl } from '@/utils/whatsapp'
 import type { AdminLead, LeadStatus } from '@/types'
 import { ArrowIcon } from '@/components/ui/ArrowIcon'
 import {
@@ -328,7 +329,7 @@ export default function AdminLeadsPage() {
             <thead>
               <tr className="border-b border-navy/30 bg-ice/70 text-[11px] uppercase">
                 <th className="p-2.5 font-semibold text-navy">Company &amp; Contact</th>
-                <th className="p-2.5 font-semibold text-navy">Service &amp; Budget</th>
+                <th className="p-2.5 font-semibold text-navy">Service</th>
                 <th className="p-2.5 font-semibold text-navy">Status</th>
                 <th className="p-2.5 font-semibold text-navy">Details &amp; Notes</th>
                 <th className="p-2.5 font-semibold text-navy">Date</th>
@@ -341,11 +342,10 @@ export default function AdminLeadsPage() {
                     <p className="font-semibold text-navy">{lead.company}</p>
                     <p className="text-slate">{lead.name}</p>
                     <p className="text-blue">{lead.email}</p>
-                    {lead.phone && <p className="text-slate">{lead.phone}</p>}
+                    <p className="text-slate">{lead.phone || '—'}</p>
                   </td>
                   <td className="p-2.5">
                     <p className="font-medium text-navy">{lead.service}</p>
-                    {lead.budget && <p className="text-slate">{lead.budget}</p>}
                   </td>
                   <td className="p-2.5 capitalize">{lead.status}</td>
                   <td className="max-w-xs p-2.5">
@@ -428,9 +428,28 @@ export default function AdminLeadsPage() {
                   </a>
                 </p>
               </div>
-              <span className="text-xs font-medium text-slate">
-                Received {new Date(matchedLead.createdAt).toLocaleString()}
-              </span>
+              <div className="flex flex-wrap items-center gap-2.5">
+                {(() => {
+                  const waUrl = buildWhatsAppUrl(
+                    matchedLead.phone,
+                    `Hi ${matchedLead.name}, following up on your ${matchedLead.service} inquiry for ${matchedLead.company} at Dexs Digital.`,
+                  )
+                  return waUrl ? (
+                    <a
+                      href={waUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full bg-emerald-600 px-4 text-xs font-semibold text-white transition hover:bg-emerald-700"
+                    >
+                      <span>WhatsApp</span>
+                      <AdminIcon name="external" className="h-3.5 w-3.5" />
+                    </a>
+                  ) : null
+                })()}
+                <span className="text-xs font-medium text-slate">
+                  Received {new Date(matchedLead.createdAt).toLocaleString()}
+                </span>
+              </div>
             </div>
 
             <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
@@ -440,11 +459,22 @@ export default function AdminLeadsPage() {
               </div>
               <div className="rounded-xl bg-ice/60 p-4">
                 <dt className="text-[11px] font-semibold text-slate">Phone / WhatsApp</dt>
-                <dd className="mt-1 break-all font-medium text-navy">{matchedLead.phone || '—'}</dd>
+                <dd className="mt-1 break-all font-medium text-navy">
+                  {matchedLead.phone ? (
+                    <a
+                      href={`tel:${matchedLead.phone.replace(/[^\d+]/g, '')}`}
+                      className="text-blue hover:underline"
+                    >
+                      {matchedLead.phone}
+                    </a>
+                  ) : (
+                    '—'
+                  )}
+                </dd>
               </div>
               <div className="rounded-xl bg-ice/60 p-4">
-                <dt className="text-[11px] font-semibold text-slate">{matchedLead.budget ? 'Budget Range' : 'Company'}</dt>
-                <dd className="mt-1 break-all font-medium text-navy">{matchedLead.budget || matchedLead.company}</dd>
+                <dt className="text-[11px] font-semibold text-slate">Company</dt>
+                <dd className="mt-1 break-all font-medium text-navy">{matchedLead.company}</dd>
               </div>
             </dl>
 
@@ -499,8 +529,8 @@ export default function AdminLeadsPage() {
                 <p className="mt-1 break-all font-medium text-navy">{matchedLead.phone || '—'}</p>
               </div>
               <div>
-                <p className="font-semibold text-slate uppercase">{matchedLead.budget ? 'Budget Range' : 'Company'}</p>
-                <p className="mt-1 break-all font-medium text-navy">{matchedLead.budget || matchedLead.company}</p>
+                <p className="font-semibold text-slate uppercase">Company</p>
+                <p className="mt-1 break-all font-medium text-navy">{matchedLead.company}</p>
               </div>
             </div>
 

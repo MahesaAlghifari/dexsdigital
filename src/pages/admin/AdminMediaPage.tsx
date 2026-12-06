@@ -24,9 +24,11 @@ function formatKb(bytes: number): string {
 
 function MediaAssetCard({
   item,
+  onPreview,
   onDelete,
 }: {
   item: AdminMediaItem
+  onPreview: (item: AdminMediaItem) => void
   onDelete: (item: AdminMediaItem) => Promise<void>
 }) {
   const { copied, copy } = useCopyFeedback()
@@ -34,9 +36,23 @@ function MediaAssetCard({
   return (
     <article className={`${ADMIN_CARD_CLASS} flex flex-col justify-between overflow-hidden`}>
       <div>
-        <div className="aspect-[16/10] w-full overflow-hidden bg-ice">
-          <img src={item.publicUrl} alt={item.name} className="h-full w-full object-cover" loading="lazy" />
-        </div>
+        <button
+          type="button"
+          onClick={() => onPreview(item)}
+          aria-label={`Preview ${item.name} in full size`}
+          className="group relative block aspect-[16/10] w-full overflow-hidden bg-ice text-left"
+        >
+          <img
+            src={item.publicUrl}
+            alt={item.name}
+            className="h-full w-full object-cover transition duration-200 group-hover:scale-[1.02]"
+            loading="lazy"
+          />
+          <span className="pointer-events-none absolute right-2.5 bottom-2.5 inline-flex items-center gap-1 rounded-full bg-navy/75 px-2.5 py-1 text-[10px] font-semibold text-white opacity-0 transition group-hover:opacity-100">
+            <AdminIcon name="eye" className="h-3 w-3" />
+            Preview
+          </span>
+        </button>
 
         <div className="space-y-2 p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -91,7 +107,8 @@ export default function AdminMediaPage() {
   const [uploading, setUploading] = useState(false)
   const [dragging, setDragging] = useState(false)
   const [pendingFile, setPendingFile] = useState<File | null>(null)
-  const [notice, setNotice] = useState<{ type: 'success' | 'error'; message: string } | null>(null)
+  const [previewItem, setPreviewItem] = useState<AdminMediaItem | null>(null)
+  const [notice, setNotice] = useState<{ type: 'success' | 'error' | 'info'; message: string } | null>(null)
 
   async function refreshMedia() {
     setLoading(true)
@@ -109,9 +126,20 @@ export default function AdminMediaPage() {
     void refreshMedia()
   }, [])
 
-  function handleFilePicked(file: File | undefined) {
+  useEffect(() => {
+    if (!previewItem) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setPreviewItem(null)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [previewItem])
+
+  function handleFilePicked(file: File | undefined, extraNotice?: string) {
     if (!file) return
-    setNotice(null)
+    setNotice(extraNotice ? { type: 'info', message: extraNotice } : null)
     const validationError = validateRawImageFile(file)
     if (validationError) {
       setNotice({ type: 'error', message: validationError })
@@ -141,9 +169,14 @@ export default function AdminMediaPage() {
   function handleDrop(event: DragEvent<HTMLDivElement>) {
     event.preventDefault()
     setDragging(false)
-    const dropped = event.dataTransfer.files?.[0]
+    const files = event.dataTransfer.files
+    const dropped = files?.[0]
     if (dropped) {
-      handleFilePicked(dropped)
+      const multiNote =
+        files.length > 1
+          ? `${files.length} files dropped — Media Library uploads one asset per action. Opening "${dropped.name}" in the editor.`
+          : undefined
+      handleFilePicked(dropped, multiNote)
     }
   }
 
@@ -214,7 +247,7 @@ export default function AdminMediaPage() {
               Drag &amp; drop an image into <code className="font-mono text-blue">{uploadFolder}/</code> or browse from device
             </p>
             <p className="mt-1 text-[11px] text-slate">
-              JPEG, PNG, WebP, AVIF · raw up to 15 MB · Auto-Compress WebP
+              JPEG, PNG, WebP, AVIF · raw up to 15 MB · Optimized WebP/JPEG
             </p>
           </div>
           <input
@@ -292,7 +325,7 @@ export default function AdminMediaPage() {
       ) : (
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {filtered.map((item) => (
-            <MediaAssetCard key={item.path} item={item} onDelete={handleDelete} />
+            <MediaAssetCard key={item.path} item={item} onPreview={setPreviewItem} onDelete={handleDelete} />
           ))}
         </div>
       )}
@@ -302,6 +335,46 @@ export default function AdminMediaPage() {
         onCancel={() => setPendingFile(null)}
         onConfirm={handleConfirmEditorUpload}
       />
+
+      {previewItem && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-navy/75 p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setPreviewItem(null)
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Full preview of ${previewItem.name}`}
+            className={`${ADMIN_CARD_CLASS} flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden shadow-2xl`}
+          >
+            <div className="flex items-center justify-between gap-3 border-b border-line/70 px-5 py-3.5">
+              <div className="min-w-0">
+                <p className="truncate font-display text-sm font-bold text-navy">{previewItem.name}</p>
+                <p className="text-[11px] text-slate">
+                  {previewItem.folder}/ · {formatKb(previewItem.sizeBytes)}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPreviewItem(null)}
+                aria-label="Close full preview"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-slate hover:bg-ice hover:text-navy"
+              >
+                <AdminIcon name="close" />
+              </button>
+            </div>
+            <div className="flex flex-1 items-center justify-center overflow-auto bg-ice/60 p-4">
+              <img
+                src={previewItem.publicUrl}
+                alt={previewItem.name}
+                className="max-h-[72vh] w-auto max-w-full rounded-xl object-contain"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

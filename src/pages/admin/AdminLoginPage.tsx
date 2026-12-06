@@ -1,5 +1,6 @@
 import { type FormEvent, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import dexsLogo from '@/assets/logo-dexs.png'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { hasSupabase } from '@/lib/supabase'
 import { getVerifiedAdminSession, signInAdmin } from '@/services/adminAuthService'
@@ -71,14 +72,13 @@ export default function AdminLoginPage() {
 
   return (
     <div className="flex min-h-screen flex-col justify-between bg-ice px-4 py-8 sm:px-8">
-      <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4">
+      <header className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 sm:gap-4">
         <Link
           to="/"
-          className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap font-display text-lg font-extrabold tracking-[-0.04em] text-navy"
+          className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap"
+          aria-label="Dexs Digital Website"
         >
-          <span>
-            DEXS <span className="font-semibold text-blue">DIGITAL</span>
-          </span>
+          <img src={dexsLogo} alt="DEXS DIGITAL" className="h-9 w-auto object-contain" />
           <span className="rounded-full bg-soft px-2.5 py-0.5 text-[10px] font-bold tracking-[0.08em] text-blue">
             Admin
           </span>

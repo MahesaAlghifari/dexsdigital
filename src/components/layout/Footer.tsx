@@ -88,11 +88,27 @@ export function Footer({ settings, inert = false }: { settings: SiteSettings; in
           </span>
           {activeLegal.length > 0 && (
             <span className="flex flex-wrap gap-5">
-              {activeLegal.map((item) => (
-                <Link key={item.label} to={item.href} className="inline-flex min-h-11 items-center hover:text-white">
-                  {item.label}
-                </Link>
-              ))}
+              {activeLegal.map((item) =>
+                /^https?:\/\//i.test(item.href) ? (
+                  <a
+                    key={`${item.label}-${item.href}`}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center hover:text-white"
+                  >
+                    {item.label}
+                  </a>
+                ) : (
+                  <Link
+                    key={`${item.label}-${item.href}`}
+                    to={item.href}
+                    className="inline-flex min-h-11 items-center hover:text-white"
+                  >
+                    {item.label}
+                  </Link>
+                ),
+              )}
             </span>
           )}
         </div>

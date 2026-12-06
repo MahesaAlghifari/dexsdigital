@@ -17,6 +17,7 @@ const STATIC_ENTRIES: PaletteItem[] = [
   { id: 'nav-leads', title: 'Leads & Inquiries', subtitle: 'Client submissions & CSV/PDF export', group: 'Navigation', icon: 'leads', to: '/admin/leads' },
   { id: 'nav-projects', title: 'Projects', subtitle: 'Portfolio work & case studies', group: 'Navigation', icon: 'projects', to: '/admin/projects' },
   { id: 'nav-insights', title: 'Insights', subtitle: 'Editorial articles & blocks', group: 'Navigation', icon: 'insights', to: '/admin/insights' },
+  { id: 'nav-pages', title: 'Page Content', subtitle: 'Headlines, offerings & page sections', group: 'Navigation', icon: 'pages', to: '/admin/pages' },
   { id: 'nav-media', title: 'Media Library', subtitle: 'Supabase Storage image assets', group: 'Navigation', icon: 'media', to: '/admin/media' },
   { id: 'nav-settings', title: 'Site Settings', subtitle: 'Brand, navigation links & SEO', group: 'System', icon: 'settings', to: '/admin/settings' },
   { id: 'page-home', title: 'Page: Home', subtitle: 'Landing hero, principles & steps (/)', group: 'Pages', icon: 'pages', to: '/admin/pages?slug=home' },

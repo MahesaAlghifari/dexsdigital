@@ -1,4 +1,5 @@
 import { useLoaderData } from 'react-router'
+import { HOME_APPROACH_HIGHLIGHTS_DEFAULT, HOME_SELECTED_WORK_DEFAULT } from '@/data/services'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import type { HomeData, Project } from '@/types'
 import { ArrowIcon } from '@/components/ui/ArrowIcon'
@@ -10,36 +11,18 @@ import { SectionTitle } from '@/components/ui/SectionTitle'
 import { HomeHero } from '@/components/work/HomeHero'
 import { ProjectCard } from '@/components/work/ProjectCard'
 
-const APPROACH_HIGHLIGHTS = [
-  {
-    title: 'Strategy First',
-    description: 'Every engagement begins with commercial goals and clear buyer positioning.',
-    icon: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="9" />
-        <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
-      </svg>
-    ),
-  },
-  {
-    title: 'Built for Speed & UX',
-    description: 'Modern, lightweight digital experiences crafted to convert across every screen.',
-    icon: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
-      </svg>
-    ),
-  },
-  {
-    title: 'Within 1x24 Hours Reply',
-    description: 'Direct communication, structured milestones, and transparent reporting.',
-    icon: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="9" />
-        <path d="M12 7v5l3 2" />
-      </svg>
-    ),
-  },
+const APPROACH_ICONS = [
+  <svg key="compass" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="9" />
+    <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+  </svg>,
+  <svg key="bolt" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
+  </svg>,
+  <svg key="clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v5l3 2" />
+  </svg>,
 ]
 
 const SERVICE_PANEL_TAGS: Record<'blue' | 'pale', string[]> = {
@@ -52,6 +35,11 @@ export default function HomePage() {
   const { home, projects } = useLoaderData() as { home: HomeData; projects: Project[] }
   const featured = projects.filter((project) => project.isFeaturedHome)
   const selected = (featured.length > 0 ? featured : projects).slice(0, 3)
+  const approachHighlights =
+    home.approachHighlights && home.approachHighlights.length > 0
+      ? home.approachHighlights
+      : HOME_APPROACH_HIGHLIGHTS_DEFAULT
+  const selectedWork = home.selectedWork?.title ? home.selectedWork : HOME_SELECTED_WORK_DEFAULT
 
   return (
     <>
@@ -76,13 +64,13 @@ export default function HomePage() {
           </div>
 
           <div className="space-y-4">
-            {APPROACH_HIGHLIGHTS.map((item) => (
+            {approachHighlights.map((item, idx) => (
               <div
-                key={item.title}
+                key={`${item.title}-${idx}`}
                 className="flex items-start gap-4 rounded-3xl border border-line/50 bg-ice p-5 transition duration-200 hover:shadow-xs sm:p-6"
               >
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-soft text-blue">
-                  {item.icon}
+                  {APPROACH_ICONS[idx % APPROACH_ICONS.length]}
                 </span>
                 <div>
                   <h3 className="font-display text-lg font-bold text-navy">{item.title}</h3>
@@ -178,7 +166,7 @@ export default function HomePage() {
       {selected.length > 0 && (
         <section className="shell py-20 lg:py-[130px]">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-            <SectionTitle eyebrow="SELECTED WORK" title="Good work speaks through results." />
+            <SectionTitle eyebrow={selectedWork.eyebrow} title={selectedWork.title} />
             <Button to="/work" variant="outline" className="shrink-0">
               View All Work <ArrowIcon />
             </Button>

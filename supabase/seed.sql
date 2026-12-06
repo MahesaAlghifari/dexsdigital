@@ -128,9 +128,9 @@ VALUES
   'services',
   '{
     "hero": {
-      "eyebrow": "SERVICES",
-      "title": "Digital solutions designed around business growth.",
-      "text": "From high-performing websites to strategic advertising campaigns, we help businesses build stronger digital foundations and achieve measurable outcomes."
+      "eyebrow": "OUR SERVICES",
+      "title": "Web Development & Performance Marketing",
+      "text": "Two focused disciplines built to clarify your message, attract qualified demand, and drive measurable growth."
     },
     "offerings": [
       {

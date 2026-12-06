@@ -1,5 +1,7 @@
 export type ProjectTone = 'visual-blue' | 'visual-cream' | 'visual-navy' | 'visual-violet'
 
+export type ProjectMockupStyle = 'none' | 'slate-macbook' | 'studio-glass'
+
 export type ProjectCategory = 'Web Development' | 'Performance Marketing' | 'Digital Experience'
 
 export type ProjectStackKey =
@@ -111,6 +113,7 @@ export interface Project {
   services: string
   overview: string
   tone: ProjectTone
+  mockupStyle?: ProjectMockupStyle
   coverImageUrl?: string | null
   scopeLabel?: string | null
   overviewTitle?: string | null
@@ -218,6 +221,7 @@ export interface HomeData {
     title: string
     text: string
   }
+  approachHighlights?: Array<{ title: string; description: string }>
   whatWeDo: {
     eyebrow: string
     title: string
@@ -231,6 +235,10 @@ export interface HomeData {
       variant: 'blue' | 'pale'
     }>
   }
+  selectedWork?: {
+    eyebrow: string
+    title: string
+  }
   whyDexs: {
     eyebrow: string
     titleLines: [string, string]
@@ -239,15 +247,41 @@ export interface HomeData {
   processSteps: ProcessStep[]
 }
 
+export interface ServiceDeliveryStep {
+  number: string
+  title: string
+  description: string
+  tags: string[]
+  showcaseHeadline: string
+  showcaseDetail: string
+  imageUrl?: string | null
+  gradientClass?: string
+}
+
+export interface ServicePlanItem {
+  name: string
+  cadence: string
+  summary: string
+  features: string[]
+  to: string
+  featured?: boolean
+}
+
+export interface ServiceConnectedGrowthBlock {
+  eyebrow: string
+  title: string
+  text: string
+  nodes: Array<{ title: string; subtitle: string }>
+}
+
 export interface ServicesOverviewData {
   hero: { eyebrow: string; title: string; text: string }
   offerings: ServiceOffering[]
-  connectedGrowth: {
-    eyebrow: string
-    title: string
-    text: string
-    nodes: Array<{ title: string; subtitle: string }>
-  }
+  connectedGrowth: ServiceConnectedGrowthBlock
+  connectedGrowthByCategory?: Record<'web' | 'marketing', ServiceConnectedGrowthBlock>
+  processByCategory?: Record<'web' | 'marketing', ServiceDeliveryStep[]>
+  plansByCategory?: Record<'web' | 'marketing', ServicePlanItem[]>
+  portfolioProof?: { eyebrow: string; title: string; ctaLabel: string }
   showcaseImageUrl?: string | null
   showcaseCaption?: string
   ctaTitle: string
@@ -257,7 +291,10 @@ export interface AboutData {
   hero: { eyebrow: string; title: string; text: string }
   whoWeAre: { eyebrow: string; title: string; text: string }
   mission: { eyebrow: string; title: string; text: string }
+  showcaseImageUrl?: string | null
+  showcaseImageAlt?: string
   philosophy: { eyebrow: string; title: string; items: PrincipleItem[] }
+  capabilitiesHeading?: { eyebrow: string; title: string }
   capabilities: string[]
 }
 
@@ -343,6 +380,7 @@ export interface AdminProject {
   services: string
   overview: string
   tone: ProjectTone
+  mockupStyle?: ProjectMockupStyle
   coverImageUrl: string | null
   scopeLabel?: string | null
   overviewTitle?: string | null
@@ -371,6 +409,7 @@ export interface AdminProjectInput {
   services: string
   overview: string
   tone: ProjectTone
+  mockupStyle?: ProjectMockupStyle
   coverImageUrl: string | null
   scopeLabel?: string | null
   overviewTitle?: string | null

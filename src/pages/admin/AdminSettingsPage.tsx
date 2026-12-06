@@ -1,11 +1,11 @@
-import { type FormEvent, useEffect, useState } from 'react'
+import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { SITE_SETTINGS } from '@/data/site'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard'
 import { getAdminSiteSettings, saveSiteSettings } from '@/services/adminService'
 import type { SiteSettings } from '@/types'
-import { formatWhatsAppDisplay } from '@/utils/whatsapp'
+import { formatWhatsAppDisplay, normalizeWhatsAppNumber } from '@/utils/whatsapp'
 import { ArrowIcon } from '@/components/ui/ArrowIcon'
 import {
   ADMIN_CARD_CLASS,
@@ -20,8 +20,14 @@ import {
 
 const DEFAULT_SETTINGS: SiteSettings = {
   ...SITE_SETTINGS,
-  workDisclaimer: 'All work shown is fictional concept work created to demonstrate our approach.',
   robotsIndex: false,
+}
+
+function normalizeSettingsForComparison(data: SiteSettings): SiteSettings {
+  return {
+    ...data,
+    whatsappNumber: normalizeWhatsAppNumber(data.whatsappNumber),
+  }
 }
 
 function cloneSettings(data: SiteSettings): SiteSettings {
@@ -54,7 +60,7 @@ function ReadOnlyLinksCard({
       ) : (
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           {items.map((item, idx) => (
-            <div key={idx} className="flex items-center justify-between gap-3 rounded-xl bg-ice/70 px-4 py-3">
+            <div key={`${item.label}-${item.url}-${idx}`} className="flex items-center justify-between gap-3 rounded-xl bg-ice/70 px-4 py-3">
               <span className="text-sm font-semibold text-navy">{item.label || 'Untitled'}</span>
               <span className="truncate font-mono text-xs text-slate">{item.url || '—'}</span>
             </div>
@@ -70,21 +76,50 @@ function LinkArrayCard({
   title,
   items,
   urlKey,
+  urlPlaceholder,
+  helper,
   onChange,
 }: {
   badge: string
   title: string
   items: Array<{ label: string; url: string }>
   urlKey: 'to' | 'href'
+  urlPlaceholder?: string
+  helper?: string
   onChange: (next: Array<{ label: string; url: string }>) => void
 }) {
+  const seqRef = useRef(0)
+  const keysRef = useRef<string[]>([])
+
+  while (keysRef.current.length < items.length) {
+    keysRef.current.push(`link-${++seqRef.current}`)
+  }
+  if (keysRef.current.length > items.length) {
+    keysRef.current = keysRef.current.slice(0, items.length)
+  }
+
   function move(index: number, dir: -1 | 1) {
     const target = index + dir
     if (target < 0 || target >= items.length) return
+    const nextKeys = [...keysRef.current]
+    const [movedKey] = nextKeys.splice(index, 1)
+    nextKeys.splice(target, 0, movedKey)
+    keysRef.current = nextKeys
+
     const copy = [...items]
     const [item] = copy.splice(index, 1)
     copy.splice(target, 0, item)
     onChange(copy)
+  }
+
+  function addItem() {
+    keysRef.current = [...keysRef.current, `link-${++seqRef.current}`]
+    onChange([...items, { label: '', url: urlKey === 'to' ? '/' : '' }])
+  }
+
+  function removeItem(index: number) {
+    keysRef.current = keysRef.current.filter((_, i) => i !== index)
+    onChange(items.filter((_, i) => i !== index))
   }
 
   return (
@@ -93,19 +128,19 @@ function LinkArrayCard({
         <div>
           <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">{badge}</span>
           <h2 className="mt-3 font-display text-lg font-bold text-navy">{title}</h2>
+          {helper && <p className="mt-1 text-xs text-slate">{helper}</p>}
         </div>
-        <button
-          type="button"
-          onClick={() => onChange([...items, { label: '', url: urlKey === 'to' ? '/' : '' }])}
-          className={ADMIN_PILL_BTN_SECONDARY}
-        >
+        <button type="button" onClick={addItem} className={ADMIN_PILL_BTN_SECONDARY}>
           + Add Link
         </button>
       </div>
 
       <div className="space-y-3">
         {items.map((item, idx) => (
-          <div key={idx} className="grid grid-cols-1 gap-3 rounded-xl border border-line/50 bg-ice/60 p-4 sm:grid-cols-[1fr_1fr_auto]">
+          <div
+            key={keysRef.current[idx] ?? `fallback-${idx}`}
+            className="grid grid-cols-1 gap-3 rounded-xl border border-line/50 bg-ice/60 p-4 sm:grid-cols-[1fr_1fr_auto]"
+          >
             <input
               aria-label={`${title} item ${idx + 1} label`}
               value={item.label}
@@ -117,7 +152,7 @@ function LinkArrayCard({
               aria-label={`${title} item ${idx + 1} ${urlKey}`}
               value={item.url}
               onChange={(e) => onChange(items.map((x, i) => (i === idx ? { ...x, url: e.target.value } : x)))}
-              placeholder={urlKey === 'to' ? '/path' : 'https://... (optional)'}
+              placeholder={urlPlaceholder ?? (urlKey === 'to' ? '/path' : 'https://... (optional)')}
               className={ADMIN_INPUT_CLASS}
             />
             <div className="flex gap-1.5">
@@ -141,7 +176,7 @@ function LinkArrayCard({
               </button>
               <button
                 type="button"
-                onClick={() => onChange(items.filter((_, i) => i !== idx))}
+                onClick={() => removeItem(idx)}
                 className="inline-flex min-h-11 items-center rounded-full border border-danger/35 bg-white px-4 text-xs font-semibold text-danger hover:border-danger"
               >
                 Remove
@@ -167,7 +202,11 @@ export default function AdminSettingsPage() {
 
   const rawMode = searchParams.get('mode')
   const isEditing = rawMode === 'edit'
-  const isDirty = isEditing && !loading && hydratedEdit && JSON.stringify(form) !== JSON.stringify(savedSettings)
+  const isDirty =
+    isEditing &&
+    !loading &&
+    hydratedEdit &&
+    JSON.stringify(normalizeSettingsForComparison(form)) !== JSON.stringify(normalizeSettingsForComparison(savedSettings))
   const unsavedGuard = useUnsavedChangesGuard(isDirty)
 
   useEffect(() => {
@@ -227,7 +266,8 @@ export default function AdminSettingsPage() {
     setSaving(true)
     setNotice(null)
     try {
-      const saved = await saveSiteSettings(form)
+      const normalizedForm = normalizeSettingsForComparison(form)
+      const saved = await saveSiteSettings(normalizedForm)
       setSavedSettings(saved)
       setForm(cloneSettings(saved))
       setHydratedEdit(false)
@@ -297,17 +337,9 @@ export default function AdminSettingsPage() {
                   <p className="text-[11px] font-semibold uppercase tracking-wide text-slate">Response Time Text</p>
                   <p className="mt-1 text-sm text-navy">{savedSettings.responseTimeText}</p>
                 </div>
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-slate">Copyright Start Year</p>
-                  <p className="mt-1 text-sm text-navy">{savedSettings.copyrightStartYear}</p>
-                </div>
                 <div className="sm:col-span-2">
                   <p className="text-[11px] font-semibold uppercase tracking-wide text-slate">Footer Brand Tagline</p>
                   <p className="mt-1 text-sm leading-relaxed text-navy">{savedSettings.tagline}</p>
-                </div>
-                <div className="sm:col-span-2">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-slate">Work Portfolio Disclaimer</p>
-                  <p className="mt-1 text-sm text-slate">{savedSettings.workDisclaimer || '—'}</p>
                 </div>
               </div>
             </section>
@@ -330,8 +362,8 @@ export default function AdminSettingsPage() {
               </div>
               <p className="text-xs leading-relaxed text-slate">
                 {savedSettings.robotsIndex
-                  ? 'Public pages allow search engine indexing (index, follow).'
-                  : 'Currently set to noindex, nofollow (recommended while prototype placeholder content is active).'}
+                  ? 'Runtime meta allows indexing (index, follow). Ensure build env VITE_ALLOW_INDEXING=true so static index.html and robots.txt match.'
+                  : 'Runtime meta is set to noindex, nofollow (recommended during preview; keep VITE_ALLOW_INDEXING=false in build).'}
               </p>
             </section>
 
@@ -427,10 +459,11 @@ export default function AdminSettingsPage() {
                   placeholder="6281200000000"
                   value={form.whatsappNumber ?? ''}
                   onChange={(e) => setForm((p) => ({ ...p, whatsappNumber: e.target.value }))}
+                  onBlur={() => setForm((p) => ({ ...p, whatsappNumber: normalizeWhatsAppNumber(p.whatsappNumber) }))}
                   className={ADMIN_INPUT_CLASS}
                 />
                 <span className="text-[11px] text-slate">
-                  Gunakan format kode negara tanpa + (contoh: 6281234567890). Kosongkan untuk menyembunyikan tombol WhatsApp.
+                  Use country code without +, e.g. 6281234567890. Leave blank to hide WhatsApp buttons.
                 </span>
               </div>
 
@@ -448,7 +481,7 @@ export default function AdminSettingsPage() {
                 />
               </div>
 
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-2 sm:col-span-2">
                 <label htmlFor="set-response" className="text-xs font-semibold text-navy">
                   Response Time Text
                 </label>
@@ -457,19 +490,6 @@ export default function AdminSettingsPage() {
                   required
                   value={form.responseTimeText}
                   onChange={(e) => setForm((p) => ({ ...p, responseTimeText: e.target.value }))}
-                  className={ADMIN_INPUT_CLASS}
-                />
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <label htmlFor="set-year" className="text-xs font-semibold text-navy">
-                  Copyright Start Year
-                </label>
-                <input
-                  id="set-year"
-                  type="number"
-                  value={form.copyrightStartYear}
-                  onChange={(e) => setForm((p) => ({ ...p, copyrightStartYear: Number(e.target.value) || 2025 }))}
                   className={ADMIN_INPUT_CLASS}
                 />
               </div>
@@ -485,18 +505,6 @@ export default function AdminSettingsPage() {
                   value={form.tagline}
                   onChange={(e) => setForm((p) => ({ ...p, tagline: e.target.value }))}
                   className={ADMIN_TEXTAREA_CLASS}
-                />
-              </div>
-
-              <div className="flex flex-col gap-2 sm:col-span-2">
-                <label htmlFor="set-disclaimer" className="text-xs font-semibold text-navy">
-                  Work Portfolio Disclaimer
-                </label>
-                <input
-                  id="set-disclaimer"
-                  value={form.workDisclaimer ?? ''}
-                  onChange={(e) => setForm((p) => ({ ...p, workDisclaimer: e.target.value }))}
-                  className={ADMIN_INPUT_CLASS}
                 />
               </div>
             </div>
@@ -520,12 +528,12 @@ export default function AdminSettingsPage() {
               </label>
               {form.robotsIndex ? (
                 <AdminNotice
-                  type="error"
-                  message="Warning: Search engine indexing is ENABLED. Also update index.html and public/robots.txt before production go-live if static crawlers bypass JS."
+                  type="warning"
+                  message="Runtime meta allows indexing (index, follow). Static crawlers read index.html and robots.txt from build time — set VITE_ALLOW_INDEXING=true on production deploy to fully enable indexing."
                 />
               ) : (
                 <p className="text-xs text-slate">
-                  Currently set to `noindex, nofollow` (recommended while prototype placeholder content is active).
+                  Runtime meta is set to `noindex, nofollow` (recommended while in preview; keep `VITE_ALLOW_INDEXING=false` at build time).
                 </p>
               )}
             </div>
@@ -569,6 +577,8 @@ export default function AdminSettingsPage() {
             badge="07 · Legal"
             title="Legal Links"
             urlKey="href"
+            urlPlaceholder="/privacy-policy or https://..."
+            helper="Supports internal routes (e.g. /privacy-policy, /terms) or external URLs (https://...)."
             items={form.legalLinks.map((x) => ({ label: x.label, url: x.href }))}
             onChange={(list) =>
               setForm((p) => ({ ...p, legalLinks: list.map((x) => ({ label: x.label, href: x.url })) }))

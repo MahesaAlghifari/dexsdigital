@@ -106,10 +106,10 @@ export default function AdminOverviewPage() {
 
   const modules = [
     { num: '01', title: 'Leads Pipeline', desc: 'Triage new client submissions & CSV/PDF.', to: '/admin/leads' },
-    { num: '02', title: 'Portfolio Work', desc: 'Case studies, covers & 6-part narratives.', to: '/admin/projects' },
+    { num: '02', title: 'Portfolio Work', desc: 'Case studies, covers & process stages.', to: '/admin/projects' },
     { num: '03', title: 'Insights Blog', desc: 'Structured articles & reading blocks.', to: '/admin/insights' },
     { num: '04', title: 'Media Library', desc: 'Supabase Storage asset manager.', to: '/admin/media' },
-    { num: '05', title: 'Page Content', desc: 'Headlines, services & FAQs across routes.', to: '/admin/pages' },
+    { num: '05', title: 'Page Content', desc: 'Headlines, offerings & page sections.', to: '/admin/pages' },
     { num: '06', title: 'Site Settings', desc: 'Navigation, footer links & SEO toggle.', to: '/admin/settings' },
   ]
 

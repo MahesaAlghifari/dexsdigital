@@ -20,6 +20,10 @@ export default function AboutPage() {
   const siteSettings = (useRouteLoaderData('root') as SiteSettings | undefined) ?? SITE_SETTINGS
   const whatsappUrl = buildWhatsAppUrl(siteSettings.whatsappNumber, siteSettings.whatsappMessage)
   const whatsappDisplay = formatWhatsAppDisplay(siteSettings.whatsappNumber)
+  const capHeading = data.capabilitiesHeading?.title
+    ? data.capabilitiesHeading
+    : { eyebrow: 'OUR CAPABILITIES', title: 'Strategy through execution.' }
+  const customShowcaseUrl = data.showcaseImageUrl?.trim() || null
 
   return (
     <>
@@ -49,14 +53,23 @@ export default function AboutPage() {
           </Reveal>
         </div>
 
-        <div className="mt-8 aspect-[21/9] min-h-[220px] overflow-hidden rounded-3xl bg-ice shadow-md sm:min-h-[320px] lg:mt-10">
-          <HeroPicture
-            alt="Dexs Digital creative studio workspace"
-            sizes="(max-width: 1280px) 100vw, 1280px"
-            className="h-full w-full object-cover object-[center_52%]"
-            loading="eager"
-            fetchPriority="auto"
-          />
+        <div className="mt-8 aspect-[16/9] w-full overflow-hidden rounded-3xl bg-ice shadow-md sm:aspect-[21/9] lg:mt-10">
+          {customShowcaseUrl ? (
+            <img
+              src={customShowcaseUrl}
+              alt={data.showcaseImageAlt?.trim() || 'Dexs Digital creative studio workspace'}
+              className="h-full w-full object-cover object-center"
+              loading="eager"
+            />
+          ) : (
+            <HeroPicture
+              alt={data.showcaseImageAlt?.trim() || 'Dexs Digital creative studio workspace'}
+              sizes="(max-width: 1280px) 100vw, 1280px"
+              className="h-full w-full object-cover object-[center_52%]"
+              loading="eager"
+              fetchPriority="auto"
+            />
+          )}
         </div>
       </section>
 
@@ -77,7 +90,7 @@ export default function AboutPage() {
       </section>
 
       <section className="shell py-16 lg:py-24">
-        <SectionTitle eyebrow="OUR CAPABILITIES" title="Strategy through execution." />
+        <SectionTitle eyebrow={capHeading.eyebrow} title={capHeading.title} />
         <FeatureList items={data.capabilities} columns={2} />
       </section>
 

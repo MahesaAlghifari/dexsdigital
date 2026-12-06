@@ -1,4 +1,30 @@
-import type { HomeData, ServicesOverviewData } from '@/types'
+import type {
+  HomeData,
+  ServiceConnectedGrowthBlock,
+  ServiceDeliveryStep,
+  ServicePlanItem,
+  ServicesOverviewData,
+} from '@/types'
+
+export const HOME_APPROACH_HIGHLIGHTS_DEFAULT: Array<{ title: string; description: string }> = [
+  {
+    title: 'Strategy First',
+    description: 'Every engagement begins with commercial goals and clear buyer positioning.',
+  },
+  {
+    title: 'Built for Speed & UX',
+    description: 'Modern, lightweight digital experiences crafted to convert across every screen.',
+  },
+  {
+    title: 'Within 1x24 Hours Reply',
+    description: 'Direct communication, structured milestones, and transparent reporting.',
+  },
+]
+
+export const HOME_SELECTED_WORK_DEFAULT = {
+  eyebrow: 'SELECTED WORK',
+  title: 'Good work speaks through results.',
+}
 
 export const HOME_DATA: HomeData = {
   hero: {
@@ -21,6 +47,7 @@ export const HOME_DATA: HomeData = {
     title: 'Great digital experiences start with the right strategy.',
     text: "We bring strategy, design, and performance together to create digital solutions that don't just look good — they work.",
   },
+  approachHighlights: HOME_APPROACH_HIGHLIGHTS_DEFAULT,
   whatWeDo: {
     eyebrow: 'WHAT WE DO',
     title: 'Two capabilities. One growth objective.',
@@ -45,6 +72,7 @@ export const HOME_DATA: HomeData = {
       },
     ],
   },
+  selectedWork: HOME_SELECTED_WORK_DEFAULT,
   whyDexs: {
     eyebrow: 'WHY DEXS',
     titleLines: ['More than execution.', 'A strategic approach to growth.'],
@@ -62,11 +90,208 @@ export const HOME_DATA: HomeData = {
   ],
 }
 
+export const SERVICES_CONNECTED_GROWTH_DEFAULT: Record<'web' | 'marketing', ServiceConnectedGrowthBlock> = {
+  web: {
+    eyebrow: 'CONNECTED ARCHITECTURE',
+    title: 'Every page engineered to convert.',
+    text: 'Research, visual clarity, and fast front-end engineering reinforce each other so visitors understand your offer and take action.',
+    nodes: [
+      { title: 'STRATEGY', subtitle: 'Clear buyer journeys' },
+      { title: 'DESIGN & BUILD', subtitle: 'Fast, responsive interfaces' },
+      { title: 'OWNERSHIP', subtitle: 'Easy admin dashboard control' },
+    ],
+  },
+  marketing: {
+    eyebrow: 'CONNECTED FUNNEL',
+    title: 'Every campaign tuned around qualified demand.',
+    text: 'Targeting, creative testing, and conversion landing pages work together to lower acquisition cost and scale returns.',
+    nodes: [
+      { title: 'DEMAND', subtitle: 'High-intent targeting' },
+      { title: 'LANDING ALIGNMENT', subtitle: 'Consistent message & CRO' },
+      { title: 'SCALE', subtitle: 'Measured ROAS improvement' },
+    ],
+  },
+}
+
+export const SERVICES_PROCESS_DEFAULT: Record<'web' | 'marketing', ServiceDeliveryStep[]> = {
+  web: [
+    {
+      number: '01',
+      title: 'Discovery & Structure',
+      description: 'Align business goals, buyer needs, and page hierarchy before visual work starts.',
+      tags: ['Sitemap', 'Goal Alignment'],
+      showcaseHeadline: 'User journeys & conversion architecture mapped upfront.',
+      showcaseDetail: 'Clear page hierarchy and buyer priorities structured before pixels are drawn.',
+      imageUrl: null,
+      gradientClass: 'from-[#0f172a] via-[#172554] to-[#245bdb]',
+    },
+    {
+      number: '02',
+      title: 'UI & UX Design',
+      description: 'Craft clean responsive layouts so visitors trust your offer on every device.',
+      tags: ['Wireframes', 'Visual System'],
+      showcaseHeadline: 'Modern interfaces built for readability and credibility.',
+      showcaseDetail: 'Interactive screen systems tested across desktop and mobile viewports.',
+      imageUrl: null,
+      gradientClass: 'from-[#111827] via-[#1e3a8a] to-[#3b82f6]',
+    },
+    {
+      number: '03',
+      title: 'Build & Launch',
+      description: 'Fast engineering paired with intuitive admin dashboard updates and verified live QA.',
+      tags: ['Responsive Build', 'Live QA'],
+      showcaseHeadline: 'Production-grade code paired with self-serve admin tools.',
+      showcaseDetail: 'Speed optimization, HTTPS verification, and cross-device QA prior to launch.',
+      imageUrl: null,
+      gradientClass: 'from-[#0b132b] via-[#1d4ed8] to-[#2563eb]',
+    },
+    {
+      number: '04',
+      title: 'Handover & Growth',
+      description: 'Visual user manual and analytics setup so your team scales content freely.',
+      tags: ['User Manual', 'Analytics Setup'],
+      showcaseHeadline: 'Complete visual documentation for full team autonomy.',
+      showcaseDetail: 'Walkthrough guides and live analytics configured for ongoing iterations.',
+      imageUrl: null,
+      gradientClass: 'from-[#172554] via-[#1e40af] to-[#0284c7]',
+    },
+  ],
+  marketing: [
+    {
+      number: '01',
+      title: 'Funnel & Audit',
+      description: 'Map customer intent, buying triggers, and conversion tracking accurately.',
+      tags: ['Audience Map', 'Tracking Audit'],
+      showcaseHeadline: 'Audience segments and clean event tracking diagnosed first.',
+      showcaseDetail: 'Pinpointing conversion leaks and commercial search intent prior to media spend.',
+      imageUrl: null,
+      gradientClass: 'from-[#1e1b4b] via-[#312e81] to-[#6344f5]',
+    },
+    {
+      number: '02',
+      title: 'Campaign Strategy',
+      description: 'Structure ad budgets around qualified leads rather than vanity clicks.',
+      tags: ['Channel Plan', 'Keyword & Hooks'],
+      showcaseHeadline: 'Disciplined media plans centered on unit economics.',
+      showcaseDetail: 'Keyword intent clusters, Meta audience hooks, and offer-to-funnel allocation.',
+      imageUrl: null,
+      gradientClass: 'from-[#0f172a] via-[#3b0764] to-[#7b61ff]',
+    },
+    {
+      number: '03',
+      title: 'Creatives & Launch',
+      description: 'Pair ad visuals directly with dedicated landing pages for seamless conversion.',
+      tags: ['Ad Creatives', 'Landing Sync'],
+      showcaseHeadline: 'Aligned social creatives matched directly with offer pages.',
+      showcaseDetail: 'Consistent promise from ad impression to checkout or lead submission.',
+      imageUrl: null,
+      gradientClass: 'from-[#172554] via-[#4c1d95] to-[#6366f1]',
+    },
+    {
+      number: '04',
+      title: 'Optimize & Scale',
+      description: 'Review weekly conversion signals, cut waste, and scale winning funnels.',
+      tags: ['ROAS Tuning', 'Monthly Insights'],
+      showcaseHeadline: 'Clear weekly visual insights and disciplined budget scaling.',
+      showcaseDetail: 'Doubling down on top-converting angles while protecting blended CPA.',
+      imageUrl: null,
+      gradientClass: 'from-[#111827] via-[#4338ca] to-[#245bdb]',
+    },
+  ],
+}
+
+export const SERVICES_PLANS_DEFAULT: Record<'web' | 'marketing', ServicePlanItem[]> = {
+  web: [
+    {
+      name: 'Starter Landing Site',
+      cadence: 'Focused One-Page',
+      summary: 'High-converting campaign or company landing page built fast for immediate credibility.',
+      features: [
+        'Custom responsive layout',
+        'Mobile-first speed optimization',
+        'Lead & WhatsApp integration',
+        'Basic SEO metadata setup',
+      ],
+      to: '/contact?service=Web+Development',
+    },
+    {
+      name: 'Business Growth Website',
+      cadence: 'Most Popular · Full Site',
+      summary: 'Multi-page brand website designed to explain your value clearly and capture inbound leads.',
+      features: [
+        'Custom UI & UX design system',
+        'Responsive multi-page development',
+        'Admin Dashboard integration',
+        'Visual user manual & handover',
+      ],
+      to: '/contact?service=Web+Development',
+      featured: true,
+    },
+    {
+      name: 'Custom Web Platform',
+      cadence: 'Scale & Web App',
+      summary: 'Tailored interactive web applications with structured databases and custom workflows.',
+      features: [
+        'Full-stack architecture & API',
+        'Role-based Admin Dashboard tools',
+        'Analytics & event instrumentation',
+        'Post-launch technical support',
+      ],
+      to: '/contact?service=Web+Development',
+    },
+  ],
+  marketing: [
+    {
+      name: 'Channel Launch',
+      cadence: 'Focused Foundation',
+      summary: 'Clean setup of your first paid acquisition channel with verified tracking and offer alignment.',
+      features: [
+        'Pixel, GA4 & conversion audit',
+        'Meta or Google Search setup',
+        'Core audience & keyword structure',
+        'Initial campaign performance report',
+      ],
+      to: '/contact?service=Performance+Marketing',
+    },
+    {
+      name: 'Performance Growth',
+      cadence: 'Most Popular · Retainer',
+      summary: 'Ongoing multi-channel paid acquisition and creative testing tailored around ROAS and CPA.',
+      features: [
+        'Meta Ads & Google Search management',
+        'Dedicated offer page alignment',
+        'Weekly creative & bid testing',
+        'Visual monthly playbook & reporting',
+      ],
+      to: '/contact?service=Performance+Marketing',
+      featured: true,
+    },
+    {
+      name: 'Full-Funnel Scale',
+      cadence: 'Growth Partnership',
+      summary: 'Combined paid media scaling, landing page CRO sprints, and cross-channel attribution.',
+      features: [
+        'Cross-channel demand expansion',
+        'Dedicated CRO landing sprints',
+        'Server-side conversion tracking',
+        'Weekly executive growth reviews',
+      ],
+      to: '/contact?service=Both+Services',
+    },
+  ],
+}
+
+export const SERVICES_PORTFOLIO_PROOF_DEFAULT = {
+  eyebrow: 'PORTFOLIO PROOF',
+  title: 'Want to see these processes applied to real engagements?',
+  ctaLabel: 'View Project',
+}
+
 export const SERVICES_OVERVIEW: ServicesOverviewData = {
   hero: {
-    eyebrow: 'SERVICES',
-    title: 'Digital solutions designed around business growth.',
-    text: 'From high-performing websites to strategic advertising campaigns, we help businesses build stronger digital foundations and achieve measurable outcomes.',
+    eyebrow: 'OUR SERVICES',
+    title: 'Web Development & Performance Marketing',
+    text: 'Two focused disciplines built to clarify your message, attract qualified demand, and drive measurable growth.',
   },
   offerings: [
     {
@@ -112,5 +337,9 @@ export const SERVICES_OVERVIEW: ServicesOverviewData = {
       { title: 'OPTIMIZATION', subtitle: 'Measured improvement' },
     ],
   },
+  connectedGrowthByCategory: SERVICES_CONNECTED_GROWTH_DEFAULT,
+  processByCategory: SERVICES_PROCESS_DEFAULT,
+  plansByCategory: SERVICES_PLANS_DEFAULT,
+  portfolioProof: SERVICES_PORTFOLIO_PROOF_DEFAULT,
   ctaTitle: "Let's design a smarter path to growth.",
 }

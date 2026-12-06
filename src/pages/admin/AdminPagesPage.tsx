@@ -1,8 +1,17 @@
 import { type FormEvent, useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { ABOUT_DATA } from '@/data/about'
 import { CONTACT_DATA } from '@/data/contact'
-import { HOME_DATA, SERVICES_OVERVIEW } from '@/data/services'
+import {
+  HOME_APPROACH_HIGHLIGHTS_DEFAULT,
+  HOME_DATA,
+  HOME_SELECTED_WORK_DEFAULT,
+  SERVICES_CONNECTED_GROWTH_DEFAULT,
+  SERVICES_OVERVIEW,
+  SERVICES_PLANS_DEFAULT,
+  SERVICES_PORTFOLIO_PROOF_DEFAULT,
+  SERVICES_PROCESS_DEFAULT,
+} from '@/data/services'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard'
 import { listPageContents, savePageContent } from '@/services/adminService'
@@ -23,6 +32,7 @@ import {
   ADMIN_TEXTAREA_CLASS,
   AdminDetailActionBar,
   AdminIcon,
+  AdminImageField,
   AdminNotice,
   AdminUnsavedChangesDialog,
 } from '@/components/admin/AdminUi'
@@ -49,7 +59,7 @@ function getHeroSummary(slug: PageContentSlug, data: Record<string, unknown>): {
   if (slug === 'home') {
     const h = (data as unknown as HomeData).hero
     return {
-      eyebrow: `${h.code} · ${h.tag}`.trim(),
+      eyebrow: h.tag,
       title: `${h.titlePrefix} ${h.titleEmphasis}`.trim(),
       summary: h.description,
     }
@@ -255,14 +265,162 @@ function LinesEditor({
   )
 }
 
+function ServicesCategorySelector({
+  value,
+  onChange,
+}: {
+  value: 'web' | 'marketing'
+  onChange: (next: 'web' | 'marketing') => void
+}) {
+  return (
+    <div className="flex flex-wrap gap-2" role="tablist" aria-label="Select service discipline">
+      {[
+        { key: 'web' as const, label: 'Web Development' },
+        { key: 'marketing' as const, label: 'Performance Marketing' },
+      ].map((tab) => {
+        const active = value === tab.key
+        return (
+          <button
+            key={tab.key}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            onClick={() => onChange(tab.key)}
+            className={`inline-flex min-h-11 items-center rounded-full px-4 text-xs font-semibold transition ${
+              active ? 'bg-navy text-white shadow-xs' : 'bg-ice text-slate hover:bg-soft/60 hover:text-navy'
+            }`}
+          >
+            {tab.label}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+function getOfferingIndexForCategory(offerings: ServicesOverviewData['offerings'], cat: 'web' | 'marketing'): number {
+  const idx = offerings.findIndex((item) =>
+    cat === 'marketing'
+      ? item.eyebrow.toLowerCase().includes('marketing')
+      : !item.eyebrow.toLowerCase().includes('marketing'),
+  )
+  return idx >= 0 ? idx : cat === 'marketing' ? Math.min(1, offerings.length - 1) : 0
+}
+
+function ReadOnlyServicesDetail({ data }: { data: ServicesOverviewData }) {
+  const [cat, setCat] = useState<'web' | 'marketing'>('web')
+  const offIdx = getOfferingIndexForCategory(data.offerings, cat)
+  const offering = data.offerings[offIdx] ?? data.offerings[0]
+  const connected = data.connectedGrowthByCategory?.[cat] ?? SERVICES_CONNECTED_GROWTH_DEFAULT[cat]
+  const steps = data.processByCategory?.[cat]?.length
+    ? data.processByCategory[cat]
+    : SERVICES_PROCESS_DEFAULT[cat]
+  const plans = data.plansByCategory?.[cat]?.length ? data.plansByCategory[cat] : SERVICES_PLANS_DEFAULT[cat]
+  const proof = data.portfolioProof?.title ? data.portfolioProof : SERVICES_PORTFOLIO_PROOF_DEFAULT
+
+  return (
+    <div className="space-y-6">
+      <DetailSectionCard badge="01 · Hero" title={data.hero.title}>
+        <DetailField label="Eyebrow" value={data.hero.eyebrow} />
+        <DetailField label="Lead Paragraph" value={data.hero.text} />
+      </DetailSectionCard>
+
+      <div className={`${ADMIN_CARD_CLASS} flex flex-wrap items-center justify-between gap-3 p-4 sm:px-6`}>
+        <span className="text-xs font-semibold text-navy">Inspecting Category:</span>
+        <ServicesCategorySelector value={cat} onChange={setCat} />
+      </div>
+
+      {offering && (
+        <DetailSectionCard badge="02 · Offering" title={offering.title}>
+          <DetailField label="Description" value={offering.description} />
+          <DetailBadgeList label="Features" items={offering.features} />
+        </DetailSectionCard>
+      )}
+
+      <DetailSectionCard badge="03 · Connected Growth" title={connected.title}>
+        <DetailField label="Eyebrow" value={connected.eyebrow} />
+        <DetailField label="Body Copy" value={connected.text} />
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+          {connected.nodes.map((node, idx) => (
+            <div key={`${node.title}-${idx}`} className="rounded-xl bg-ice/70 p-4">
+              <p className="font-display text-sm font-bold text-navy">{node.title}</p>
+              <p className="mt-1 text-xs text-slate">{node.subtitle}</p>
+            </div>
+          ))}
+        </div>
+      </DetailSectionCard>
+
+      <DetailSectionCard badge="04 · How We Deliver" title="Process Milestones & Visual Showcase">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {steps.map((step) => (
+            <div key={step.number} className="space-y-2 rounded-xl bg-ice/70 p-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex rounded-full bg-white px-2.5 py-0.5 font-display text-xs font-bold text-blue">
+                  Step {step.number}
+                </span>
+                <span className="text-[11px] font-medium text-slate">
+                  {step.imageUrl ? 'Custom Image Set' : 'Project/Gradient Fallback'}
+                </span>
+              </div>
+              <h3 className="font-display text-sm font-bold text-navy">{step.title}</h3>
+              <p className="text-xs text-slate">{step.description}</p>
+              <p className="text-xs font-semibold text-navy">{step.showcaseHeadline}</p>
+              {step.imageUrl && (
+                <img
+                  src={step.imageUrl}
+                  alt={step.title}
+                  className="mt-2 aspect-video w-full rounded-lg object-cover"
+                  loading="lazy"
+                />
+              )}
+            </div>
+          ))}
+        </div>
+      </DetailSectionCard>
+
+      <DetailSectionCard badge="05 · View Plan" title="Engagement Plan Cards">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          {plans.map((plan, idx) => (
+            <div key={`${plan.name}-${idx}`} className="space-y-2 rounded-xl bg-ice/70 p-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold text-blue uppercase">{plan.cadence}</span>
+                {plan.featured && (
+                  <span className="rounded-full bg-soft px-2 py-0.5 text-[10px] font-bold text-blue">Featured</span>
+                )}
+              </div>
+              <h3 className="font-display text-base font-bold text-navy">{plan.name}</h3>
+              <p className="text-xs text-slate">{plan.summary}</p>
+              <DetailBadgeList label="Included Features" items={plan.features} />
+            </div>
+          ))}
+        </div>
+      </DetailSectionCard>
+
+      <DetailSectionCard badge="06 · Proof & CTA" title={proof.title}>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <DetailField label="Proof Eyebrow" value={proof.eyebrow} />
+          <DetailField label="Proof Button" value={proof.ctaLabel} />
+        </div>
+        <DetailField label="Page CTA Headline" value={data.ctaTitle} />
+      </DetailSectionCard>
+    </div>
+  )
+}
+
 function ReadOnlyPageDetail({ slug, data }: { slug: PageContentSlug; data: Record<string, unknown> }) {
   if (slug === 'home') {
     const d = data as unknown as HomeData
+    const highlights =
+      d.approachHighlights && d.approachHighlights.length > 0
+        ? d.approachHighlights
+        : HOME_APPROACH_HIGHLIGHTS_DEFAULT
+    const selectedWork = d.selectedWork?.title ? d.selectedWork : HOME_SELECTED_WORK_DEFAULT
+
     return (
       <div className="space-y-6">
         <DetailSectionCard badge="01 · Hero" title="Home Hero">
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            <DetailField label="Kicker" value={`${d.hero.code} · ${d.hero.tag}`} />
+            <DetailField label="Kicker Tag" value={d.hero.tag} />
             <DetailField label="Headline" value={`${d.hero.titlePrefix} ${d.hero.titleEmphasis}`} />
             <DetailField label="Primary CTA" value={`${d.hero.primaryCta.label} (${d.hero.primaryCta.to})`} />
             <DetailField label="Secondary CTA" value={`${d.hero.secondaryCta.label} (${d.hero.secondaryCta.to})`} />
@@ -270,15 +428,45 @@ function ReadOnlyPageDetail({ slug, data }: { slug: PageContentSlug; data: Recor
           <DetailField label="Hero Description" value={d.hero.description} />
         </DetailSectionCard>
 
-        <DetailSectionCard badge="02 · Approach" title="Approach Intro">
+        <DetailSectionCard badge="02 · Approach" title="Approach Intro & Highlights">
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <DetailField label="Index Label" value={d.intro.index} />
             <DetailField label="Title" value={d.intro.title} />
           </div>
           <DetailField label="Body Copy" value={d.intro.text} />
+          <div className="grid grid-cols-1 gap-4 border-t border-line/60 pt-4 md:grid-cols-3">
+            {highlights.map((item, idx) => (
+              <div key={`${item.title}-${idx}`} className="space-y-1.5 rounded-xl bg-ice/70 p-4">
+                <h3 className="font-display text-sm font-bold text-navy">{item.title}</h3>
+                <p className="text-xs leading-relaxed text-slate">{item.description}</p>
+              </div>
+            ))}
+          </div>
         </DetailSectionCard>
 
-        <DetailSectionCard badge="03 · Principles" title={d.whyDexs.titleLines.join(' ')}>
+        <DetailSectionCard badge="03 · What We Do" title={d.whatWeDo.title}>
+          <DetailField label="Eyebrow" value={d.whatWeDo.eyebrow} />
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            {d.whatWeDo.panels.map((panel) => (
+              <div key={panel.number} className="space-y-2 rounded-xl bg-ice/70 p-5">
+                <span className="inline-flex rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-blue">
+                  {panel.number} · {panel.eyebrow}
+                </span>
+                <h3 className="font-display text-base font-bold text-navy">{panel.titleLines.join(' ')}</h3>
+                <p className="text-xs leading-relaxed text-slate">{panel.description}</p>
+                <p className="font-mono text-[11px] text-blue">
+                  {panel.linkLabel} → {panel.to}
+                </p>
+              </div>
+            ))}
+          </div>
+        </DetailSectionCard>
+
+        <DetailSectionCard badge="04 · Selected Work" title={selectedWork.title}>
+          <DetailField label="Eyebrow" value={selectedWork.eyebrow} />
+        </DetailSectionCard>
+
+        <DetailSectionCard badge="05 · Principles" title={d.whyDexs.titleLines.join(' ')}>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {d.whyDexs.principles.map((p) => (
               <div key={p.number} className="space-y-2 rounded-xl bg-ice/70 p-5">
@@ -292,7 +480,7 @@ function ReadOnlyPageDetail({ slug, data }: { slug: PageContentSlug; data: Recor
           </div>
         </DetailSectionCard>
 
-        <DetailSectionCard badge="04 · Process" title="Process Steps">
+        <DetailSectionCard badge="06 · Process" title="Process Steps">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {d.processSteps.map((step) => (
               <div key={step.number} className="space-y-1.5 rounded-xl bg-ice/70 p-5">
@@ -310,39 +498,15 @@ function ReadOnlyPageDetail({ slug, data }: { slug: PageContentSlug; data: Recor
   }
 
   if (slug === 'services') {
-    const d = data as unknown as ServicesOverviewData
-    return (
-      <div className="space-y-6">
-        <DetailSectionCard badge="01 · Hero" title={d.hero.title}>
-          <DetailField label="Eyebrow" value={d.hero.eyebrow} />
-          <DetailField label="Lead Paragraph" value={d.hero.text} />
-        </DetailSectionCard>
-
-        <DetailSectionCard badge="02 · Offerings" title="Service Offerings">
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-            {d.offerings.map((off) => (
-              <div key={off.number} className="space-y-3 rounded-xl bg-ice/70 p-5">
-                <span className="inline-flex rounded-full bg-white px-2.5 py-0.5 font-display text-xs font-bold text-blue">
-                  Offering {off.number}
-                </span>
-                <h3 className="font-display text-base font-bold text-navy">{off.title}</h3>
-                <p className="text-xs leading-relaxed text-slate">{off.description}</p>
-                <DetailBadgeList label="Features" items={off.features} />
-              </div>
-            ))}
-          </div>
-        </DetailSectionCard>
-
-        <DetailSectionCard badge="03 · Connected Growth" title={d.connectedGrowth.title}>
-          <DetailField label="Body Copy" value={d.connectedGrowth.text} />
-          <DetailField label="CTA Headline" value={d.ctaTitle} />
-        </DetailSectionCard>
-      </div>
-    )
+    return <ReadOnlyServicesDetail data={data as unknown as ServicesOverviewData} />
   }
 
   if (slug === 'about') {
     const d = data as unknown as AboutData
+    const capHeading = d.capabilitiesHeading?.title
+      ? d.capabilitiesHeading
+      : { eyebrow: 'OUR CAPABILITIES', title: 'Strategy through execution.' }
+
     return (
       <div className="space-y-6">
         <DetailSectionCard badge="01 · Hero" title={d.hero.title}>
@@ -350,7 +514,7 @@ function ReadOnlyPageDetail({ slug, data }: { slug: PageContentSlug; data: Recor
           <DetailField label="Lead Paragraph" value={d.hero.text} />
         </DetailSectionCard>
 
-        <DetailSectionCard badge="02 · Identity & Mission" title="Studio Narrative">
+        <DetailSectionCard badge="02 · Identity & Mission" title="Studio Narrative & Showcase">
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             <div className="space-y-2 rounded-xl bg-ice/70 p-5">
               <span className="inline-flex rounded-full bg-white px-2.5 py-0.5 text-xs font-bold text-blue">WHO WE ARE</span>
@@ -363,6 +527,19 @@ function ReadOnlyPageDetail({ slug, data }: { slug: PageContentSlug; data: Recor
               <p className="text-xs leading-relaxed text-slate">{d.mission.text}</p>
             </div>
           </div>
+          {d.showcaseImageUrl ? (
+            <div className="space-y-2 border-t border-line/60 pt-4">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate">Custom Studio Showcase Image</p>
+              <img
+                src={d.showcaseImageUrl}
+                alt={d.showcaseImageAlt || 'Dexs Digital creative studio workspace'}
+                className="aspect-[21/9] w-full max-w-2xl rounded-2xl object-cover"
+                loading="lazy"
+              />
+            </div>
+          ) : (
+            <DetailField label="Studio Showcase Visual" value="Using built-in studio hero artwork fallback" />
+          )}
         </DetailSectionCard>
 
         <DetailSectionCard badge="03 · Philosophy" title={d.philosophy.title}>
@@ -376,7 +553,8 @@ function ReadOnlyPageDetail({ slug, data }: { slug: PageContentSlug; data: Recor
           </div>
         </DetailSectionCard>
 
-        <DetailSectionCard badge="04 · Capabilities" title="Studio Capabilities">
+        <DetailSectionCard badge="04 · Capabilities" title={capHeading.title}>
+          <DetailField label="Capabilities Eyebrow" value={capHeading.eyebrow} />
           <DetailBadgeList label="Capabilities" items={d.capabilities} />
         </DetailSectionCard>
       </div>
@@ -391,18 +569,351 @@ function ReadOnlyPageDetail({ slug, data }: { slug: PageContentSlug; data: Recor
         <DetailField label="Lead Paragraph" value={d.hero.text} />
       </DetailSectionCard>
 
+      <AdminNotice
+        type="info"
+        message="Global Contact Email, WhatsApp number, and Response Time are served primarily from Site Settings (/admin/settings). The sidebar values below act as page-level copy & fallback."
+      />
+
       <DetailSectionCard badge="02 · Sidebar & Form Options" title={d.side.heading}>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <DetailField label="Contact Email" value={d.side.email} />
-          <DetailField label="Response Time" value={d.side.responseTime} />
+          <DetailField label="Fallback Contact Email" value={d.side.email} />
+          <DetailField label="Fallback Response Time" value={d.side.responseTime} />
         </div>
         <DetailField label="Sidebar Description" value={d.side.description} />
-        <div className="grid grid-cols-1 gap-5 border-t border-line/60 pt-4 sm:grid-cols-2">
+        <div className="border-t border-line/60 pt-4">
           <DetailBadgeList label="Service Options" items={d.serviceOptions} />
-          <DetailBadgeList label="Budget Ranges" items={d.budgetRanges} />
         </div>
       </DetailSectionCard>
     </div>
+  )
+}
+
+function ServicesEditorSection({
+  data,
+  onChange,
+}: {
+  data: ServicesOverviewData
+  onChange: (next: ServicesOverviewData) => void
+}) {
+  const [cat, setCat] = useState<'web' | 'marketing'>('web')
+  const offIdx = getOfferingIndexForCategory(data.offerings, cat)
+  const offering = data.offerings[offIdx] ?? data.offerings[0]
+
+  const connectedByCat = data.connectedGrowthByCategory ?? SERVICES_CONNECTED_GROWTH_DEFAULT
+  const activeConnected = connectedByCat[cat] ?? SERVICES_CONNECTED_GROWTH_DEFAULT[cat]
+
+  const processByCat = data.processByCategory ?? SERVICES_PROCESS_DEFAULT
+  const activeSteps = processByCat[cat]?.length ? processByCat[cat] : SERVICES_PROCESS_DEFAULT[cat]
+
+  const plansByCat = data.plansByCategory ?? SERVICES_PLANS_DEFAULT
+  const activePlans = plansByCat[cat]?.length ? plansByCat[cat] : SERVICES_PLANS_DEFAULT[cat]
+
+  const proof = data.portfolioProof ?? SERVICES_PORTFOLIO_PROOF_DEFAULT
+
+  function updateConnected(patch: Partial<typeof activeConnected>) {
+    onChange({
+      ...data,
+      connectedGrowthByCategory: {
+        ...connectedByCat,
+        [cat]: { ...activeConnected, ...patch },
+      },
+    })
+  }
+
+  function updateStep(stepIdx: number, patch: Partial<(typeof activeSteps)[number]>) {
+    const nextSteps = activeSteps.map((s, idx) => (idx === stepIdx ? { ...s, ...patch } : s))
+    onChange({
+      ...data,
+      processByCategory: {
+        ...processByCat,
+        [cat]: nextSteps,
+      },
+    })
+  }
+
+  function updatePlan(planIdx: number, patch: Partial<(typeof activePlans)[number]>) {
+    const nextPlans = activePlans.map((p, idx) => (idx === planIdx ? { ...p, ...patch } : p))
+    onChange({
+      ...data,
+      plansByCategory: {
+        ...plansByCat,
+        [cat]: nextPlans,
+      },
+    })
+  }
+
+  return (
+    <>
+      <StandardHeroCard prefix="svc" hero={data.hero} onChange={(hero) => onChange({ ...data, hero })} />
+
+      <div className={`${ADMIN_CARD_CLASS} flex flex-wrap items-center justify-between gap-3 p-4 sm:px-6`}>
+        <div>
+          <p className="text-xs font-semibold text-navy">Editing Discipline</p>
+          <p className="text-[11px] text-slate">
+            Switch between Web Development &amp; Performance Marketing to edit Offerings, Connected Growth, Process Steps &amp; Plans.
+          </p>
+        </div>
+        <ServicesCategorySelector value={cat} onChange={setCat} />
+      </div>
+
+      {offering && (
+        <section className={`${ADMIN_CARD_CLASS} space-y-4 p-6 sm:p-8`}>
+          <div>
+            <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">
+              02 · Offering ({cat === 'web' ? 'Web Development' : 'Performance Marketing'})
+            </span>
+            <h2 className="mt-3 font-display text-lg font-bold text-navy">Service Offering</h2>
+          </div>
+          <FieldInput
+            id={`svc-off-t-${cat}`}
+            label="Title"
+            value={offering.title}
+            onChange={(title) =>
+              onChange({
+                ...data,
+                offerings: data.offerings.map((o, idx) => (idx === offIdx ? { ...o, title } : o)),
+              })
+            }
+          />
+          <FieldInput
+            id={`svc-off-d-${cat}`}
+            label="Description"
+            value={offering.description}
+            onChange={(description) =>
+              onChange({
+                ...data,
+                offerings: data.offerings.map((o, idx) => (idx === offIdx ? { ...o, description } : o)),
+              })
+            }
+            multiline
+          />
+          <LinesEditor
+            id={`svc-off-f-${cat}`}
+            label="Features"
+            items={offering.features}
+            onChange={(features) =>
+              onChange({
+                ...data,
+                offerings: data.offerings.map((o, idx) => (idx === offIdx ? { ...o, features } : o)),
+              })
+            }
+          />
+        </section>
+      )}
+
+      <section className={`${ADMIN_CARD_CLASS} space-y-5 p-6 sm:p-8`}>
+        <div>
+          <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">
+            03 · Connected Growth ({cat === 'web' ? 'Web Architecture' : 'Connected Funnel'})
+          </span>
+          <h2 className="mt-3 font-display text-lg font-bold text-navy">Connected Growth Section</h2>
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <FieldInput
+            id={`svc-cg-eye-${cat}`}
+            label="Eyebrow"
+            value={activeConnected.eyebrow}
+            onChange={(eyebrow) => updateConnected({ eyebrow })}
+          />
+          <FieldInput
+            id={`svc-cg-title-${cat}`}
+            label="Title"
+            value={activeConnected.title}
+            onChange={(title) => updateConnected({ title })}
+          />
+        </div>
+        <FieldInput
+          id={`svc-cg-text-${cat}`}
+          label="Body Copy"
+          value={activeConnected.text}
+          onChange={(text) => updateConnected({ text })}
+          multiline
+        />
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          {activeConnected.nodes.map((node, nIdx) => (
+            <div key={`${cat}-node-${nIdx}`} className="space-y-3 rounded-xl border border-line/50 bg-ice/60 p-4">
+              <span className="inline-flex rounded-full bg-white px-2.5 py-0.5 font-display text-xs font-bold text-blue">
+                Node 0{nIdx + 1}
+              </span>
+              <FieldInput
+                id={`svc-cg-nt-${cat}-${nIdx}`}
+                label="Title"
+                value={node.title}
+                onChange={(title) =>
+                  updateConnected({
+                    nodes: activeConnected.nodes.map((it, i) => (i === nIdx ? { ...it, title } : it)),
+                  })
+                }
+              />
+              <FieldInput
+                id={`svc-cg-ns-${cat}-${nIdx}`}
+                label="Subtitle"
+                value={node.subtitle}
+                onChange={(subtitle) =>
+                  updateConnected({
+                    nodes: activeConnected.nodes.map((it, i) => (i === nIdx ? { ...it, subtitle } : it)),
+                  })
+                }
+              />
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className={`${ADMIN_CARD_CLASS} space-y-5 p-6 sm:p-8`}>
+        <div>
+          <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">
+            04 · How We Deliver ({cat === 'web' ? 'Web Development' : 'Performance Marketing'})
+          </span>
+          <h2 className="mt-3 font-display text-lg font-bold text-navy">Delivery Steps &amp; Visual Showcase</h2>
+        </div>
+        <div className="space-y-5">
+          {activeSteps.map((step, sIdx) => (
+            <div key={`${cat}-step-${step.number}-${sIdx}`} className="space-y-4 rounded-2xl border border-line/50 bg-ice/60 p-5">
+              <span className="inline-flex rounded-full bg-white px-2.5 py-0.5 font-display text-xs font-bold text-blue">
+                Step {step.number}
+              </span>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <FieldInput
+                  id={`svc-step-t-${cat}-${sIdx}`}
+                  label="Step Title"
+                  value={step.title}
+                  onChange={(title) => updateStep(sIdx, { title })}
+                />
+                <FieldInput
+                  id={`svc-step-hl-${cat}-${sIdx}`}
+                  label="Showcase Headline"
+                  value={step.showcaseHeadline}
+                  onChange={(showcaseHeadline) => updateStep(sIdx, { showcaseHeadline })}
+                />
+              </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <FieldInput
+                  id={`svc-step-d-${cat}-${sIdx}`}
+                  label="Circle Step Description"
+                  value={step.description}
+                  onChange={(description) => updateStep(sIdx, { description })}
+                  multiline
+                />
+                <FieldInput
+                  id={`svc-step-sd-${cat}-${sIdx}`}
+                  label="Showcase Detail"
+                  value={step.showcaseDetail}
+                  onChange={(showcaseDetail) => updateStep(sIdx, { showcaseDetail })}
+                  multiline
+                />
+              </div>
+              <LinesEditor
+                id={`svc-step-tags-${cat}-${sIdx}`}
+                label="Pill Tags"
+                items={step.tags}
+                onChange={(tags) => updateStep(sIdx, { tags })}
+              />
+              <AdminImageField
+                id={`svc-step-img-${cat}-${sIdx}`}
+                label={`Step ${step.number} Showcase Image (Optional)`}
+                value={step.imageUrl ?? null}
+                folder="pages"
+                defaultAspect="16:9"
+                onChange={(url) => updateStep(sIdx, { imageUrl: url })}
+              />
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className={`${ADMIN_CARD_CLASS} space-y-5 p-6 sm:p-8`}>
+        <div>
+          <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">
+            05 · View Plan ({cat === 'web' ? 'Web Development' : 'Performance Marketing'})
+          </span>
+          <h2 className="mt-3 font-display text-lg font-bold text-navy">Engagement Plan Cards</h2>
+        </div>
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+          {activePlans.map((plan, pIdx) => (
+            <div key={`${cat}-plan-${pIdx}`} className="space-y-3 rounded-2xl border border-line/50 bg-ice/60 p-5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex rounded-full bg-white px-2.5 py-0.5 font-display text-xs font-bold text-blue">
+                  Plan 0{pIdx + 1}
+                </span>
+                <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-navy">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(plan.featured)}
+                    onChange={(e) => updatePlan(pIdx, { featured: e.target.checked })}
+                    className="h-4 w-4 accent-blue"
+                  />
+                  Featured
+                </label>
+              </div>
+              <FieldInput
+                id={`svc-plan-name-${cat}-${pIdx}`}
+                label="Plan Name"
+                value={plan.name}
+                onChange={(name) => updatePlan(pIdx, { name })}
+              />
+              <FieldInput
+                id={`svc-plan-cad-${cat}-${pIdx}`}
+                label="Cadence Badge"
+                value={plan.cadence}
+                onChange={(cadence) => updatePlan(pIdx, { cadence })}
+              />
+              <FieldInput
+                id={`svc-plan-sum-${cat}-${pIdx}`}
+                label="Summary"
+                value={plan.summary}
+                onChange={(summary) => updatePlan(pIdx, { summary })}
+                multiline
+              />
+              <LinesEditor
+                id={`svc-plan-feat-${cat}-${pIdx}`}
+                label="Plan Features"
+                items={plan.features}
+                onChange={(features) => updatePlan(pIdx, { features })}
+              />
+              <FieldInput
+                id={`svc-plan-to-${cat}-${pIdx}`}
+                label="CTA Target Route"
+                value={plan.to}
+                onChange={(to) => updatePlan(pIdx, { to })}
+              />
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className={`${ADMIN_CARD_CLASS} space-y-4 p-6 sm:p-8`}>
+        <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">
+          06 · Portfolio Proof &amp; CTA
+        </span>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <FieldInput
+            id="svc-proof-eye"
+            label="Proof Eyebrow"
+            value={proof.eyebrow}
+            onChange={(eyebrow) => onChange({ ...data, portfolioProof: { ...proof, eyebrow } })}
+          />
+          <FieldInput
+            id="svc-proof-cta"
+            label="Proof Button Label"
+            value={proof.ctaLabel}
+            onChange={(ctaLabel) => onChange({ ...data, portfolioProof: { ...proof, ctaLabel } })}
+          />
+        </div>
+        <FieldInput
+          id="svc-proof-title"
+          label="Portfolio Proof Title"
+          value={proof.title}
+          onChange={(title) => onChange({ ...data, portfolioProof: { ...proof, title } })}
+        />
+        <FieldInput
+          id="svc-cta"
+          label="Page CTA Headline"
+          value={data.ctaTitle}
+          onChange={(ctaTitle) => onChange({ ...data, ctaTitle })}
+        />
+      </section>
+    </>
   )
 }
 
@@ -565,7 +1076,7 @@ export default function AdminPagesPage() {
       <div className="space-y-6">
         <div className={`${ADMIN_CARD_CLASS} flex flex-wrap items-center justify-between gap-3 p-4 sm:px-6`}>
           <div>
-            <p className="text-sm font-semibold text-navy">6 Public Pages Managed via Supabase</p>
+            <p className="text-sm font-semibold text-navy">{PAGE_TABS.length} Public Pages Managed via Supabase</p>
             <p className="mt-0.5 text-xs text-slate">Select any page card below to inspect live copy before editing.</p>
           </div>
           <span className="inline-flex rounded-full bg-soft px-3 py-1 text-xs font-semibold text-blue">
@@ -639,15 +1150,15 @@ export default function AdminPagesPage() {
           editAriaLabel={`Edit ${validTab.label} page content`}
           onEdit={() => openEdit(activeSlug)}
           extraActions={
-            <a
-              href={validTab.publicPath}
+            <Link
+              to={validTab.publicPath}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className={ADMIN_PILL_BTN_SECONDARY}
             >
               <AdminIcon name="eye" />
               <span>Preview Route</span>
-            </a>
+            </Link>
           }
         />
 
@@ -718,6 +1229,12 @@ export default function AdminPagesPage() {
           <div className="space-y-6">
             {activeSlug === 'home' && (() => {
               const d = draftData as unknown as HomeData
+              const highlights =
+                d.approachHighlights && d.approachHighlights.length > 0
+                  ? d.approachHighlights
+                  : HOME_APPROACH_HIGHLIGHTS_DEFAULT
+              const selectedWork = d.selectedWork ?? HOME_SELECTED_WORK_DEFAULT
+
               return (
                 <>
                   <section className={`${ADMIN_CARD_CLASS} space-y-5 p-6 sm:p-8`}>
@@ -726,8 +1243,9 @@ export default function AdminPagesPage() {
                       <h2 className="mt-3 font-display text-lg font-bold text-navy">Home Hero</h2>
                     </div>
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                      <FieldInput id="h-code" label="Kicker Code" value={d.hero.code} onChange={(code) => updateDraft({ ...d, hero: { ...d.hero, code } })} />
-                      <FieldInput id="h-tag" label="Kicker Tag" value={d.hero.tag} onChange={(tag) => updateDraft({ ...d, hero: { ...d.hero, tag } })} />
+                      <div className="sm:col-span-2">
+                        <FieldInput id="h-tag" label="Kicker Tag" value={d.hero.tag} onChange={(tag) => updateDraft({ ...d, hero: { ...d.hero, tag } })} />
+                      </div>
                       <FieldInput id="h-tp" label="Title Prefix" value={d.hero.titlePrefix} onChange={(titlePrefix) => updateDraft({ ...d, hero: { ...d.hero, titlePrefix } })} />
                       <FieldInput id="h-te" label="Title Emphasis" value={d.hero.titleEmphasis} onChange={(titleEmphasis) => updateDraft({ ...d, hero: { ...d.hero, titleEmphasis } })} />
                       <FieldInput id="h-cta1" label="Primary CTA Label" value={d.hero.primaryCta.label} onChange={(label) => updateDraft({ ...d, hero: { ...d.hero, primaryCta: { ...d.hero.primaryCta, label } } })} />
@@ -739,16 +1257,195 @@ export default function AdminPagesPage() {
                   <section className={`${ADMIN_CARD_CLASS} space-y-5 p-6 sm:p-8`}>
                     <div>
                       <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">02 · Approach</span>
-                      <h2 className="mt-3 font-display text-lg font-bold text-navy">Approach Intro</h2>
+                      <h2 className="mt-3 font-display text-lg font-bold text-navy">Approach Intro &amp; Highlights</h2>
                     </div>
                     <FieldInput id="h-intro-idx" label="Index Label" value={d.intro.index} onChange={(index) => updateDraft({ ...d, intro: { ...d.intro, index } })} />
                     <FieldInput id="h-intro-title" label="Title" value={d.intro.title} onChange={(title) => updateDraft({ ...d, intro: { ...d.intro, title } })} />
                     <FieldInput id="h-intro-text" label="Body" value={d.intro.text} onChange={(text) => updateDraft({ ...d, intro: { ...d.intro, text } })} multiline />
+                    <div className="grid grid-cols-1 gap-4 border-t border-line/60 pt-4 md:grid-cols-3">
+                      {highlights.map((item, idx) => (
+                        <div key={`h-app-hl-${idx}`} className="space-y-3 rounded-xl border border-line/50 bg-ice/60 p-4">
+                          <span className="inline-flex rounded-full bg-white px-2.5 py-0.5 font-display text-xs font-bold text-blue">
+                            Card 0{idx + 1}
+                          </span>
+                          <FieldInput
+                            id={`h-app-t-${idx}`}
+                            label="Title"
+                            value={item.title}
+                            onChange={(title) =>
+                              updateDraft({
+                                ...d,
+                                approachHighlights: highlights.map((h, hIdx) => (hIdx === idx ? { ...h, title } : h)),
+                              })
+                            }
+                          />
+                          <FieldInput
+                            id={`h-app-d-${idx}`}
+                            label="Description"
+                            value={item.description}
+                            onChange={(description) =>
+                              updateDraft({
+                                ...d,
+                                approachHighlights: highlights.map((h, hIdx) =>
+                                  hIdx === idx ? { ...h, description } : h,
+                                ),
+                              })
+                            }
+                            multiline
+                          />
+                        </div>
+                      ))}
+                    </div>
                   </section>
 
                   <section className={`${ADMIN_CARD_CLASS} space-y-5 p-6 sm:p-8`}>
                     <div>
-                      <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">03 · Principles</span>
+                      <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">03 · What We Do</span>
+                      <h2 className="mt-3 font-display text-lg font-bold text-navy">Service Pillars Showcase</h2>
+                    </div>
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <FieldInput
+                        id="h-wwd-eye"
+                        label="Section Eyebrow"
+                        value={d.whatWeDo.eyebrow}
+                        onChange={(eyebrow) => updateDraft({ ...d, whatWeDo: { ...d.whatWeDo, eyebrow } })}
+                      />
+                      <FieldInput
+                        id="h-wwd-title"
+                        label="Section Title"
+                        value={d.whatWeDo.title}
+                        onChange={(title) => updateDraft({ ...d, whatWeDo: { ...d.whatWeDo, title } })}
+                      />
+                    </div>
+                    <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+                      {d.whatWeDo.panels.map((panel, pIdx) => (
+                        <div key={panel.number} className="space-y-3 rounded-xl border border-line/50 bg-ice/60 p-5">
+                          <span className="inline-flex rounded-full bg-white px-2.5 py-0.5 font-display text-xs font-bold text-blue">
+                            Panel {panel.number}
+                          </span>
+                          <FieldInput
+                            id={`h-panel-eye-${pIdx}`}
+                            label="Eyebrow"
+                            value={panel.eyebrow}
+                            onChange={(eyebrow) =>
+                              updateDraft({
+                                ...d,
+                                whatWeDo: {
+                                  ...d.whatWeDo,
+                                  panels: d.whatWeDo.panels.map((p, i) => (i === pIdx ? { ...p, eyebrow } : p)),
+                                },
+                              })
+                            }
+                          />
+                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <FieldInput
+                              id={`h-panel-tl1-${pIdx}`}
+                              label="Title Line 1"
+                              value={panel.titleLines[0]}
+                              onChange={(tl0) =>
+                                updateDraft({
+                                  ...d,
+                                  whatWeDo: {
+                                    ...d.whatWeDo,
+                                    panels: d.whatWeDo.panels.map((p, i) =>
+                                      i === pIdx ? { ...p, titleLines: [tl0, p.titleLines[1]] } : p,
+                                    ),
+                                  },
+                                })
+                              }
+                            />
+                            <FieldInput
+                              id={`h-panel-tl2-${pIdx}`}
+                              label="Title Line 2"
+                              value={panel.titleLines[1]}
+                              onChange={(tl1) =>
+                                updateDraft({
+                                  ...d,
+                                  whatWeDo: {
+                                    ...d.whatWeDo,
+                                    panels: d.whatWeDo.panels.map((p, i) =>
+                                      i === pIdx ? { ...p, titleLines: [p.titleLines[0], tl1] } : p,
+                                    ),
+                                  },
+                                })
+                              }
+                            />
+                          </div>
+                          <FieldInput
+                            id={`h-panel-desc-${pIdx}`}
+                            label="Description"
+                            value={panel.description}
+                            onChange={(description) =>
+                              updateDraft({
+                                ...d,
+                                whatWeDo: {
+                                  ...d.whatWeDo,
+                                  panels: d.whatWeDo.panels.map((p, i) => (i === pIdx ? { ...p, description } : p)),
+                                },
+                              })
+                            }
+                            multiline
+                          />
+                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <FieldInput
+                              id={`h-panel-lbl-${pIdx}`}
+                              label="Link Label"
+                              value={panel.linkLabel}
+                              onChange={(linkLabel) =>
+                                updateDraft({
+                                  ...d,
+                                  whatWeDo: {
+                                    ...d.whatWeDo,
+                                    panels: d.whatWeDo.panels.map((p, i) => (i === pIdx ? { ...p, linkLabel } : p)),
+                                  },
+                                })
+                              }
+                            />
+                            <FieldInput
+                              id={`h-panel-to-${pIdx}`}
+                              label="Link Target"
+                              value={panel.to}
+                              onChange={(to) =>
+                                updateDraft({
+                                  ...d,
+                                  whatWeDo: {
+                                    ...d.whatWeDo,
+                                    panels: d.whatWeDo.panels.map((p, i) => (i === pIdx ? { ...p, to } : p)),
+                                  },
+                                })
+                              }
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+
+                  <section className={`${ADMIN_CARD_CLASS} space-y-4 p-6 sm:p-8`}>
+                    <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">04 · Selected Work</span>
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <FieldInput
+                        id="h-sw-eye"
+                        label="Selected Work Eyebrow"
+                        value={selectedWork.eyebrow}
+                        onChange={(eyebrow) =>
+                          updateDraft({ ...d, selectedWork: { ...selectedWork, eyebrow } })
+                        }
+                      />
+                      <FieldInput
+                        id="h-sw-title"
+                        label="Selected Work Title"
+                        value={selectedWork.title}
+                        onChange={(title) =>
+                          updateDraft({ ...d, selectedWork: { ...selectedWork, title } })
+                        }
+                      />
+                    </div>
+                  </section>
+
+                  <section className={`${ADMIN_CARD_CLASS} space-y-5 p-6 sm:p-8`}>
+                    <div>
+                      <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">05 · Principles</span>
                       <h2 className="mt-3 font-display text-lg font-bold text-navy">Why DEXS</h2>
                     </div>
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -766,49 +1463,29 @@ export default function AdminPagesPage() {
                     </div>
                   </section>
 
-                  <ProcessStepsCard prefix="home" badge="04 · Process" steps={d.processSteps} onChange={(processSteps) => updateDraft({ ...d, processSteps })} />
+                  <ProcessStepsCard prefix="home" badge="06 · Process" steps={d.processSteps} onChange={(processSteps) => updateDraft({ ...d, processSteps })} />
                 </>
               )
             })()}
 
-            {activeSlug === 'services' && (() => {
-              const d = draftData as unknown as ServicesOverviewData
-              return (
-                <>
-                  <StandardHeroCard prefix="svc" hero={d.hero} onChange={(hero) => updateDraft({ ...d, hero })} />
-                  <section className={`${ADMIN_CARD_CLASS} space-y-5 p-6 sm:p-8`}>
-                    <div>
-                      <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">02 · Offerings</span>
-                      <h2 className="mt-3 font-display text-lg font-bold text-navy">Service Offerings</h2>
-                    </div>
-                    <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-                      {d.offerings.map((off, i) => (
-                        <div key={off.number} className="space-y-3 rounded-xl border border-line/50 bg-ice/60 p-5">
-                          <span className="inline-flex rounded-full bg-white px-2.5 py-0.5 font-display text-xs font-bold text-blue">Offering {off.number}</span>
-                          <FieldInput id={`svc-off-t-${i}`} label="Title" value={off.title} onChange={(title) => updateDraft({ ...d, offerings: d.offerings.map((o, idx) => (idx === i ? { ...o, title } : o)) })} />
-                          <FieldInput id={`svc-off-d-${i}`} label="Description" value={off.description} onChange={(description) => updateDraft({ ...d, offerings: d.offerings.map((o, idx) => (idx === i ? { ...o, description } : o)) })} multiline />
-                          <LinesEditor id={`svc-off-f-${i}`} label="Features" items={off.features} onChange={(features) => updateDraft({ ...d, offerings: d.offerings.map((o, idx) => (idx === i ? { ...o, features } : o)) })} />
-                        </div>
-                      ))}
-                    </div>
-                  </section>
-                  <section className={`${ADMIN_CARD_CLASS} space-y-4 p-6 sm:p-8`}>
-                    <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">03 · Connected Growth</span>
-                    <FieldInput id="svc-cg-title" label="Connected Growth Title" value={d.connectedGrowth.title} onChange={(title) => updateDraft({ ...d, connectedGrowth: { ...d.connectedGrowth, title } })} />
-                    <FieldInput id="svc-cg-text" label="Connected Growth Text" value={d.connectedGrowth.text} onChange={(text) => updateDraft({ ...d, connectedGrowth: { ...d.connectedGrowth, text } })} multiline />
-                    <FieldInput id="svc-cta" label="CTA Headline" value={d.ctaTitle} onChange={(ctaTitle) => updateDraft({ ...d, ctaTitle })} />
-                  </section>
-                </>
-              )
-            })()}
+            {activeSlug === 'services' && (
+              <ServicesEditorSection
+                data={draftData as unknown as ServicesOverviewData}
+                onChange={(next) => updateDraft(next as unknown as Record<string, unknown>)}
+              />
+            )}
 
             {activeSlug === 'about' && (() => {
               const d = draftData as unknown as AboutData
+              const capHeading = d.capabilitiesHeading ?? {
+                eyebrow: 'OUR CAPABILITIES',
+                title: 'Strategy through execution.',
+              }
               return (
                 <>
                   <StandardHeroCard prefix="ab" hero={d.hero} onChange={(hero) => updateDraft({ ...d, hero })} />
                   <section className={`${ADMIN_CARD_CLASS} space-y-5 p-6 sm:p-8`}>
-                    <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">02 · Identity &amp; Mission</span>
+                    <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">02 · Identity, Mission &amp; Showcase</span>
                     <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
                       <div className="space-y-3 rounded-xl border border-line/50 bg-ice/60 p-5">
                         <span className="inline-flex rounded-full bg-white px-2.5 py-0.5 text-xs font-bold text-blue">WHO WE ARE</span>
@@ -820,6 +1497,23 @@ export default function AdminPagesPage() {
                         <FieldInput id="ab-mis-t" label="Title" value={d.mission.title} onChange={(title) => updateDraft({ ...d, mission: { ...d.mission, title } })} />
                         <FieldInput id="ab-mis-x" label="Text" value={d.mission.text} onChange={(text) => updateDraft({ ...d, mission: { ...d.mission, text } })} multiline />
                       </div>
+                    </div>
+
+                    <div className="space-y-4 border-t border-line/60 pt-5">
+                      <AdminImageField
+                        id="ab-showcase-img"
+                        label="Studio Showcase Image (Optional)"
+                        value={d.showcaseImageUrl ?? null}
+                        folder="pages"
+                        defaultAspect="16:9"
+                        onChange={(showcaseImageUrl) => updateDraft({ ...d, showcaseImageUrl })}
+                      />
+                      <FieldInput
+                        id="ab-showcase-alt"
+                        label="Showcase Image Alt Text"
+                        value={d.showcaseImageAlt ?? ''}
+                        onChange={(showcaseImageAlt) => updateDraft({ ...d, showcaseImageAlt })}
+                      />
                     </div>
                   </section>
                   <section className={`${ADMIN_CARD_CLASS} space-y-4 p-6 sm:p-8`}>
@@ -840,6 +1534,20 @@ export default function AdminPagesPage() {
                   </section>
                   <section className={`${ADMIN_CARD_CLASS} space-y-4 p-6 sm:p-8`}>
                     <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">04 · Capabilities</span>
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <FieldInput
+                        id="ab-cap-eye"
+                        label="Capabilities Eyebrow"
+                        value={capHeading.eyebrow}
+                        onChange={(eyebrow) => updateDraft({ ...d, capabilitiesHeading: { ...capHeading, eyebrow } })}
+                      />
+                      <FieldInput
+                        id="ab-cap-title"
+                        label="Capabilities Title"
+                        value={capHeading.title}
+                        onChange={(title) => updateDraft({ ...d, capabilitiesHeading: { ...capHeading, title } })}
+                      />
+                    </div>
                     <LinesEditor id="ab-caps" label="Capabilities" items={d.capabilities} onChange={(capabilities) => updateDraft({ ...d, capabilities })} />
                   </section>
                 </>
@@ -851,17 +1559,20 @@ export default function AdminPagesPage() {
               return (
                 <>
                   <StandardHeroCard prefix="ct" hero={d.hero} onChange={(hero) => updateDraft({ ...d, hero })} />
+                  <AdminNotice
+                    type="info"
+                    message="Global Contact Email, WhatsApp number, and Response Time are managed in Site Settings (/admin/settings) as the primary source on Contact & About pages."
+                  />
                   <section className={`${ADMIN_CARD_CLASS} space-y-5 p-6 sm:p-8`}>
                     <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">02 · Sidebar &amp; Form Options</span>
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                       <FieldInput id="ct-h" label="Heading" value={d.side.heading} onChange={(heading) => updateDraft({ ...d, side: { ...d.side, heading } })} />
-                      <FieldInput id="ct-e" label="Contact Email" value={d.side.email} onChange={(email) => updateDraft({ ...d, side: { ...d.side, email } })} />
-                      <FieldInput id="ct-r" label="Response Time" value={d.side.responseTime} onChange={(responseTime) => updateDraft({ ...d, side: { ...d.side, responseTime } })} />
+                      <FieldInput id="ct-e" label="Fallback Contact Email" value={d.side.email} onChange={(email) => updateDraft({ ...d, side: { ...d.side, email } })} />
+                      <FieldInput id="ct-r" label="Fallback Response Time" value={d.side.responseTime} onChange={(responseTime) => updateDraft({ ...d, side: { ...d.side, responseTime } })} />
                     </div>
                     <FieldInput id="ct-d" label="Description" value={d.side.description} onChange={(description) => updateDraft({ ...d, side: { ...d.side, description } })} multiline />
-                    <div className="grid grid-cols-1 gap-5 border-t border-line/60 pt-4 sm:grid-cols-2">
+                    <div className="border-t border-line/60 pt-4">
                       <LinesEditor id="ct-svc" label="Service Dropdown Options" items={d.serviceOptions} onChange={(serviceOptions) => updateDraft({ ...d, serviceOptions })} />
-                      <LinesEditor id="ct-bud" label="Budget Dropdown Ranges" items={d.budgetRanges} onChange={(budgetRanges) => updateDraft({ ...d, budgetRanges })} />
                     </div>
                   </section>
                 </>

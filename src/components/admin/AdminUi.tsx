@@ -1,5 +1,5 @@
 import { type DragEvent, type ReactNode, useEffect, useRef, useState } from 'react'
-import { deleteMediaByUrl, listMediaFiles, uploadMediaImage } from '@/services/adminMediaService'
+import { listMediaFiles, uploadMediaImage } from '@/services/adminMediaService'
 import type { AdminMediaFolder, AdminMediaItem } from '@/types'
 import {
   formatFileSize,
@@ -23,6 +23,28 @@ export const ADMIN_PILL_BTN_PRIMARY =
 
 export const ADMIN_PILL_BTN_SECONDARY =
   'inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-line bg-white px-5 text-xs font-semibold text-navy transition hover:border-navy disabled:opacity-50'
+
+const stableKeyMap = new WeakMap<object, string>()
+let stableKeyCounter = 0
+
+/** Returns a stable React key for an object across array reorders and deletions. */
+export function getStableObjectKey(item: object, prefix = 'item'): string {
+  let key = stableKeyMap.get(item)
+  if (!key) {
+    key = `${prefix}-${++stableKeyCounter}`
+    stableKeyMap.set(item, key)
+  }
+  return key
+}
+
+/** Propagates an object's stable React key onto its cloned replacement after an immutable update. */
+export function preserveObjectKey<T extends object>(prev: object, next: T): T {
+  const existing = stableKeyMap.get(prev)
+  if (existing) {
+    stableKeyMap.set(next, existing)
+  }
+  return next
+}
 
 export function slugifyText(value: string): string {
   return value
@@ -98,19 +120,23 @@ export function AdminNotice({
   message,
   onDismiss,
 }: {
-  type: 'success' | 'error'
+  type: 'success' | 'error' | 'info' | 'warning'
   message: string
   onDismiss?: () => void
 }) {
   const styles =
     type === 'success'
       ? 'bg-soft/75 text-navy border border-blue/20'
-      : 'bg-danger/8 text-danger border border-danger/25'
+      : type === 'info'
+        ? 'bg-soft/55 text-navy border border-blue/20'
+        : type === 'warning'
+          ? 'bg-amber-50 text-amber-900 border border-amber-200'
+          : 'bg-danger/8 text-danger border border-danger/25'
 
   return (
     <div role="alert" className={`flex items-center justify-between gap-3 rounded-2xl px-5 py-3 text-sm font-medium ${styles}`}>
       <div className="flex min-w-0 items-center gap-3">
-        <AdminIcon name={type === 'success' ? 'info' : 'alert'} />
+        <AdminIcon name={type === 'success' || type === 'info' ? 'info' : 'alert'} />
         <span>{message}</span>
       </div>
       {onDismiss && (
@@ -467,18 +493,10 @@ export function AdminImageField({
     }
   }
 
-  async function handleRemove() {
-    const previous = value
+  function handleRemove() {
     setLastStats(null)
     setUploadError(null)
     onChange(null)
-    if (previous) {
-      try {
-        await deleteMediaByUrl(previous)
-      } catch {
-        // Keep field cleared even if storage object removal fails or was external
-      }
-    }
   }
 
   const visibleLibrary =
@@ -538,7 +556,7 @@ export function AdminImageField({
             <div>
               <p className="text-xs font-medium text-navy">Drag &amp; drop image here, or choose an asset</p>
               <p className="mt-1 text-[11px] text-slate">
-                JPEG, PNG, WebP, AVIF · raw up to 15 MB · Auto-Compress WebP
+                JPEG, PNG, WebP, AVIF · raw up to 15 MB · Optimized WebP/JPEG
               </p>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">

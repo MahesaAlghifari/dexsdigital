@@ -22,6 +22,7 @@ export const PROJECTS: Project[] = [
     overview:
       'KaryaFlow replaces fragmented files spread across chats and emails so teams track project progress, approvals, and billing in one clear workspace.',
     tone: 'visual-blue',
+    mockupStyle: 'none',
     coverImageUrl: null,
     liveUrl: null,
     repoUrl: null,
@@ -49,6 +50,7 @@ export const PROJECTS: Project[] = [
     overview:
       'Matching each Meta and TikTok ad angle to a dedicated product landing page helps skincare buyers move naturally from discovery to checkout.',
     tone: 'visual-navy',
+    mockupStyle: 'none',
     coverImageUrl: null,
     liveUrl: null,
     repoUrl: null,

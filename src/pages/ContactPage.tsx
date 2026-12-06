@@ -24,6 +24,7 @@ export default function ContactPage() {
 
   const whatsappUrl = buildWhatsAppUrl(siteSettings.whatsappNumber, siteSettings.whatsappMessage)
   const whatsappDisplay = formatWhatsAppDisplay(siteSettings.whatsappNumber)
+  const contactEmail = siteSettings.contactEmail || data.side.email
   const responseTimeText = siteSettings.responseTimeText || data.side.responseTime
 
   const [serviceValue, setServiceValue] = useState(initialService)
@@ -125,19 +126,19 @@ export default function ContactPage() {
                     <span className="block text-[11px] font-semibold tracking-[0.12em] text-slate uppercase">
                       {data.side.inquiriesLabel}
                     </span>
-                    <a href={`mailto:${data.side.email}`} className="mt-1 block truncate font-display text-sm font-bold text-blue hover:underline">
-                      {data.side.email}
+                    <a href={`mailto:${contactEmail}`} className="mt-1 block truncate font-display text-sm font-bold text-blue hover:underline">
+                      {contactEmail}
                     </a>
                     <button
                       type="button"
-                      onClick={() => void copy(data.side.email)}
-                      aria-label={`Copy ${data.side.email}`}
+                      onClick={() => void copy(contactEmail)}
+                      aria-label={`Copy ${contactEmail}`}
                       className="mt-3 inline-flex min-h-9 items-center rounded-full border border-line bg-ice/60 px-3.5 text-xs font-semibold text-navy hover:border-blue hover:text-blue"
                     >
                       {copied ? 'Copied' : 'Copy Email'}
                     </button>
                     <span className="sr-only" aria-live="polite">
-                      {copied ? `Copied ${data.side.email} to clipboard.` : ''}
+                      {copied ? `Copied ${contactEmail} to clipboard.` : ''}
                     </span>
                   </div>
                 </div>

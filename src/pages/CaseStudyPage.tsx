@@ -8,6 +8,7 @@ import { ReadingProgressBar } from '@/components/ui/ReadingProgressBar'
 import { CaseStudySectionHeader } from '@/components/work/CaseStudySectionHeader'
 import { ProjectCard } from '@/components/work/ProjectCard'
 import { ProjectGallery } from '@/components/work/ProjectGallery'
+import { ProjectMockupFrame } from '@/components/work/ProjectMockupFrame'
 import { ProjectVisual } from '@/components/work/ProjectVisual'
 import { StackLogoBadge } from '@/components/work/StackLogoRegistry'
 import NotFoundPage from './NotFoundPage'
@@ -401,7 +402,11 @@ export default function CaseStudyPage() {
           </div>
 
           <div className="lg:col-span-7">
-            <div className="min-h-[250px] w-full overflow-hidden rounded-2xl text-navy shadow-2xl sm:aspect-[16/10] sm:min-h-0 [&_.project-visual]:!h-full [&_.project-visual]:!w-full">
+            <div
+              className={`w-full overflow-hidden rounded-2xl text-navy shadow-2xl [&_.project-visual]:!h-full [&_.project-visual]:!w-full ${
+                project.coverImageUrl ? 'aspect-[16/10]' : 'min-h-[250px] sm:aspect-[16/10] sm:min-h-0'
+              }`}
+            >
               <ProjectVisual project={project} />
             </div>
           </div>
@@ -455,17 +460,18 @@ export default function CaseStudyPage() {
             type="button"
             onClick={() => openLightboxById('overview-hero')}
             aria-label={`Enlarge ${project.name} overview visual`}
-            className="group relative block min-h-[260px] w-full overflow-hidden rounded-3xl bg-ice text-left shadow-[0_20px_50px_-24px_rgba(17,24,39,0.18)] sm:aspect-[16/9] sm:min-h-0"
+            className="group relative block aspect-[16/9] w-full overflow-hidden rounded-3xl bg-ice text-left shadow-[0_20px_50px_-24px_rgba(17,24,39,0.18)]"
           >
-            <img
-              src={overviewVisualUrl}
+            <ProjectMockupFrame
+              imageUrl={overviewVisualUrl}
               alt={`${project.name} overview`}
-              className="cover-zoom-img h-full w-full object-cover"
-              loading="lazy"
+              style={project.mockupStyle ?? 'none'}
+              projectName={project.name}
+              variant="overview"
             />
             <span
               aria-hidden="true"
-              className="absolute top-4 right-4 inline-flex rounded-full bg-white/95 px-3.5 py-1.5 text-[11px] font-semibold text-navy shadow-xs"
+              className="absolute top-4 right-4 z-20 inline-flex rounded-full bg-white/95 px-3.5 py-1.5 text-[11px] font-semibold text-navy shadow-xs"
             >
               Click to Enlarge
             </span>

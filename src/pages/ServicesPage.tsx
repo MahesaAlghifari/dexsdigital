@@ -1,8 +1,14 @@
 import { useEffect, useState } from 'react'
 import { useLoaderData, useLocation } from 'react-router'
+import {
+  SERVICES_CONNECTED_GROWTH_DEFAULT,
+  SERVICES_PLANS_DEFAULT,
+  SERVICES_PORTFOLIO_PROOF_DEFAULT,
+  SERVICES_PROCESS_DEFAULT,
+} from '@/data/services'
 import { useAutoIntroScroll } from '@/hooks/useAutoIntroScroll'
 import { usePageMeta } from '@/hooks/usePageMeta'
-import type { ProjectDetail, ServicesOverviewData } from '@/types'
+import type { ProjectDetail, ServiceDeliveryStep, ServicesOverviewData } from '@/types'
 import { ArrowIcon } from '@/components/ui/ArrowIcon'
 import { Button } from '@/components/ui/Button'
 import { CtaSection } from '@/components/ui/CtaSection'
@@ -10,211 +16,6 @@ import { FeatureList } from '@/components/ui/FeatureList'
 import { Reveal } from '@/components/ui/Reveal'
 import { SectionTitle } from '@/components/ui/SectionTitle'
 import { SubpageHero } from '@/components/ui/SubpageHero'
-
-interface DeliveryStepItem {
-  number: string
-  title: string
-  description: string
-  tags: string[]
-  showcaseHeadline: string
-  showcaseDetail: string
-  gradientClass: string
-}
-
-interface ServicePlanItem {
-  name: string
-  cadence: string
-  summary: string
-  features: string[]
-  to: string
-  featured?: boolean
-}
-
-const PROCESS_BY_CATEGORY: Record<'web' | 'marketing', DeliveryStepItem[]> = {
-  web: [
-    {
-      number: '01',
-      title: 'Discovery & Structure',
-      description: 'Align business goals, buyer needs, and page hierarchy before visual work starts.',
-      tags: ['Sitemap', 'Goal Alignment'],
-      showcaseHeadline: 'User journeys & conversion architecture mapped upfront.',
-      showcaseDetail: 'Clear page hierarchy and buyer priorities structured before pixels are drawn.',
-      gradientClass: 'from-[#0f172a] via-[#172554] to-[#245bdb]',
-    },
-    {
-      number: '02',
-      title: 'UI & UX Design',
-      description: 'Craft clean responsive layouts so visitors trust your offer on every device.',
-      tags: ['Wireframes', 'Visual System'],
-      showcaseHeadline: 'Modern interfaces built for readability and credibility.',
-      showcaseDetail: 'Interactive screen systems tested across desktop and mobile viewports.',
-      gradientClass: 'from-[#111827] via-[#1e3a8a] to-[#3b82f6]',
-    },
-    {
-      number: '03',
-      title: 'Build & Launch',
-      description: 'Fast engineering paired with intuitive admin dashboard updates and verified live QA.',
-      tags: ['Responsive Build', 'Live QA'],
-      showcaseHeadline: 'Production-grade code paired with self-serve admin tools.',
-      showcaseDetail: 'Speed optimization, HTTPS verification, and cross-device QA prior to launch.',
-      gradientClass: 'from-[#0b132b] via-[#1d4ed8] to-[#2563eb]',
-    },
-    {
-      number: '04',
-      title: 'Handover & Growth',
-      description: 'Visual user manual and analytics setup so your team scales content freely.',
-      tags: ['User Manual', 'Analytics Setup'],
-      showcaseHeadline: 'Complete visual documentation for full team autonomy.',
-      showcaseDetail: 'Walkthrough guides and live analytics configured for ongoing iterations.',
-      gradientClass: 'from-[#172554] via-[#1e40af] to-[#0284c7]',
-    },
-  ],
-  marketing: [
-    {
-      number: '01',
-      title: 'Funnel & Audit',
-      description: 'Map customer intent, buying triggers, and conversion tracking accurately.',
-      tags: ['Audience Map', 'Tracking Audit'],
-      showcaseHeadline: 'Audience segments and clean event tracking diagnosed first.',
-      showcaseDetail: 'Pinpointing conversion leaks and commercial search intent prior to media spend.',
-      gradientClass: 'from-[#1e1b4b] via-[#312e81] to-[#6344f5]',
-    },
-    {
-      number: '02',
-      title: 'Campaign Strategy',
-      description: 'Structure ad budgets around qualified leads rather than vanity clicks.',
-      tags: ['Channel Plan', 'Keyword & Hooks'],
-      showcaseHeadline: 'Disciplined media plans centered on unit economics.',
-      showcaseDetail: 'Keyword intent clusters, Meta audience hooks, and offer-to-funnel allocation.',
-      gradientClass: 'from-[#0f172a] via-[#3b0764] to-[#7b61ff]',
-    },
-    {
-      number: '03',
-      title: 'Creatives & Launch',
-      description: 'Pair ad visuals directly with dedicated landing pages for seamless conversion.',
-      tags: ['Ad Creatives', 'Landing Sync'],
-      showcaseHeadline: 'Aligned social creatives matched directly with offer pages.',
-      showcaseDetail: 'Consistent promise from ad impression to checkout or lead submission.',
-      gradientClass: 'from-[#172554] via-[#4c1d95] to-[#6366f1]',
-    },
-    {
-      number: '04',
-      title: 'Optimize & Scale',
-      description: 'Review weekly conversion signals, cut waste, and scale winning funnels.',
-      tags: ['ROAS Tuning', 'Monthly Insights'],
-      showcaseHeadline: 'Clear weekly visual insights and disciplined budget scaling.',
-      showcaseDetail: 'Doubling down on top-converting angles while protecting blended CPA.',
-      gradientClass: 'from-[#111827] via-[#4338ca] to-[#245bdb]',
-    },
-  ],
-}
-
-const CONNECTED_GROWTH_BY_CATEGORY: Record<
-  'web' | 'marketing',
-  { eyebrow: string; title: string; text: string; nodes: Array<{ title: string; subtitle: string }> }
-> = {
-  web: {
-    eyebrow: 'CONNECTED ARCHITECTURE',
-    title: 'Every page engineered to convert.',
-    text: 'Research, visual clarity, and fast front-end engineering reinforce each other so visitors understand your offer and take action.',
-    nodes: [
-      { title: 'STRATEGY', subtitle: 'Clear buyer journeys' },
-      { title: 'DESIGN & BUILD', subtitle: 'Fast, responsive interfaces' },
-      { title: 'OWNERSHIP', subtitle: 'Easy admin dashboard control' },
-    ],
-  },
-  marketing: {
-    eyebrow: 'CONNECTED FUNNEL',
-    title: 'Every campaign tuned around qualified demand.',
-    text: 'Targeting, creative testing, and conversion landing pages work together to lower acquisition cost and scale returns.',
-    nodes: [
-      { title: 'DEMAND', subtitle: 'High-intent targeting' },
-      { title: 'LANDING ALIGNMENT', subtitle: 'Consistent message & CRO' },
-      { title: 'SCALE', subtitle: 'Measured ROAS improvement' },
-    ],
-  },
-}
-
-const PLANS_BY_CATEGORY: Record<'web' | 'marketing', ServicePlanItem[]> = {
-  web: [
-    {
-      name: 'Starter Landing Site',
-      cadence: 'Focused One-Page',
-      summary: 'High-converting campaign or company landing page built fast for immediate credibility.',
-      features: [
-        'Custom responsive layout',
-        'Mobile-first speed optimization',
-        'Lead & WhatsApp integration',
-        'Basic SEO metadata setup',
-      ],
-      to: '/contact?service=Web+Development',
-    },
-    {
-      name: 'Business Growth Website',
-      cadence: 'Most Popular · Full Site',
-      summary: 'Multi-page brand website designed to explain your value clearly and capture inbound leads.',
-      features: [
-        'Custom UI & UX design system',
-        'Responsive multi-page development',
-        'Admin Dashboard integration',
-        'Visual user manual & handover',
-      ],
-      to: '/contact?service=Web+Development',
-      featured: true,
-    },
-    {
-      name: 'Custom Web Platform',
-      cadence: 'Scale & Web App',
-      summary: 'Tailored interactive web applications with structured databases and custom workflows.',
-      features: [
-        'Full-stack architecture & API',
-        'Role-based Admin Dashboard tools',
-        'Analytics & event instrumentation',
-        'Post-launch technical support',
-      ],
-      to: '/contact?service=Web+Development',
-    },
-  ],
-  marketing: [
-    {
-      name: 'Channel Launch',
-      cadence: 'Focused Foundation',
-      summary: 'Clean setup of your first paid acquisition channel with verified tracking and offer alignment.',
-      features: [
-        'Pixel, GA4 & conversion audit',
-        'Meta or Google Search setup',
-        'Core audience & keyword structure',
-        'Initial campaign performance report',
-      ],
-      to: '/contact?service=Performance+Marketing',
-    },
-    {
-      name: 'Performance Growth',
-      cadence: 'Most Popular · Retainer',
-      summary: 'Ongoing multi-channel paid acquisition and creative testing tailored around ROAS and CPA.',
-      features: [
-        'Meta Ads & Google Search management',
-        'Dedicated offer page alignment',
-        'Weekly creative & bid testing',
-        'Visual monthly playbook & reporting',
-      ],
-      to: '/contact?service=Performance+Marketing',
-      featured: true,
-    },
-    {
-      name: 'Full-Funnel Scale',
-      cadence: 'Growth Partnership',
-      summary: 'Combined paid media scaling, landing page CRO sprints, and cross-channel attribution.',
-      features: [
-        'Cross-channel demand expansion',
-        'Dedicated CRO landing sprints',
-        'Server-side conversion tracking',
-        'Weekly executive growth reviews',
-      ],
-      to: '/contact?service=Both+Services',
-    },
-  ],
-}
 
 function ProcessCircleTrack({
   badgeText,
@@ -226,7 +27,7 @@ function ProcessCircleTrack({
 }: {
   badgeText: string
   summary: string
-  steps: DeliveryStepItem[]
+  steps: ServiceDeliveryStep[]
   accent: 'blue' | 'violet'
   activeStepIndex: number
   onSelectStep: (index: number) => void
@@ -359,16 +160,29 @@ export default function ServicesPage() {
     ) ?? data.offerings[0]
 
   const activeSectionId = activeCategory === 'marketing' ? 'performance-marketing' : 'web-development'
-  const connectedGrowth = CONNECTED_GROWTH_BY_CATEGORY[activeCategory]
-  const steps = PROCESS_BY_CATEGORY[activeCategory]
+  const connectedGrowth =
+    data.connectedGrowthByCategory?.[activeCategory] ?? SERVICES_CONNECTED_GROWTH_DEFAULT[activeCategory]
+  const rawSteps = data.processByCategory?.[activeCategory]
+  const steps = rawSteps && rawSteps.length > 0 ? rawSteps : SERVICES_PROCESS_DEFAULT[activeCategory]
   const activeStep = steps[activeStepIndex] ?? steps[0]
-  const activePlans = PLANS_BY_CATEGORY[activeCategory]
+  const rawPlans = data.plansByCategory?.[activeCategory]
+  const activePlans = rawPlans && rawPlans.length > 0 ? rawPlans : SERVICES_PLANS_DEFAULT[activeCategory]
+  const portfolioProof = data.portfolioProof?.title ? data.portfolioProof : SERVICES_PORTFOLIO_PROOF_DEFAULT
 
   const matchingProject = projects.find(
     (p) => p.category === (activeCategory === 'web' ? 'Web Development' : 'Performance Marketing'),
   )
   const matchedStage = matchingProject?.sections?.[activeStepIndex]
-  const stageImage = matchedStage?.images?.[0] ?? null
+  const fallbackStageImage = matchedStage?.images?.[0] ?? null
+  const customStepImageUrl = activeStep.imageUrl?.trim() || null
+  const stageImageUrl = customStepImageUrl || fallbackStageImage?.url?.trim() || null
+  const stageImageAlt = customStepImageUrl
+    ? `${activeStep.title} showcase`
+    : fallbackStageImage?.caption || `${activeStep.title} showcase`
+  const stageImageHeadline = customStepImageUrl
+    ? activeStep.showcaseHeadline
+    : fallbackStageImage?.caption || activeStep.showcaseHeadline
+  const gradientClass = activeStep.gradientClass || 'from-[#0f172a] via-[#172554] to-[#245bdb]'
 
   function selectCategory(next: 'web' | 'marketing') {
     setActiveCategory(next)
@@ -382,9 +196,12 @@ export default function ServicesPage() {
     <>
       <SubpageHero
         pattern="services"
-        eyebrow="OUR SERVICES"
-        title="Web Development & Performance Marketing"
-        text="Two focused disciplines built to clarify your message, attract qualified demand, and drive measurable growth."
+        eyebrow={data.hero?.eyebrow || 'OUR SERVICES'}
+        title={data.hero?.title || 'Web Development & Performance Marketing'}
+        text={
+          data.hero?.text ||
+          'Two focused disciplines built to clarify your message, attract qualified demand, and drive measurable growth.'
+        }
       />
 
       <section id="services-mvp" className="shell scroll-mt-24 pt-8 pb-14 lg:pt-12 lg:pb-20">
@@ -492,11 +309,11 @@ export default function ServicesPage() {
           </div>
 
           <div className="mt-14 overflow-hidden rounded-3xl border border-line/60 bg-ice">
-            {stageImage?.url ? (
+            {stageImageUrl ? (
               <div className="relative aspect-video w-full overflow-hidden">
                 <img
-                  src={stageImage.url}
-                  alt={stageImage.caption || `${activeStep.title} showcase`}
+                  src={stageImageUrl}
+                  alt={stageImageAlt}
                   className="h-full w-full object-cover"
                   loading="lazy"
                 />
@@ -505,13 +322,13 @@ export default function ServicesPage() {
                     STEP {activeStep.number} · {activeStep.title}
                   </span>
                   <p className="mt-2 font-display text-lg font-bold sm:text-2xl">
-                    {stageImage.caption || activeStep.showcaseHeadline}
+                    {stageImageHeadline}
                   </p>
                 </div>
               </div>
             ) : (
               <div
-                className={`relative flex aspect-video w-full items-center justify-center overflow-hidden bg-gradient-to-br ${activeStep.gradientClass} p-4 text-center text-white transition-all duration-300 sm:p-8 lg:p-10`}
+                className={`relative flex aspect-video w-full items-center justify-center overflow-hidden bg-gradient-to-br ${gradientClass} p-4 text-center text-white transition-all duration-300 sm:p-8 lg:p-10`}
               >
                 <div
                   aria-hidden="true"
@@ -547,13 +364,13 @@ export default function ServicesPage() {
 
           <div className="mt-10 flex flex-col items-start justify-between gap-6 rounded-3xl bg-ice p-8 sm:flex-row sm:items-center sm:p-10">
             <div>
-              <p className="text-xs font-semibold tracking-[0.15em] text-blue uppercase">PORTFOLIO PROOF</p>
+              <p className="text-xs font-semibold tracking-[0.15em] text-blue uppercase">{portfolioProof.eyebrow}</p>
               <h3 className="mt-2 font-display text-2xl font-bold text-navy sm:text-[28px]">
-                Want to see these processes applied to real engagements?
+                {portfolioProof.title}
               </h3>
             </div>
             <Button to="/work" className="shrink-0">
-              View Project <ArrowIcon />
+              {portfolioProof.ctaLabel} <ArrowIcon />
             </Button>
           </div>
         </div>
