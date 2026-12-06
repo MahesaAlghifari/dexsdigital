@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "format": "oxfmt"
+    "format": "oxfmt",
+    "deploy:pages": "node scripts/deploy-gh-pages.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
