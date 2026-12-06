@@ -1,0 +1,130 @@
+import { type RefObject, useEffect, useState } from 'react'
+import { Link, NavLink, useLocation } from 'react-router'
+import dexsLogo from '@/assets/logo-dexs.png'
+import type { SiteSettings } from '@/types'
+import { ArrowIcon } from '@/components/ui/ArrowIcon'
+import { Button } from '@/components/ui/Button'
+
+interface HeaderProps {
+  settings: SiteSettings
+  menuOpen: boolean
+  setMenuOpen: (open: boolean | ((prev: boolean) => boolean)) => void
+  toggleButtonRef: RefObject<HTMLButtonElement | null>
+}
+
+export function Header({ settings, menuOpen, setMenuOpen, toggleButtonRef }: HeaderProps) {
+  const { pathname } = useLocation()
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 16)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  useEffect(() => {
+    setMenuOpen(false)
+  }, [pathname, setMenuOpen])
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 64rem)')
+    const onResize = (event: MediaQueryListEvent) => {
+      if (event.matches) setMenuOpen(false)
+    }
+    mq.addEventListener('change', onResize)
+    return () => mq.removeEventListener('change', onResize)
+  }, [setMenuOpen])
+
+  useEffect(() => {
+    document.body.classList.toggle('menu-open', menuOpen)
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && menuOpen) {
+        setMenuOpen(false)
+        toggleButtonRef.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.body.classList.remove('menu-open')
+      window.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [menuOpen, setMenuOpen, toggleButtonRef])
+
+  return (
+    <header
+      className={`sticky top-0 z-50 h-20 border-b border-navy/9 bg-white transition-shadow duration-300 ${
+        scrolled ? 'shadow-[0_10px_30px_rgba(17,24,39,0.06)]' : ''
+      }`}
+    >
+      <div className="shell relative z-2 flex h-full items-center justify-between">
+        <Link
+          to="/"
+          className="inline-flex min-h-11 items-center"
+          onClick={() => setMenuOpen(false)}
+        >
+          <img
+            src={dexsLogo}
+            alt={settings.siteName || 'DEXS Digital'}
+            className="h-11 w-auto object-contain sm:h-12 md:h-14"
+          />
+        </Link>
+
+        <nav
+          id="main-navigation"
+          aria-label="Main navigation"
+          className={`fixed top-20 right-0 z-2 flex h-[calc(100svh-80px)] w-[min(430px,100%)] flex-col items-stretch justify-start gap-0 overflow-y-auto overscroll-contain bg-white px-10 pt-9 pb-11 shadow-[-24px_30px_60px_rgba(17,24,39,0.1)] transition-[transform,visibility] duration-300 ease-out lg:static lg:flex lg:h-full lg:w-auto lg:translate-x-0 lg:visible lg:flex-row lg:items-center lg:gap-9 lg:overflow-visible lg:bg-transparent lg:p-0 lg:text-[13px] lg:font-medium lg:tracking-[-0.01em] lg:shadow-none ${
+            menuOpen ? 'translate-x-0 visible' : 'translate-x-full invisible lg:translate-x-0 lg:visible'
+          }`}
+        >
+          {settings.navLinks.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              onClick={() => setMenuOpen(false)}
+              className={({ isActive }) =>
+                `nav-link flex items-center border-b border-line py-[22px] font-display text-[25px] leading-[1.2] font-semibold tracking-[-0.035em] lg:h-full lg:border-0 lg:py-0 lg:font-sans lg:text-[13px] lg:font-medium lg:tracking-[-0.01em] ${
+                  isActive ? 'active text-blue' : ''
+                }`
+              }
+            >
+              {item.label}
+            </NavLink>
+          ))}
+          <Button
+            to="/contact"
+            variant="small"
+            className="mt-8 min-h-[54px] justify-between lg:mt-0 lg:ml-2 lg:min-h-11"
+            onClick={() => setMenuOpen(false)}
+          >
+            Let's Talk <ArrowIcon />
+          </Button>
+        </nav>
+
+        <button
+          ref={toggleButtonRef}
+          type="button"
+          className={`menu-toggle z-3 lg:hidden ${menuOpen ? 'active' : ''}`}
+          onClick={() => setMenuOpen((prev) => !prev)}
+          aria-expanded={menuOpen}
+          aria-controls="main-navigation"
+          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+        >
+          <span />
+          <span />
+        </button>
+      </div>
+
+      <button
+        type="button"
+        className={`fixed inset-0 top-20 z-1 bg-navy/22 transition-[opacity,visibility] duration-300 lg:hidden ${
+          menuOpen ? 'visible opacity-100' : 'invisible opacity-0 pointer-events-none'
+        }`}
+        onClick={() => setMenuOpen(false)}
+        aria-label="Close menu"
+        aria-hidden={!menuOpen}
+        tabIndex={menuOpen ? 0 : -1}
+      />
+    </header>
+  )
+}

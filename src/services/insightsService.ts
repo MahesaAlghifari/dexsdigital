@@ -1,0 +1,85 @@
+import { INSIGHT_ARTICLES, PROTOTYPE_INSIGHT_BLOCKS } from '@/data/insights'
+import { hasSupabase, supabase } from '@/lib/supabase'
+import type { ContentBlock, InsightArticle, InsightDetail } from '@/types'
+import type { Database } from '@/types/database'
+
+type InsightRow = Database['public']['Tables']['insights']['Row']
+
+function mapInsightRow(row: InsightRow): InsightArticle {
+  return {
+    slug: row.slug,
+    category: row.category,
+    date: row.published_date,
+    title: row.title,
+    excerpt: row.excerpt,
+    coverImageUrl: row.cover_image_url,
+    authorName: row.author_name || 'Dexs Editorial Team',
+    authorRole: row.author_role || 'Strategy & Growth Team',
+    readTime: row.read_time || '4 min read',
+  }
+}
+
+export async function getInsights(): Promise<InsightArticle[]> {
+  if (hasSupabase() && supabase) {
+    const { data, error } = await supabase
+      .from('insights')
+      .select('*')
+      .eq('status', 'published')
+      .order('sort_order', { ascending: true })
+
+    if (error) {
+      throw error
+    }
+    return (data ?? []).map(mapInsightRow)
+  }
+
+  return INSIGHT_ARTICLES
+}
+
+export async function getInsightBySlug(slug: string): Promise<InsightDetail | null> {
+  if (hasSupabase() && supabase) {
+    const { data: articleRow, error } = await supabase
+      .from('insights')
+      .select('*')
+      .eq('status', 'published')
+      .eq('slug', slug)
+      .maybeSingle()
+
+    if (error) {
+      throw error
+    }
+    if (!articleRow) {
+      return null
+    }
+
+    const { data: relatedRows, error: relError } = await supabase
+      .from('insights')
+      .select('*')
+      .eq('status', 'published')
+      .neq('slug', slug)
+      .order('sort_order', { ascending: true })
+      .limit(2)
+
+    if (relError) {
+      throw relError
+    }
+
+    const bodyBlocks = Array.isArray(articleRow.body_blocks)
+      ? (articleRow.body_blocks as unknown as ContentBlock[])
+      : []
+
+    return {
+      ...mapInsightRow(articleRow),
+      bodyBlocks,
+      related: (relatedRows ?? []).map(mapInsightRow),
+    }
+  }
+
+  const article = INSIGHT_ARTICLES.find((item) => item.slug === slug)
+  if (!article) return null
+  return {
+    ...article,
+    bodyBlocks: PROTOTYPE_INSIGHT_BLOCKS,
+    related: INSIGHT_ARTICLES.filter((item) => item.slug !== article.slug).slice(0, 2),
+  }
+}

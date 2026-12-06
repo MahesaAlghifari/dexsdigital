@@ -1,0 +1,457 @@
+export type ProjectTone = 'visual-blue' | 'visual-cream' | 'visual-navy' | 'visual-violet'
+
+export type ProjectCategory = 'Web Development' | 'Performance Marketing' | 'Digital Experience'
+
+export type ProjectStackKey =
+  // Programming & Markup (12)
+  | 'typescript'
+  | 'javascript'
+  | 'html5'
+  | 'css3'
+  | 'php'
+  | 'python'
+  | 'sql'
+  | 'go'
+  | 'rust'
+  | 'java'
+  | 'csharp'
+  | 'sass'
+  // Frameworks & Libraries (15)
+  | 'react'
+  | 'nextjs'
+  | 'tailwindcss'
+  | 'vite'
+  | 'laravel'
+  | 'wordpress'
+  | 'prisma'
+  | 'vuejs'
+  | 'nuxtjs'
+  | 'svelte'
+  | 'astro'
+  | 'express'
+  | 'nestjs'
+  | 'django'
+  | 'shopify'
+  // Backend, Database & Hosting (13)
+  | 'nodejs'
+  | 'supabase'
+  | 'postgresql'
+  | 'vercel'
+  | 'git'
+  | 'mysql'
+  | 'mongodb'
+  | 'redis'
+  | 'firebase'
+  | 'cloudflare'
+  | 'docker'
+  | 'aws'
+  | 'netlify'
+  // Design & Prototyping (8)
+  | 'figma'
+  | 'framer'
+  | 'webflow'
+  | 'sketch'
+  | 'adobe-xd'
+  | 'photoshop'
+  | 'illustrator'
+  | 'canva'
+  // Paid Media Channels (7)
+  | 'meta-ads'
+  | 'google-ads'
+  | 'tiktok-ads'
+  | 'youtube-ads'
+  | 'linkedin-ads'
+  | 'pinterest-ads'
+  | 'shopee-ads'
+  // Analytics, Tracking & CRM (10)
+  | 'ga4'
+  | 'gtm'
+  | 'looker-studio'
+  | 'hubspot'
+  | 'hotjar'
+  | 'semrush'
+  | 'ahrefs'
+  | 'klaviyo'
+  | 'mailchimp'
+  | 'mixpanel'
+
+export interface ProjectGalleryImage {
+  url: string
+  caption?: string
+}
+
+export interface ProjectMetric {
+  label: string
+  value: string
+  detail?: string
+}
+
+export type ContentBlock =
+  | { id: string; type: 'lead'; text: string }
+  | { id: string; type: 'heading'; level: 2 | 3; text: string }
+  | { id: string; type: 'paragraph'; text: string }
+  | { id: string; type: 'quote'; text: string }
+
+export interface CaseStudySection {
+  sectionKey: string
+  sectionLabel: string
+  heading: string
+  shortSummary?: string | null
+  text: string
+  deliverables?: string[]
+  images?: ProjectGalleryImage[]
+  isNotice?: boolean
+}
+
+export interface Project {
+  slug: string
+  name: string
+  industry: string
+  category: ProjectCategory
+  services: string
+  overview: string
+  tone: ProjectTone
+  coverImageUrl?: string | null
+  scopeLabel?: string | null
+  overviewTitle?: string | null
+  overviewImageUrl?: string | null
+  clientName?: string | null
+  timeline?: string | null
+  liveUrl?: string | null
+  repoUrl?: string | null
+  stackKeys: ProjectStackKey[]
+  galleryImages: ProjectGalleryImage[]
+  metrics: ProjectMetric[]
+  isFictional: boolean
+  isFeaturedHome?: boolean
+}
+
+export interface ProjectDetail extends Project {
+  sections: CaseStudySection[]
+  related: Project[]
+}
+
+export interface InsightArticle {
+  slug: string
+  category: string
+  date: string
+  title: string
+  excerpt: string
+  coverImageUrl?: string | null
+  authorName?: string
+  authorRole?: string
+  readTime?: string
+}
+
+export interface InsightDetail extends InsightArticle {
+  bodyBlocks: ContentBlock[]
+  related: InsightArticle[]
+}
+
+export interface NavItem {
+  label: string
+  to: string
+}
+
+export interface SocialLink {
+  label: string
+  href: string
+}
+
+export interface SiteSettings {
+  siteName: string
+  tagline: string
+  contactEmail: string
+  whatsappNumber?: string
+  whatsappMessage?: string
+  responseTimeText: string
+  copyrightStartYear: number
+  workDisclaimer?: string
+  robotsIndex?: boolean
+  navLinks: NavItem[]
+  footerServices: NavItem[]
+  footerCompany: NavItem[]
+  socialLinks: SocialLink[]
+  legalLinks: SocialLink[]
+}
+
+export interface ServiceOffering {
+  number: string
+  eyebrow: string
+  title: string
+  description: string
+  linkLabel: string
+  to: string
+  features: string[]
+}
+
+export interface ProcessStep {
+  number: string
+  title: string
+  description: string
+}
+
+export interface PrincipleItem {
+  number: string
+  title: string
+  description?: string
+}
+
+export interface HomeData {
+  hero: {
+    code: string
+    tag: string
+    titlePrefix: string
+    titleEmphasis: string
+    description: string
+    primaryCta: NavItem
+    secondaryCta: NavItem
+    visualIndex: string
+    captionLabel: string
+    captionItems: string[]
+    footnoteLeft: string
+    footnoteRight: string
+    scrollNote: string
+  }
+  intro: {
+    index: string
+    title: string
+    text: string
+  }
+  whatWeDo: {
+    eyebrow: string
+    title: string
+    panels: Array<{
+      number: string
+      eyebrow: string
+      titleLines: [string, string]
+      description: string
+      linkLabel: string
+      to: string
+      variant: 'blue' | 'pale'
+    }>
+  }
+  whyDexs: {
+    eyebrow: string
+    titleLines: [string, string]
+    principles: PrincipleItem[]
+  }
+  processSteps: ProcessStep[]
+}
+
+export interface ServicesOverviewData {
+  hero: { eyebrow: string; title: string; text: string }
+  offerings: ServiceOffering[]
+  connectedGrowth: {
+    eyebrow: string
+    title: string
+    text: string
+    nodes: Array<{ title: string; subtitle: string }>
+  }
+  showcaseImageUrl?: string | null
+  showcaseCaption?: string
+  ctaTitle: string
+}
+
+export interface AboutData {
+  hero: { eyebrow: string; title: string; text: string }
+  whoWeAre: { eyebrow: string; title: string; text: string }
+  mission: { eyebrow: string; title: string; text: string }
+  philosophy: { eyebrow: string; title: string; items: PrincipleItem[] }
+  capabilities: string[]
+}
+
+export interface ContactData {
+  hero: { eyebrow: string; title: string; text: string }
+  side: {
+    heading: string
+    description: string
+    inquiriesLabel: string
+    email: string
+    responseLabel: string
+    responseTime: string
+  }
+  serviceOptions: string[]
+  budgetRanges: string[]
+}
+
+export interface LeadSubmissionPayload {
+  name: string
+  email: string
+  phone?: string
+  company: string
+  website?: string
+  service: string
+  budget?: string
+  details: string
+}
+
+export type LeadFieldName = keyof LeadSubmissionPayload
+export type LeadFormErrors = Partial<Record<LeadFieldName, string>>
+
+export interface LeadSubmissionResponse {
+  ok: true
+  id: string
+  submittedAt: string
+  mode: 'supabase' | 'prototype'
+}
+
+export type LeadStatus = 'new' | 'contacted' | 'qualified' | 'archived'
+export type PublishStatus = 'draft' | 'published' | 'archived'
+export type PageContentSlug = 'home' | 'services' | 'about' | 'contact'
+
+export interface AdminSession {
+  userId: string
+  email: string
+  role: string
+}
+
+export interface AdminLead {
+  id: string
+  name: string
+  email: string
+  phone: string | null
+  company: string
+  website: string | null
+  service: string
+  budget: string | null
+  details: string
+  status: LeadStatus
+  adminNotes: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+export interface AdminCaseStudySectionInput {
+  id?: string
+  sectionKey: string
+  sectionLabel: string
+  heading: string
+  shortSummary?: string | null
+  text: string
+  deliverables?: string[]
+  images?: ProjectGalleryImage[]
+  isNotice: boolean
+}
+
+export interface AdminProject {
+  id: string
+  slug: string
+  name: string
+  industry: string
+  category: ProjectCategory
+  services: string
+  overview: string
+  tone: ProjectTone
+  coverImageUrl: string | null
+  scopeLabel?: string | null
+  overviewTitle?: string | null
+  overviewImageUrl?: string | null
+  clientName?: string | null
+  timeline?: string | null
+  liveUrl?: string | null
+  repoUrl?: string | null
+  stackKeys: ProjectStackKey[]
+  galleryImages: ProjectGalleryImage[]
+  metrics: ProjectMetric[]
+  isFictional: boolean
+  isFeaturedHome: boolean
+  status: PublishStatus
+  sortOrder: number
+  createdAt: string
+  updatedAt: string
+}
+
+export interface AdminProjectInput {
+  id?: string
+  slug: string
+  name: string
+  industry: string
+  category: ProjectCategory
+  services: string
+  overview: string
+  tone: ProjectTone
+  coverImageUrl: string | null
+  scopeLabel?: string | null
+  overviewTitle?: string | null
+  overviewImageUrl?: string | null
+  clientName?: string | null
+  timeline?: string | null
+  liveUrl?: string | null
+  repoUrl?: string | null
+  stackKeys: ProjectStackKey[]
+  galleryImages: ProjectGalleryImage[]
+  metrics: ProjectMetric[]
+  isFictional: boolean
+  isFeaturedHome: boolean
+  status: PublishStatus
+  sortOrder: number
+}
+
+export interface AdminInsight {
+  id: string
+  slug: string
+  category: string
+  publishedDate: string
+  title: string
+  excerpt: string
+  coverImageUrl: string | null
+  authorName: string
+  authorRole: string
+  readTime: string
+  bodyBlocks: ContentBlock[]
+  status: PublishStatus
+  sortOrder: number
+  createdAt: string
+  updatedAt: string
+}
+
+export interface AdminInsightInput {
+  id?: string
+  slug: string
+  category: string
+  publishedDate: string
+  title: string
+  excerpt: string
+  coverImageUrl: string | null
+  authorName?: string
+  authorRole?: string
+  readTime?: string
+  bodyBlocks: ContentBlock[]
+  status: PublishStatus
+  sortOrder: number
+}
+
+export interface AdminPageContentRecord {
+  slug: PageContentSlug
+  data: Record<string, unknown>
+  updatedAt: string
+}
+
+export type AdminMediaFolder = 'projects' | 'insights' | 'pages'
+
+export interface AdminMediaItem {
+  name: string
+  path: string
+  folder: AdminMediaFolder
+  publicUrl: string
+  sizeBytes: number
+  createdAt: string
+}
+
+export interface AdminHeaderNotificationData {
+  newCount: number
+  recentLeads: AdminLead[]
+}
+
+export interface AdminOverviewStats {
+  totalLeads: number
+  newLeads: number
+  publishedProjects: number
+  draftProjects: number
+  publishedInsights: number
+  draftInsights: number
+  recentLeads: AdminLead[]
+  leadPipeline: Record<LeadStatus, number>
+  draftItems: Array<{ type: 'project' | 'insight'; id: string; title: string; updatedAt: string }>
+}

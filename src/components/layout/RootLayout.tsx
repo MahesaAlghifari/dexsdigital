@@ -1,0 +1,41 @@
+import { useEffect, useRef, useState } from 'react'
+import { Outlet, ScrollRestoration, useLoaderData, useLocation } from 'react-router'
+import { SITE_SETTINGS } from '@/data/site'
+import { syncRobotsMeta } from '@/hooks/usePageMeta'
+import type { SiteSettings } from '@/types'
+import { Footer } from './Footer'
+import { Header } from './Header'
+import { SkipLink } from './SkipLink'
+import { ScrollToTopButton } from '@/components/ui/ScrollToTopButton'
+import { WhatsAppButton } from '@/components/ui/WhatsAppButton'
+
+export function RootLayout() {
+  const settings = (useLoaderData() as SiteSettings | undefined) ?? SITE_SETTINGS
+  const [menuOpen, setMenuOpen] = useState(false)
+  const toggleButtonRef = useRef<HTMLButtonElement>(null)
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    syncRobotsMeta(!(settings.robotsIndex ?? false))
+  }, [settings.robotsIndex])
+
+  return (
+    <>
+      <SkipLink />
+      <Header settings={settings} menuOpen={menuOpen} setMenuOpen={setMenuOpen} toggleButtonRef={toggleButtonRef} />
+      <main id="main-content" tabIndex={-1} key={pathname} className="page-enter" inert={menuOpen}>
+        <Outlet />
+      </main>
+      <Footer settings={settings} inert={menuOpen} />
+      <div className="fixed right-5 bottom-5 z-40 flex flex-col items-end gap-3 sm:right-8 sm:bottom-8">
+        <ScrollToTopButton hidden={menuOpen} stacked />
+        <WhatsAppButton
+          whatsappNumber={settings.whatsappNumber}
+          whatsappMessage={settings.whatsappMessage}
+          hidden={menuOpen}
+        />
+      </div>
+      <ScrollRestoration />
+    </>
+  )
+}
