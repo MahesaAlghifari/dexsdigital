@@ -1,0 +1,1 @@
+function e(e){if(!e)return``;let t=e.trim();if(!t)return``;if(/^(https?:|data:|blob:|\/\/)/i.test(t))return t;let n=`/dexsdigital/`.replace(/\/+$/,``),r=t.startsWith(`/`)?t:`/${t}`;return n&&r.startsWith(`${n}/`)?r:`${n}${r}`}export{e as t};
