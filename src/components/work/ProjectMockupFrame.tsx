@@ -120,7 +120,7 @@ export function ProjectMockupFrame({
             aria-hidden="true"
             className="text-[9px] font-semibold tracking-widest text-white/55 uppercase sm:text-[10px]"
           >
-            DEXS STUDIO
+            DEXS DIGITAL
           </span>
         </div>
 

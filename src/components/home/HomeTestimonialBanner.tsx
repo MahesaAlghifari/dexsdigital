@@ -13,16 +13,16 @@ export function HomeTestimonialBanner({ testimonials }: { testimonials?: HomeTes
   return (
     <section
       aria-label="Client and Partner Testimonials"
-      className="surface-dark relative overflow-hidden bg-blue pt-16 pb-12 text-white sm:pt-20 sm:pb-16"
+      className="surface-dark relative scroll-mt-20 overflow-hidden bg-blue pt-12 pb-0 text-white sm:pt-16 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col lg:justify-between lg:pt-16 lg:pb-0 lg:snap-start"
     >
-      <div className="shell">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-          <div className="space-y-5 lg:col-span-7">
+      <div className="shell lg:flex lg:flex-1 lg:flex-col lg:justify-between">
+        <div className="grid grid-cols-1 items-end gap-6 lg:flex-1 lg:grid-cols-12 lg:gap-10">
+          <div className="space-y-4 pb-4 lg:col-span-7 lg:my-auto lg:py-8">
             <p className="font-display text-xs font-medium tracking-[0.18em] text-eyebrow-light uppercase">
               {active.eyebrow}
             </p>
 
-            <h2 className="font-display text-4xl font-extrabold tracking-[-0.02em] text-white uppercase sm:text-5xl lg:text-6xl">
+            <h2 className="font-display text-3xl font-extrabold tracking-[-0.02em] text-white uppercase sm:text-5xl lg:text-6xl">
               {active.heading}
             </h2>
 
@@ -38,46 +38,46 @@ export function HomeTestimonialBanner({ testimonials }: { testimonials?: HomeTes
                 {active.role}
               </span>
             </div>
+
+            {slides.length > 1 && (
+              <div
+                className="flex items-center gap-1 pt-2"
+                role="group"
+                aria-label="Testimonial slides"
+              >
+                {slides.map((slide, idx) => {
+                  const isSelected = idx === safeIndex
+                  return (
+                    <button
+                      key={`${slide.author}-${idx}`}
+                      type="button"
+                      onClick={() => setActiveIndex(idx)}
+                      aria-label={`Show slide ${idx + 1}: ${slide.heading}`}
+                      aria-pressed={isSelected}
+                      className="inline-flex min-h-9 min-w-9 items-center justify-center p-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`block h-3 w-3 rounded-full transition-colors ${
+                          isSelected ? 'bg-navy' : 'bg-white/45 hover:bg-white'
+                        }`}
+                      />
+                    </button>
+                  )
+                })}
+              </div>
+            )}
           </div>
 
-          <div className="flex justify-center lg:col-span-5 lg:justify-end">
-            <div className="relative aspect-[3/4] w-full max-w-[320px] overflow-hidden rounded-none border-4 border-white bg-navy shadow-2xl">
-              <img
-                src={resolveMediaUrl('/media/studio/partner-portrait.webp')}
-                alt={`${active.author} — ${active.role}`}
-                className="h-full w-full object-cover object-top"
-                loading="lazy"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy/50 via-transparent to-transparent"
-              />
-              <span className="absolute top-3 left-3 inline-block rounded-none bg-blue px-2.5 py-1 font-display text-[10px] font-extrabold tracking-[0.16em] text-white uppercase">
-                DEXS / IMPACT
-              </span>
-            </div>
+          <div className="flex justify-center self-end lg:col-span-5 lg:justify-end">
+            <img
+              src={resolveMediaUrl('/media/studio/partner-portrait.webp')}
+              alt={`${active.author} — ${active.role}`}
+              className="block max-h-[260px] w-auto object-contain object-bottom drop-shadow-[0_18px_28px_rgba(17,24,39,0.28)] sm:max-h-[340px] lg:h-[460px] lg:max-h-none xl:h-[540px]"
+              loading="lazy"
+            />
           </div>
         </div>
-
-        {slides.length > 1 && (
-          <div className="mt-10 flex items-center justify-center gap-2.5" role="group" aria-label="Testimonial slides">
-            {slides.map((slide, idx) => {
-              const isSelected = idx === safeIndex
-              return (
-                <button
-                  key={`${slide.author}-${idx}`}
-                  type="button"
-                  onClick={() => setActiveIndex(idx)}
-                  aria-label={`Show slide ${idx + 1}: ${slide.heading}`}
-                  aria-pressed={isSelected}
-                  className={`h-3 w-3 rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
-                    isSelected ? 'bg-navy' : 'bg-white/45 hover:bg-white'
-                  }`}
-                />
-              )
-            })}
-          </div>
-        )}
       </div>
     </section>
   )

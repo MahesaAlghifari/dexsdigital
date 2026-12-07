@@ -2,17 +2,18 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { HOME_PILLARS_DEFAULT } from '@/data/services'
 import logoDexs from '@/assets/logo-dexs.png'
+import dexsHeroImg from '@/assets/dexs-hero-1280.webp'
 import type { HomePillarItem } from '@/types'
 import { resolveMediaUrl } from '@/utils/mediaUrl'
 
-const PANEL_MEDIA: Array<{ src: string; objectPosition: string }> = [
-  { src: '/media/studio/studio-workspace.webp', objectPosition: '15% center' },
-  { src: '/work/dexs-digital/design-1-home.webp', objectPosition: 'center top' },
-  { src: '/work/dexs-digital/design-2-services.webp', objectPosition: 'center top' },
-  { src: '/work/dexs-digital/dev-1-interactive-deliver.webp', objectPosition: 'center center' },
-  { src: '/media/studio/studio-workspace.webp', objectPosition: '50% center' },
-  { src: '/work/dexs-digital/design-3-work.webp', objectPosition: 'center top' },
-  { src: '/media/studio/studio-workspace.webp', objectPosition: '85% center' },
+const PANEL_MEDIA: Array<{ src: string; objectPosition: string; flip?: boolean }> = [
+  { src: '/media/studio/studio-workspace.webp', objectPosition: '18% center' },
+  { src: dexsHeroImg, objectPosition: 'center center' },
+  { src: '/media/studio/studio-workspace.webp', objectPosition: '48% 35%' },
+  { src: dexsHeroImg, objectPosition: '70% 40%', flip: true },
+  { src: '/media/studio/studio-workspace.webp', objectPosition: '82% center' },
+  { src: '/media/studio/studio-workspace.webp', objectPosition: '32% 65%', flip: true },
+  { src: dexsHeroImg, objectPosition: '30% 60%' },
 ]
 
 export function HomePillarsAccordion({ pillars }: { pillars?: HomePillarItem[] }) {
@@ -20,16 +21,17 @@ export function HomePillarsAccordion({ pillars }: { pillars?: HomePillarItem[] }
   const [activeIndex, setActiveIndex] = useState(0)
 
   return (
-    <section
+    <div
       aria-label="Dexs Digital Capabilities"
-      className="surface-dark w-full overflow-hidden border-b-4 border-blue bg-navy text-white"
+      className="surface-dark w-full overflow-hidden border-t-4 border-b-4 border-blue bg-navy text-white lg:flex lg:flex-1 lg:flex-col"
     >
-      <div className="flex w-full flex-col lg:h-[620px] lg:flex-row">
+      <div className="flex w-full flex-col lg:h-[calc(100svh-156px)] lg:min-h-[520px] lg:flex-1 lg:flex-row">
         {items.map((pillar, index) => {
           const isActive = activeIndex === index
           const panelId = `pillar-content-${pillar.id}-${index}`
           const media = PANEL_MEDIA[index % PANEL_MEDIA.length]
-          const showLogo = pillar.id === 'dexs-studio' || index === 0
+          const showLogo = pillar.id === 'dexs-digital' || pillar.id === 'dexs-studio' || index === 0
+          const imgSrc = media.src.startsWith('/') ? resolveMediaUrl(media.src) : media.src
 
           return (
             <div
@@ -39,19 +41,21 @@ export function HomePillarsAccordion({ pillars }: { pillars?: HomePillarItem[] }
               }`}
             >
               <img
-                src={resolveMediaUrl(media.src)}
+                src={imgSrc}
                 alt=""
                 aria-hidden="true"
-                className={`pointer-events-none absolute inset-0 h-full w-full object-cover grayscale contrast-110 transition-transform duration-500 ${
+                className={`pointer-events-none absolute inset-0 h-full w-full object-cover grayscale contrast-115 transition-transform duration-500 ${
                   isActive ? 'scale-100' : 'scale-105'
-                }`}
+                } ${media.flip ? '-scale-x-100' : ''}`}
                 style={{ objectPosition: media.objectPosition }}
                 loading="lazy"
               />
               <div
                 aria-hidden="true"
                 className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${
-                  isActive ? 'bg-navy/50' : 'bg-navy/75 hover:bg-navy/55'
+                  isActive
+                    ? 'bg-gradient-to-t from-navy/95 via-navy/60 to-navy/50'
+                    : 'bg-navy/75 hover:bg-navy/60'
                 }`}
               />
 
@@ -92,11 +96,11 @@ export function HomePillarsAccordion({ pillars }: { pillars?: HomePillarItem[] }
               >
                 <div className="max-w-lg space-y-5">
                   {showLogo ? (
-                    <div className="flex flex-wrap items-center gap-4">
-                      <span className="inline-flex items-center bg-white px-3.5 py-2">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <span className="inline-flex items-center bg-white/95 px-3 py-1.5 shadow-sm">
                         <img src={logoDexs} alt="DEXS Digital" className="h-7 w-auto object-contain sm:h-8" />
                       </span>
-                      <span className="font-display text-xs font-extrabold tracking-[0.16em] text-eyebrow-navy uppercase">
+                      <span className="inline-block bg-navy/90 px-2.5 py-1 font-display text-xs font-extrabold tracking-[0.16em] text-eyebrow-navy uppercase">
                         01 / {pillar.tabLabel}
                       </span>
                     </div>
@@ -128,6 +132,6 @@ export function HomePillarsAccordion({ pillars }: { pillars?: HomePillarItem[] }
           )
         })}
       </div>
-    </section>
+    </div>
   )
 }

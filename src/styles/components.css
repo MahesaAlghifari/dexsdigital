@@ -379,9 +379,20 @@
     animation: dexs-marquee-left 28s linear infinite;
   }
 
+  @media (min-width: 64rem) {
+    html.home-snap-active {
+      scroll-snap-type: y proximity;
+      scroll-padding-top: 80px;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .dexs-marquee-track {
       animation: none;
+    }
+
+    html.home-snap-active {
+      scroll-snap-type: none;
     }
   }
 }

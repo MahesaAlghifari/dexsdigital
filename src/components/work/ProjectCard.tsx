@@ -29,7 +29,7 @@ export function ProjectCard({ project, large = false }: { project: Project; larg
             {project.category}
           </p>
 
-          <p className="line-clamp-2 text-sm leading-relaxed text-slate">{project.overview}</p>
+          <p className="line-clamp-3 text-sm leading-relaxed text-slate">{project.overview}</p>
 
           {(leadMetric || visibleStacks.length > 0) && (
             <div className="flex flex-wrap items-center gap-2 pt-1">

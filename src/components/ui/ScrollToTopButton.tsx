@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 
-const RADIUS = 22
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS
+const SQUARE_SIZE = 40
+const PERIMETER = SQUARE_SIZE * 4
 
 export function ScrollToTopButton({ hidden = false, stacked = false }: { hidden?: boolean; stacked?: boolean }) {
   const prefersReduced = usePrefersReducedMotion()
@@ -45,27 +45,35 @@ export function ScrollToTopButton({ hidden = false, stacked = false }: { hidden?
       tabIndex={isShown ? 0 : -1}
       onClick={() => window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' })}
       className={`surface-dark ${
-        stacked ? 'relative' : 'fixed right-5 bottom-5 z-40 sm:right-8 sm:bottom-8'
-      } inline-flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-navy text-white shadow-[0_12px_30px_rgba(17,24,39,0.22)] transition-[opacity,transform,background-color] duration-300 hover:bg-blue ${
+        stacked ? 'relative' : 'fixed right-4 bottom-4 z-40 sm:right-6 sm:bottom-6'
+      } inline-flex h-11 w-11 items-center justify-center rounded-none border border-white/25 bg-navy text-white shadow-[4px_4px_0_0_#111827] transition-[opacity,transform,background-color] duration-300 hover:bg-blue ${
         isShown ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-2 opacity-0'
       }`}
     >
       <svg
-        className="pointer-events-none absolute inset-0 h-full w-full -rotate-90"
-        viewBox="0 0 48 48"
+        className="pointer-events-none absolute inset-0 h-full w-full"
+        viewBox="0 0 44 44"
         aria-hidden="true"
       >
-        <circle cx="24" cy="24" r={RADIUS} fill="none" stroke="rgba(255, 255, 255, 0.16)" strokeWidth="2" />
-        <circle
-          cx="24"
-          cy="24"
-          r={RADIUS}
+        <rect
+          x="2"
+          y="2"
+          width={SQUARE_SIZE}
+          height={SQUARE_SIZE}
+          fill="none"
+          stroke="rgba(255, 255, 255, 0.16)"
+          strokeWidth="2"
+        />
+        <rect
+          x="2"
+          y="2"
+          width={SQUARE_SIZE}
+          height={SQUARE_SIZE}
           fill="none"
           stroke="#dce7ff"
           strokeWidth="2"
-          strokeLinecap="round"
-          strokeDasharray={CIRCUMFERENCE}
-          strokeDashoffset={CIRCUMFERENCE * (1 - progress)}
+          strokeDasharray={PERIMETER}
+          strokeDashoffset={PERIMETER * (1 - progress)}
         />
       </svg>
       <svg

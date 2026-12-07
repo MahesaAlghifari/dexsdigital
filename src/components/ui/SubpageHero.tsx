@@ -158,7 +158,7 @@ export function SubpageHero({
 
   return (
     <div className="relative">
-      <section className="surface-dark relative flex min-h-[380px] items-center overflow-hidden bg-navy pt-16 pb-20 text-white sm:min-h-[450px] sm:py-20 lg:min-h-[500px]">
+      <section className="surface-dark relative flex min-h-[360px] items-center overflow-hidden bg-navy pt-16 pb-20 text-white sm:min-h-[440px] sm:py-20 lg:min-h-[calc(100svh-80px)] lg:py-24">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           {resolvedBg && (
             <>

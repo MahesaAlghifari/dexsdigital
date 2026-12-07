@@ -27,7 +27,7 @@ export function RootLayout() {
         <Outlet />
       </main>
       <Footer settings={settings} inert={menuOpen} />
-      <div className="fixed right-5 bottom-5 z-40 flex flex-col items-end gap-3 sm:right-8 sm:bottom-8">
+      <div className="fixed right-4 bottom-4 z-40 flex flex-col items-end gap-2.5 sm:right-6 sm:bottom-6">
         <ScrollToTopButton hidden={menuOpen} stacked />
         <WhatsAppButton
           whatsappNumber={settings.whatsappNumber}

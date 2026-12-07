@@ -11,9 +11,9 @@ import type {
 
 export const HOME_PILLARS_DEFAULT: HomePillarItem[] = [
   {
-    id: 'dexs-studio',
-    tabLabel: 'DEXS STUDIO',
-    title: 'DEXS STUDIO',
+    id: 'dexs-digital',
+    tabLabel: 'DEXS DIGITAL',
+    title: 'DEXS DIGITAL',
     description: 'Strategy, design, and performance engineering that work together.',
     to: '/about',
     ctaLabel: 'LEARN MORE',

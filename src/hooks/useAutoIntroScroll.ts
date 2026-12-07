@@ -21,18 +21,18 @@ export function useAutoIntroScroll(targetId: string, delayMs = 1500) {
     // Defer listener attachment slightly so the click/pointerdown that initiated navigation
     // never cancels the upcoming route's auto-intro scroll, and wait for ScrollRestoration.
     attachListenersTimer = window.setTimeout(() => {
-      if (cancelled || window.scrollY >= 40) return
+      if (cancelled || window.scrollY > 12) return
       window.addEventListener('wheel', cancel, listenerOpts)
       window.addEventListener('touchstart', cancel, listenerOpts)
       window.addEventListener('pointerdown', cancel, listenerOpts)
       window.addEventListener('keydown', cancel, listenerOpts)
-    }, 120)
+    }, 60)
 
     scrollTimer = window.setTimeout(() => {
-      if (cancelled || window.scrollY >= 40) return
+      if (cancelled || window.scrollY > 12) return
       const target = document.getElementById(targetId)
       if (!target) return
-      const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - 88)
+      const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - 80)
       window.scrollTo({ top, behavior: 'smooth' })
     }, delayMs)
 

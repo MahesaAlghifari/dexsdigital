@@ -4,7 +4,7 @@ import { EditorialLabelStack } from './EditorialLabelStack'
 
 export function CtaSection({ title = 'Your next digital advantage starts here.' }: { title?: string }) {
   return (
-    <section className="surface-dark border-t-4 border-blue bg-navy py-16 text-white md:py-20">
+    <section className="surface-dark border-t-4 border-blue bg-navy py-16 text-white md:py-20 lg:flex lg:min-h-[calc(100svh-80px)] lg:items-center">
       <div className="shell flex flex-col items-start justify-between gap-10 lg:flex-row lg:items-end lg:gap-[70px]">
         <div>
           <EditorialLabelStack kicker="LET'S WORK" headline="TOGETHER" subBadge="NEXT STEP" />

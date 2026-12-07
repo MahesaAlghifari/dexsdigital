@@ -44,54 +44,79 @@ export function HomeBriefSection({ copy }: { copy?: HomeBriefSectionCopy }) {
   return (
     <section
       aria-label={c.heading}
-      className="border-t border-line/60 bg-ice py-16 text-navy sm:py-20 lg:py-24"
+      className="scroll-mt-20 border-t border-line/60 bg-ice py-12 text-navy sm:py-16 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col lg:justify-center lg:py-16 lg:snap-start"
     >
       <div className="shell">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
           <div className="flex justify-center lg:col-span-5">
-            <div className="w-full max-w-[340px] rounded-none border-2 border-navy bg-white p-7 shadow-[10px_10px_0_0_#111827]">
-              <span className="inline-block rounded-none bg-blue px-2.5 py-1 font-display text-[10px] font-bold tracking-[0.16em] text-white uppercase">
-                DEXS EDITORIAL ISSUE
-              </span>
+            <div className="relative w-full max-w-[280px] sm:max-w-[340px]">
+              <div
+                aria-hidden="true"
+                className="absolute -right-2 -bottom-2 h-full w-full rounded-none border-2 border-navy bg-blue/15"
+              />
+              <div className="relative rounded-none border-2 border-navy bg-white p-5 shadow-[8px_8px_0_0_#111827] sm:p-7 sm:shadow-[10px_10px_0_0_#111827]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-block rounded-none bg-blue px-2.5 py-1 font-display text-[10px] font-bold tracking-[0.16em] text-white uppercase">
+                    ISSUE 01
+                  </span>
+                  <span className="font-display text-[10px] font-bold tracking-[0.14em] text-navy uppercase">
+                    DEXS MONOGRAPH
+                  </span>
+                </div>
 
-              <p className="mt-5 font-display text-4xl leading-none font-extrabold tracking-[-0.03em] text-navy uppercase">
-                THE BRIEF
-              </p>
+                <p className="mt-4 font-display text-3xl leading-none font-extrabold tracking-[-0.03em] text-navy uppercase sm:text-4xl">
+                  THE BRIEF
+                </p>
 
-              <span className="mt-3 inline-block rounded-none bg-navy px-2.5 py-1 font-display text-[10px] font-bold tracking-[0.14em] text-eyebrow-navy uppercase">
-                DIGITAL GROWTH PLAYBOOK
-              </span>
+                <span className="mt-2.5 inline-block rounded-none bg-navy px-2.5 py-1 font-display text-[10px] font-bold tracking-[0.14em] text-eyebrow-navy uppercase">
+                  DIGITAL GROWTH PLAYBOOK
+                </span>
 
-              <div className="mt-6 border-t-2 border-navy pt-5">
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 260 110"
-                  fill="none"
-                  className="h-auto w-full"
-                >
-                  <rect x="2" y="2" width="256" height="106" stroke="#111827" strokeWidth="2" />
-                  <rect x="18" y="18" width="96" height="74" fill="#245BDB" />
-                  <path d="M36 44H96M36 56H82M36 68H68" stroke="#FFFFFF" strokeWidth="4" />
-                  <rect x="130" y="18" width="112" height="22" fill="#111827" />
-                  <rect x="130" y="50" width="84" height="10" fill="#DCE7FF" />
-                  <rect x="130" y="68" width="112" height="10" fill="#111827" fillOpacity="0.16" />
-                  <rect x="130" y="84" width="60" height="8" fill="#245BDB" />
-                </svg>
+                <div className="mt-4 grid grid-cols-3 gap-2 border-y border-navy/15 py-2.5 sm:mt-5 sm:py-3">
+                  <div>
+                    <p className="font-display text-xs font-extrabold text-blue sm:text-sm">98</p>
+                    <p className="font-display text-[9px] font-bold tracking-[0.08em] text-slate uppercase">SCORE</p>
+                  </div>
+                  <div>
+                    <p className="font-display text-xs font-extrabold text-navy sm:text-sm">+3.4×</p>
+                    <p className="font-display text-[9px] font-bold tracking-[0.08em] text-slate uppercase">ROAS</p>
+                  </div>
+                  <div>
+                    <p className="font-display text-xs font-extrabold text-navy sm:text-sm">&lt;0.8s</p>
+                    <p className="font-display text-[9px] font-bold tracking-[0.08em] text-slate uppercase">LCP</p>
+                  </div>
+                </div>
+
+                <div className="mt-4 pt-1">
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 260 82"
+                    fill="none"
+                    className="h-auto w-full"
+                  >
+                    <rect x="2" y="2" width="256" height="78" stroke="#111827" strokeWidth="2" />
+                    <rect x="14" y="14" width="82" height="54" fill="#245BDB" />
+                    <path d="M28 32H82M28 42H70M28 52H56" stroke="#FFFFFF" strokeWidth="3.5" />
+                    <rect x="110" y="14" width="134" height="16" fill="#111827" />
+                    <rect x="110" y="38" width="96" height="9" fill="#DCE7FF" />
+                    <rect x="110" y="54" width="134" height="8" fill="#111827" fillOpacity="0.16" />
+                  </svg>
+                </div>
               </div>
             </div>
           </div>
 
-          <div className="space-y-5 lg:col-span-7">
+          <div className="space-y-4 lg:col-span-7">
             <div>
               <p className="font-display text-xs font-semibold tracking-[0.16em] text-navy uppercase">
                 {c.eyebrow}
               </p>
-              <h2 className="mt-2 font-display text-3xl font-extrabold tracking-[-0.02em] text-navy uppercase sm:text-5xl">
+              <h2 className="mt-1.5 font-display text-3xl font-extrabold tracking-[-0.02em] text-navy uppercase sm:text-5xl">
                 {c.heading}
               </h2>
             </div>
 
-            <div className="space-y-4 rounded-none border border-line bg-white p-6">
+            <div className="space-y-3 rounded-none border border-line bg-white p-5 sm:p-6">
               <p className="font-display text-xs font-bold tracking-[0.14em] text-navy uppercase">
                 {c.boxTitle}
               </p>
@@ -105,28 +130,31 @@ export function HomeBriefSection({ copy }: { copy?: HomeBriefSectionCopy }) {
               <label htmlFor="home-brief-email" className="sr-only">
                 Email address for Digital Brief
               </label>
-              <input
-                id="home-brief-email"
-                type="email"
-                name="email"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value)
-                  if (errorMsg) setErrorMsg(null)
-                }}
-                placeholder={c.emailPlaceholder}
-                autoComplete="email"
-                required
-                className="w-full rounded-none border border-line bg-white px-4 py-3.5 text-sm text-navy placeholder:text-slate focus:border-blue focus:outline-none"
-              />
 
-              <button
-                type="submit"
-                disabled={submitting}
-                className="mt-3 inline-flex min-h-11 items-center rounded-none bg-blue px-7 py-3 font-display text-xs font-bold tracking-[0.14em] text-white uppercase transition-colors hover:bg-navy disabled:opacity-60"
-              >
-                {submitting ? 'SUBSCRIBING...' : c.buttonLabel}
-              </button>
+              <div className="flex flex-col gap-2.5 sm:flex-row sm:items-stretch">
+                <input
+                  id="home-brief-email"
+                  type="email"
+                  name="email"
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value)
+                    if (errorMsg) setErrorMsg(null)
+                  }}
+                  placeholder={c.emailPlaceholder}
+                  autoComplete="email"
+                  required
+                  className="min-w-0 flex-1 rounded-none border border-line bg-white px-4 py-3 text-sm text-navy placeholder:text-slate focus:border-blue focus:outline-none"
+                />
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-none bg-blue px-7 py-3 font-display text-xs font-bold tracking-[0.14em] text-white uppercase transition-colors hover:bg-navy disabled:opacity-60"
+                >
+                  {submitting ? 'SUBSCRIBING...' : c.buttonLabel}
+                </button>
+              </div>
 
               {errorMsg && (
                 <p role="alert" className="mt-3 border-l-4 border-danger bg-white px-4 py-3 text-xs font-medium text-danger">

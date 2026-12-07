@@ -29,7 +29,7 @@ export default function InsightsPage() {
       pendingScrollRef.current = false
       const el = resultsRef.current
       if (!el) return
-      const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 88)
+      const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 80)
       window.scrollTo({ top, behavior: 'smooth' })
     }, 50)
     return () => window.clearTimeout(timer)
@@ -54,46 +54,52 @@ export default function InsightsPage() {
         text="Clear thinking on websites, advertising, conversion, and the systems that connect them."
       />
 
-      <section id="insights-mvp" ref={resultsRef} className="shell scroll-mt-24 pt-6 pb-16 lg:pt-8 lg:pb-24">
-        <div className="mb-12 flex flex-wrap justify-center gap-2.5" role="group" aria-label="Filter insights by category">
-          {categories.map((category) => {
-            const isActive = category === activeCategory
-            return (
-              <button
-                key={category}
-                type="button"
-                aria-pressed={isActive}
-                onClick={() => selectCategory(category)}
-                className={`inline-flex min-h-11 items-center rounded-none border-2 border-navy px-5 py-2.5 font-display text-xs font-bold tracking-[0.14em] uppercase transition-colors ${
-                  isActive
-                    ? 'bg-navy text-white'
-                    : 'bg-white text-navy hover:border-blue hover:bg-blue hover:text-white'
-                }`}
-              >
-                {category}
-              </button>
-            )
-          })}
-        </div>
+      <section
+        id="insights-mvp"
+        ref={resultsRef}
+        className="scroll-mt-20 bg-white pt-10 pb-16 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col lg:justify-center lg:py-16"
+      >
+        <div className="shell">
+          <div className="mb-12 flex flex-wrap justify-center gap-2.5" role="group" aria-label="Filter insights by category">
+            {categories.map((category) => {
+              const isActive = category === activeCategory
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => selectCategory(category)}
+                  className={`inline-flex min-h-11 items-center rounded-none border-2 border-navy px-5 py-2.5 font-display text-xs font-bold tracking-[0.14em] uppercase transition-colors ${
+                    isActive
+                      ? 'bg-navy text-white'
+                      : 'bg-white text-navy hover:border-blue hover:bg-blue hover:text-white'
+                  }`}
+                >
+                  {category}
+                </button>
+              )
+            })}
+          </div>
 
-        {filtered.length === 0 ? (
-          <div className="rounded-none border-2 border-navy bg-ice p-10 text-center">
-            <p className="text-sm text-slate">No insights found in this category.</p>
-            <button
-              type="button"
-              onClick={() => selectCategory('All')}
-              className="mt-5 inline-flex min-h-11 items-center rounded-none bg-blue px-6 font-display text-xs font-bold tracking-[0.14em] text-white uppercase transition-colors hover:bg-navy"
-            >
-              Show all articles
-            </button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-7 md:grid-cols-2 lg:gap-8">
-            {filtered.map((article, i) => (
-              <InsightArticleCard key={article.slug} article={article} index={i} />
-            ))}
-          </div>
-        )}
+          {filtered.length === 0 ? (
+            <div className="rounded-none border-2 border-navy bg-ice p-10 text-center">
+              <p className="text-sm text-slate">No insights found in this category.</p>
+              <button
+                type="button"
+                onClick={() => selectCategory('All')}
+                className="mt-5 inline-flex min-h-11 items-center rounded-none bg-blue px-6 font-display text-xs font-bold tracking-[0.14em] text-white uppercase transition-colors hover:bg-navy"
+              >
+                Show all articles
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-7 md:grid-cols-2 lg:gap-8">
+              {filtered.map((article, i) => (
+                <InsightArticleCard key={article.slug} article={article} index={i} />
+              ))}
+            </div>
+          )}
+        </div>
       </section>
 
       <CtaSection title="Better questions lead to better growth." />

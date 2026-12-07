@@ -12,7 +12,7 @@ function DexsGeometricMark() {
       aria-hidden="true"
       viewBox="0 0 28 28"
       fill="none"
-      className="h-6 w-6 shrink-0 text-eyebrow-navy sm:h-7 sm:w-7"
+      className="h-5 w-5 shrink-0 text-eyebrow-navy sm:h-6 sm:w-6"
     >
       <rect x="3" y="3" width="22" height="22" stroke="currentColor" strokeWidth="2.2" />
       <rect x="8.5" y="8.5" width="11" height="11" stroke="currentColor" strokeWidth="1.8" />
@@ -25,17 +25,17 @@ function MarqueeChunk({ leadText, accentText, accentStyle }: MarqueeTickerProps)
   return (
     <div className="flex shrink-0 items-center">
       {REPEAT_ITEMS.map((item) => (
-        <div key={item} className="flex shrink-0 items-center gap-5 pr-5 sm:gap-7 sm:pr-7">
+        <div key={item} className="flex shrink-0 items-center gap-4 pr-4 sm:gap-6 sm:pr-6">
           <DexsGeometricMark />
-          <span className="font-display text-2xl font-extrabold tracking-[0.04em] whitespace-nowrap text-white uppercase sm:text-3xl lg:text-4xl">
+          <span className="font-display text-xl font-extrabold tracking-[0.04em] whitespace-nowrap text-white uppercase sm:text-2xl lg:text-3xl">
             {leadText}
           </span>
           {accentStyle === 'pill' ? (
-            <span className="inline-block rounded-none bg-blue px-3 py-1 font-display text-xl font-extrabold tracking-[0.04em] whitespace-nowrap text-white uppercase sm:text-2xl lg:text-3xl">
+            <span className="inline-block rounded-none bg-blue px-3 py-0.5 font-display text-lg font-extrabold tracking-[0.04em] whitespace-nowrap text-white uppercase sm:text-xl lg:text-2xl">
               {accentText}
             </span>
           ) : (
-            <span className="font-display text-2xl font-extrabold tracking-[0.04em] whitespace-nowrap text-eyebrow-navy uppercase sm:text-3xl lg:text-4xl">
+            <span className="font-display text-xl font-extrabold tracking-[0.04em] whitespace-nowrap text-eyebrow-navy uppercase sm:text-2xl lg:text-3xl">
               {accentText}
             </span>
           )}
@@ -50,7 +50,7 @@ export function MarqueeTicker({ leadText, accentText, accentStyle = 'text' }: Ma
     <div
       role="region"
       aria-label={`${leadText} ${accentText}`}
-      className="surface-dark flex h-[88px] w-full items-center overflow-hidden border-y border-white/10 bg-navy text-white select-none sm:h-[112px]"
+      className="surface-dark flex h-[60px] w-full items-center overflow-hidden border-y border-white/10 bg-navy text-white select-none sm:h-[76px]"
     >
       <div className="dexs-marquee-track">
         <MarqueeChunk leadText={leadText} accentText={accentText} accentStyle={accentStyle} />

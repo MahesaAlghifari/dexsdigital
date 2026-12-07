@@ -143,10 +143,15 @@ export default function ServicesPage() {
       setActiveStepIndex(0)
     }
     if (!location.hash) return
-    const targetId = location.hash.slice(1)
+    const hashTarget = location.hash.slice(1)
     const rafId = window.requestAnimationFrame(() => {
-      const target = document.getElementById(targetId)
-      target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      const mvp = document.getElementById('services-mvp')
+      const fallback = document.getElementById(hashTarget)
+      const anchor =
+        hashTarget === 'performance-marketing' || hashTarget === 'web-development' ? (mvp ?? fallback) : fallback
+      if (!anchor) return
+      const top = Math.max(0, anchor.getBoundingClientRect().top + window.scrollY - 80)
+      window.scrollTo({ top, behavior: 'smooth' })
     })
     return () => window.cancelAnimationFrame(rafId)
   }, [location.hash])
@@ -186,8 +191,10 @@ export default function ServicesPage() {
   function selectCategory(next: 'web' | 'marketing') {
     setActiveCategory(next)
     setActiveStepIndex(0)
-    if (window.scrollY < 150) {
-      document.getElementById('services-mvp')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    const mvp = document.getElementById('services-mvp')
+    if (mvp && mvp.getBoundingClientRect().top > 96) {
+      const top = Math.max(0, mvp.getBoundingClientRect().top + window.scrollY - 80)
+      window.scrollTo({ top, behavior: 'smooth' })
     }
   }
 
@@ -203,7 +210,11 @@ export default function ServicesPage() {
         }
       />
 
-      <section id="services-mvp" className="shell scroll-mt-24 pt-12 pb-16 lg:pt-14 lg:pb-24">
+      <section
+        id="services-mvp"
+        className="scroll-mt-20 bg-white pt-12 pb-16 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col lg:justify-center lg:py-16"
+      >
+        <div className="shell">
         <div
           className="mb-12 flex flex-wrap items-center justify-center gap-3"
           role="tablist"
@@ -276,9 +287,10 @@ export default function ServicesPage() {
             </div>
           </div>
         )}
+        </div>
       </section>
 
-      <section className="border-y border-line bg-ice py-16 lg:py-24">
+      <section className="border-y border-line bg-ice py-14 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col lg:justify-center lg:py-16">
         <div className="shell">
           <SectionTitle
             eyebrow={connectedGrowth.eyebrow}
@@ -303,7 +315,7 @@ export default function ServicesPage() {
         </div>
       </section>
 
-      <section className="bg-white py-16 lg:py-24">
+      <section className="bg-white py-14 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col lg:justify-center lg:py-16">
         <div className="shell">
           <SectionTitle
             eyebrow="HOW WE DELIVER"
@@ -326,7 +338,7 @@ export default function ServicesPage() {
             />
           </div>
 
-          <div className="mt-14 overflow-hidden rounded-none border-2 border-navy bg-ice shadow-[10px_10px_0_0_#245bdb]">
+          <div className="mt-14 overflow-hidden rounded-none border-2 border-navy bg-ice shadow-[6px_6px_0_0_#245bdb] sm:shadow-[10px_10px_0_0_#245bdb]">
             {stageImageUrl ? (
               <div className="relative aspect-video w-full overflow-hidden">
                 <img
@@ -335,11 +347,11 @@ export default function ServicesPage() {
                   className="h-full w-full object-cover"
                   loading="lazy"
                 />
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/90 via-navy/45 to-transparent p-5 text-white sm:p-8">
-                  <span className="inline-flex rounded-none bg-blue px-3 py-1 font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/95 via-navy/65 to-transparent p-3.5 text-white sm:p-8">
+                  <span className="inline-flex rounded-none bg-blue px-2.5 py-0.5 font-display text-[10px] font-bold tracking-[0.12em] uppercase sm:px-3 sm:py-1 sm:text-[11px]">
                     STEP {activeStep.number} · {activeStep.title}
                   </span>
-                  <p className="mt-2 font-display text-lg font-bold sm:text-2xl">
+                  <p className="mt-1.5 line-clamp-2 font-display text-sm leading-snug font-bold sm:mt-2 sm:text-2xl">
                     {stageImageHeadline}
                   </p>
                 </div>
@@ -393,13 +405,13 @@ export default function ServicesPage() {
               to="/work"
               className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-none bg-blue px-7 py-3.5 font-display text-xs font-bold tracking-[0.14em] text-white uppercase transition-colors hover:bg-white hover:text-navy"
             >
-              VIEW PROJECT <ArrowIcon />
+              {portfolioProof.ctaLabel || 'VIEW PROJECT'} <ArrowIcon />
             </Link>
           </div>
         </div>
       </section>
 
-      <section className="border-t border-line bg-ice py-16 lg:py-24">
+      <section className="border-t border-line bg-ice py-14 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col lg:justify-center lg:py-16">
         <div className="shell">
           <SectionTitle
             eyebrow="VIEW PLAN"
@@ -416,7 +428,7 @@ export default function ServicesPage() {
                 key={`${activeCategory}-${plan.name}`}
                 className={`flex flex-col justify-between rounded-none p-8 sm:p-9 ${
                   plan.featured
-                    ? 'surface-dark border-2 border-blue bg-navy text-white shadow-[10px_10px_0_0_#245bdb]'
+                    ? 'surface-dark border-2 border-blue bg-navy text-white shadow-[6px_6px_0_0_#245bdb] sm:shadow-[10px_10px_0_0_#245bdb]'
                     : 'border-2 border-navy bg-white text-navy'
                 }`}
               >

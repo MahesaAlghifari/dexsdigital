@@ -9,7 +9,6 @@ import { submitLead } from '@/services/leadsService'
 import type { AboutData, SiteSettings } from '@/types'
 import { resolveMediaUrl } from '@/utils/mediaUrl'
 import { buildWhatsAppUrl, formatWhatsAppDisplay } from '@/utils/whatsapp'
-import { HomePillarsAccordion } from '@/components/home/HomePillarsAccordion'
 import { MarqueeTicker } from '@/components/home/MarqueeTicker'
 import { CtaSection } from '@/components/ui/CtaSection'
 import { EditorialLabelStack } from '@/components/ui/EditorialLabelStack'
@@ -90,7 +89,10 @@ export default function AboutPage() {
         text={data.hero.text}
       />
 
-      <section id="about-mvp" className="scroll-mt-24 bg-white py-14 sm:py-20">
+      <section
+        id="about-mvp"
+        className="scroll-mt-20 bg-white py-12 sm:py-16 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col lg:justify-center lg:py-16"
+      >
         <div className="shell">
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-5">
@@ -115,17 +117,12 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section aria-label="Studio Showcase and Disciplines">
-        <div className="surface-dark border-t-4 border-navy bg-blue py-5 text-white">
-          <div className="shell">
-            <h2 className="text-center font-display text-2xl font-extrabold tracking-[0.04em] text-white uppercase sm:text-3xl">
-              OUR STUDIO &amp; DISCIPLINES
-            </h2>
-          </div>
-        </div>
-
-        {customShowcaseUrl && (
-          <div className="aspect-[16/9] w-full overflow-hidden rounded-none border-b-4 border-blue bg-navy sm:aspect-[21/9]">
+      {customShowcaseUrl && (
+        <section
+          aria-label="Studio Showcase"
+          className="scroll-mt-20 border-y-4 border-blue bg-navy lg:flex lg:min-h-[calc(100svh-80px)] lg:items-center"
+        >
+          <div className="aspect-[16/9] w-full overflow-hidden rounded-none bg-navy sm:aspect-[21/9] lg:aspect-auto lg:h-[calc(100svh-88px)]">
             <img
               src={customShowcaseUrl}
               alt={data.showcaseImageAlt?.trim() || 'Dexs Digital creative studio workspace'}
@@ -133,12 +130,10 @@ export default function AboutPage() {
               loading="eager"
             />
           </div>
-        )}
+        </section>
+      )}
 
-        <HomePillarsAccordion />
-      </section>
-
-      <section className="bg-white py-16 lg:py-24">
+      <section className="border-t border-line/60 bg-white py-14 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col lg:justify-center lg:py-16">
         <div className="shell">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
             <div className="lg:col-span-5">
@@ -211,7 +206,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section aria-label="Our Team" className="border-t border-line/60 bg-white py-16 lg:py-24">
+      <section aria-label="Our Team" className="border-t border-line/60 bg-white py-14 lg:min-h-[calc(100svh-80px)] lg:py-20">
         <div className="shell">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
             <div className="lg:col-span-5">
@@ -250,10 +245,14 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <MarqueeTicker leadText="GET IN" accentText="TOUCH" />
+      <section
+        aria-label="Direct Contact and Quick Brief"
+        className="scroll-mt-20 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col"
+      >
+        <MarqueeTicker leadText="GET IN" accentText="TOUCH" />
 
-      <section className="bg-white py-16 lg:py-20">
-        <div className="shell">
+        <div className="bg-white py-12 lg:flex lg:flex-1 lg:flex-col lg:justify-center lg:py-16">
+          <div className="shell">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <a
               href={`mailto:${siteSettings.contactEmail}`}
@@ -318,7 +317,7 @@ export default function AboutPage() {
             noValidate
             className="mt-14 border-t-2 border-navy pt-10"
           >
-            <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between sm:pr-14 lg:pr-16">
               <div>
                 <span className="inline-block rounded-none bg-blue px-2.5 py-1 font-display text-[10px] font-bold tracking-[0.14em] text-white uppercase">
                   QUICK BRIEF
@@ -448,6 +447,7 @@ export default function AboutPage() {
               </p>
             )}
           </form>
+          </div>
         </div>
       </section>
 
