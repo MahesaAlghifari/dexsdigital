@@ -7,6 +7,7 @@ import {
   type ProcessedImageStats,
   validateRawImageFile,
 } from '@/utils/imageProcessor'
+import { resolveMediaUrl } from '@/utils/mediaUrl'
 import { AdminImageEditorModal } from './AdminImageEditorModal'
 
 export const ADMIN_CARD_CLASS =
@@ -516,7 +517,7 @@ export function AdminImageField({
         <div className="flex flex-col gap-3 rounded-2xl border border-line/75 bg-white p-4">
           <div className="w-full max-w-md overflow-hidden rounded-2xl bg-ice">
             <img
-              src={value}
+              src={resolveMediaUrl(value)}
               alt={`${label} preview`}
               className="aspect-[16/10] w-full object-cover"
               loading="lazy"

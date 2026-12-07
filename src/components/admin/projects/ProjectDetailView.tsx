@@ -10,6 +10,7 @@ import {
   AdminNotice,
   AdminStatusBadge,
 } from '@/components/admin/AdminUi'
+import { resolveMediaUrl } from '@/utils/mediaUrl'
 import { ProjectCoverThumbnail } from './ProjectCoverFallback'
 import { getCategoryBadgeClass, getMockupBadgeLabel, type NoticeState } from './projectFormHelpers'
 
@@ -338,7 +339,7 @@ export function ProjectDetailView({
                       {stageImages.map((img, imgIdx) => (
                         <figure key={`${img.url}-${imgIdx}`} className="overflow-hidden rounded-xl bg-white p-2">
                           <img
-                            src={img.url}
+                            src={resolveMediaUrl(img.url)}
                             alt={img.caption || `${section.heading} visual ${imgIdx + 1}`}
                             className="aspect-[16/10] w-full rounded-lg object-cover"
                             loading="lazy"

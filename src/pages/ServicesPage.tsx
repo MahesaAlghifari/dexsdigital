@@ -8,6 +8,7 @@ import {
 } from '@/data/services'
 import { useAutoIntroScroll } from '@/hooks/useAutoIntroScroll'
 import { usePageMeta } from '@/hooks/usePageMeta'
+import { resolveMediaUrl } from '@/utils/mediaUrl'
 import type { ProjectDetail, ServiceDeliveryStep, ServicesOverviewData } from '@/types'
 import { ArrowIcon } from '@/components/ui/ArrowIcon'
 import { Button } from '@/components/ui/Button'
@@ -312,7 +313,7 @@ export default function ServicesPage() {
             {stageImageUrl ? (
               <div className="relative aspect-video w-full overflow-hidden">
                 <img
-                  src={stageImageUrl}
+                  src={resolveMediaUrl(stageImageUrl)}
                   alt={stageImageAlt}
                   className="h-full w-full object-cover"
                   loading="lazy"

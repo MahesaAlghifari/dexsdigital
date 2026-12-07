@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ProjectGalleryImage } from '@/types'
+import { resolveMediaUrl } from '@/utils/mediaUrl'
 
 export function ProjectGallery({
   images,
@@ -86,7 +87,7 @@ export function ProjectGallery({
                 } ${spanFull ? 'aspect-[16/9]' : 'aspect-[16/10]'}`}
               >
                 <img
-                  src={img.url}
+                  src={resolveMediaUrl(img.url)}
                   alt={img.caption || `${projectName} gallery view ${i + 1}`}
                   className="cover-zoom-img h-full w-full object-cover"
                   loading="lazy"
@@ -137,7 +138,7 @@ export function ProjectGallery({
             }}
           >
             <img
-              src={activeImage.url}
+              src={resolveMediaUrl(activeImage.url)}
               alt={activeImage.caption || `${projectName} preview ${activeIndex + 1}`}
               className="max-h-[76vh] max-w-full object-contain"
             />

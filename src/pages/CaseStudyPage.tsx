@@ -11,6 +11,7 @@ import { ProjectGallery } from '@/components/work/ProjectGallery'
 import { ProjectMockupFrame } from '@/components/work/ProjectMockupFrame'
 import { ProjectVisual } from '@/components/work/ProjectVisual'
 import { StackLogoBadge } from '@/components/work/StackLogoRegistry'
+import { resolveMediaUrl } from '@/utils/mediaUrl'
 import NotFoundPage from './NotFoundPage'
 
 const LEGACY_SECTION_KEYS = new Set(['overview', 'challenge', 'strategy', 'execution', 'results', 'learnings'])
@@ -76,7 +77,7 @@ function StageImageGrid({
           >
             <div className="relative flex-1 overflow-hidden">
               <img
-                src={img.url}
+                src={resolveMediaUrl(img.url)}
                 alt={img.caption || `${sectionTitle} visual ${idx + 1}`}
                 className="cover-zoom-img h-full w-full object-cover"
                 loading="lazy"
@@ -660,7 +661,7 @@ export default function CaseStudyPage() {
 
             <div className="overflow-hidden rounded-2xl bg-navy">
               <img
-                src={activeLightbox.url}
+                src={resolveMediaUrl(activeLightbox.url)}
                 alt={activeLightbox.caption || activeLightbox.title}
                 className="max-h-[68vh] w-full object-contain"
               />

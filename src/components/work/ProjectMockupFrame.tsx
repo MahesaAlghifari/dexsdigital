@@ -1,5 +1,6 @@
 import slateMacbookBg from '@/assets/mockups/slate-macbook.webp'
 import type { ProjectMockupStyle } from '@/types'
+import { resolveMediaUrl } from '@/utils/mediaUrl'
 
 export interface ProjectMockupFrameProps {
   imageUrl: string
@@ -18,10 +19,12 @@ export function ProjectMockupFrame({
   variant = 'overview',
   className = '',
 }: ProjectMockupFrameProps) {
+  const resolvedImageUrl = resolveMediaUrl(imageUrl)
+
   if (!style || style === 'none') {
     return (
       <img
-        src={imageUrl}
+        src={resolvedImageUrl}
         alt={alt}
         className={`cover-zoom-img h-full w-full object-cover ${className}`.trim()}
         loading="lazy"
@@ -60,7 +63,7 @@ export function ProjectMockupFrame({
             }}
           >
             <img
-              src={imageUrl}
+              src={resolvedImageUrl}
               alt={alt}
               className="block h-full w-full object-cover object-top"
               loading="lazy"
@@ -123,7 +126,7 @@ export function ProjectMockupFrame({
 
         <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl bg-[#0b132b]">
           <img
-            src={imageUrl}
+            src={resolvedImageUrl}
             alt={alt}
             className="cover-zoom-img block h-full w-full object-cover object-top"
             loading="lazy"

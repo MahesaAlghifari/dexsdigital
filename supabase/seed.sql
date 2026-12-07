@@ -353,7 +353,7 @@ VALUES
 )
 ON CONFLICT (slug) DO NOTHING;
 
--- 3. Projects (2 specialist Web Development & Performance Marketing concept rows)
+-- 3. Projects (1 flagship Web Development build + 2 specialist concept rows)
 INSERT INTO public.projects (
   slug,
   name,
@@ -367,6 +367,7 @@ INSERT INTO public.projects (
   timeline,
   overview,
   tone,
+  mockup_style,
   cover_image_url,
   live_url,
   repo_url,
@@ -380,6 +381,35 @@ INSERT INTO public.projects (
 )
 VALUES
   (
+    'dexs-digital-platform',
+    'Dexs Digital Platform',
+    'Agency Platform & CMS',
+    'Engineering a high-converting agency platform backed by a custom Supabase CMS.',
+    '/work/dexs-digital/cover-overview.webp',
+    'Dexs Digital (Internal Product)',
+    'Digital Growth Agency',
+    'Web Development',
+    'Web Architecture, UI/UX System, Supabase CMS, Technical SEO',
+    'Built In-House · Production Launch',
+    'We designed and engineered Dexs Digital’s own flagship platform from the ground up—combining modular conversion sections, an interactive project delivery showcase, a visual Admin CMS with client-side WebP optimization, and subpath-safe deployment.',
+    'visual-blue',
+    'slate-macbook',
+    '/work/dexs-digital/cover-overview.webp',
+    'https://mahesaalghifari.github.io/dexsdigital/',
+    'https://github.com/MahesaAlghifari/dexsdigital',
+    '["react", "typescript", "tailwindcss", "vite", "supabase", "postgresql", "git"]'::jsonb,
+    '[]'::jsonb,
+    '[
+      {"label": "Full CMS Control", "value": "100% Self-Serve", "detail": "Live editing across Pages, Portfolio Case Studies, Insights, Services, and Site Settings via Supabase Auth + RLS"},
+      {"label": "WebP Asset Optimization", "value": "< 70 KB Assets", "detail": "Client-side cropping and compressed WebP portfolio screens alongside 1200x630 Open Graph previews"},
+      {"label": "Automated GitHub Pages Sync", "value": "Dual-Base Build", "detail": "Single Vite TypeScript codebase supporting root custom domains and /dexsdigital/ preview paths seamlessly"}
+    ]'::jsonb,
+    false,
+    true,
+    'published',
+    1
+  ),
+  (
     'karyaflow-workspace',
     'KaryaFlow Workspace',
     'Full-Stack Web App',
@@ -392,6 +422,7 @@ VALUES
     '8 Weeks · Concept Showcase',
     'KaryaFlow replaces fragmented files spread across chats and emails so teams track project progress, approvals, and billing in one clear workspace.',
     'visual-blue',
+    'none',
     NULL,
     NULL,
     NULL,
@@ -405,7 +436,7 @@ VALUES
     true,
     true,
     'published',
-    1
+    2
   ),
   (
     'aurelia-botanicals-scale',
@@ -420,6 +451,7 @@ VALUES
     '12 Weeks · Concept Showcase',
     'Matching each Meta and TikTok ad angle to a dedicated product landing page helps skincare buyers move naturally from discovery to checkout.',
     'visual-navy',
+    'none',
     NULL,
     NULL,
     NULL,
@@ -433,13 +465,18 @@ VALUES
     true,
     true,
     'published',
-    2
+    3
   )
 ON CONFLICT (slug) DO NOTHING;
 
--- 4. Case Study Process Stages (2 projects * 4 stages = 8 rows)
+-- 4. Case Study Process Stages (3 projects * 4 stages = 12 rows)
 WITH stage_seed(slug, section_key, section_label, heading, short_summary, text, deliverables, images, is_notice, sort_order) AS (
   VALUES
+    ('dexs-digital-platform', 'design', '03 / DESIGN', 'UI & UX Design', 'Conversion hierarchy, offering UX & editorial clarity', 'Designed a disciplined Cobalt Blue and Slate Ice visual system anchored by Plus Jakarta Sans typography, clear scannability on dense capability sections, and consistent SubpageHero framing across all public and legal routes.', '["Design Tokens & CSS Layers", "Interactive Services UX", "Editorial Case Study Layout", "Responsive Grid System"]'::jsonb, '[{"url": "/work/dexs-digital/design-1-home.webp", "caption": "Home What We Do dual-card architecture separating Web Development and Performance Marketing tracks"}, {"url": "/work/dexs-digital/design-2-services.webp", "caption": "Services Offering tab switcher pairing structured deliverables with connected growth context"}, {"url": "/work/dexs-digital/design-3-work.webp", "caption": "Portfolio Work index featuring category filters and Auto-Mockup framed case study cards"}, {"url": "/work/dexs-digital/design-4-insights.webp", "caption": "Editorial Insights article layout with reading progress indicator, author metadata, and direct share actions"}]'::jsonb, false, 1),
+    ('dexs-digital-platform', 'development', '04 / DEVELOPMENT', 'Development', 'React 19 interactive modules, Admin CMS & subpath routing', 'Built with React 19, TypeScript 5.7, Tailwind CSS v4, and Supabase Postgres with Row Level Security. Custom BASE_URL-aware media resolvers, interactive process wheels, and a unified Admin Console eliminate developer bottlenecks for daily updates.', '["Interactive 4-Step Wheel", "Supabase Auth & RLS CMS", "WebP Media Optimizer", "Subpath-Safe Asset Resolver"]'::jsonb, '[{"url": "/work/dexs-digital/dev-1-interactive-deliver.webp", "caption": "Interactive 4-step Delivery Process wheel synced dynamically to live Web Development case study visuals"}, {"url": "/work/dexs-digital/dev-2-admin-gateway.webp", "caption": "Supabase Auth admin gateway protected by admin_users row-level authorization and strict noindex headers"}, {"url": "/work/dexs-digital/dev-3-responsive-system.webp", "caption": "Mobile-first 390px layout validation across Home Hero and Services Delivery controls with zero horizontal overflow"}]'::jsonb, false, 2),
+    ('dexs-digital-platform', 'testing-deploy', '05 / LAUNCH', 'Testing & Deploy', 'Lead routing QA, Open Graph & dual-environment deployment', 'Verified end-to-end form validation, WhatsApp direct deep-linking, 1200x630 Open Graph metadata, environment-gated search indexing controls, and zero-error TypeScript checks ahead of GitHub Pages preview launch.', '["WhatsApp & Email Lead Routing", "1200x630 OG & Twitter Cards", "VITE_ALLOW_INDEXING Gate", "GitHub Pages Subpath Deploy"]'::jsonb, '[{"url": "/work/dexs-digital/launch-1-contact-seo.webp", "caption": "Conversion-ready Contact Hub combining instant WhatsApp/Email actions with validated Supabase lead intake"}]'::jsonb, false, 3),
+    ('dexs-digital-platform', 'documentation', '06 / HANDOVER', 'Documentation & User Manual', 'Self-serve Admin CMS handbook & go-live checklist', 'Prepared structured documentation covering visual Page Content editors, Auto-Mockup frame selection, safe WebP media replacements, and the single-variable indexing switch (VITE_ALLOW_INDEXING) for effortless domain go-live.', '["Admin CMS User Guide", "Media Library Playbook", "Go-Live Indexing Switch"]'::jsonb, '[]'::jsonb, false, 4),
+
     ('karyaflow-workspace', 'design', '03 / DESIGN', 'UI & UX Design', 'Clean user flows & visual screens', 'Designing a clean, modern layout so visitors immediately understand your offer and feel confident reaching out on any device.', '["Wireframes", "Visual System", "Mobile Preview"]'::jsonb, '[]'::jsonb, false, 1),
     ('karyaflow-workspace', 'development', '04 / DEVELOPMENT', 'Development', 'Fast build & easy admin updates', 'Turning approved designs into a fast, responsive website that is easy for your team to update anytime without touching code.', '["Responsive Build", "Admin Dashboard", "Speed Optimization"]'::jsonb, '[]'::jsonb, false, 2),
     ('karyaflow-workspace', 'testing-deploy', '05 / LAUNCH', 'Testing & Deploy', 'Cross-device QA & public launch', 'Checking every button, form, and mobile view thoroughly before launching your site live to the public with active HTTPS security.', '["Cross-Device QA", "Domain & SSL", "Live Launch"]'::jsonb, '[]'::jsonb, false, 3),
