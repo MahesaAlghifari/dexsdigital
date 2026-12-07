@@ -581,6 +581,18 @@ function renderStackIcon(key: ProjectStackKey, accent: string, className: string
   }
 }
 
+export function StackLogoIcon({
+  stackKey,
+  className = 'h-7 w-7 shrink-0',
+}: {
+  stackKey: string
+  className?: string
+}) {
+  const item = getStackItem(stackKey)
+  if (!item) return null
+  return renderStackIcon(item.key, item.accent, className)
+}
+
 export function StackLogoBadge({
   stackKey,
   variant = 'pill',

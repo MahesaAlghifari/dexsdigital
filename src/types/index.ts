@@ -200,6 +200,33 @@ export interface PrincipleItem {
   description?: string
 }
 
+export interface HomePillarItem {
+  id: string
+  tabLabel: string
+  title: string
+  description: string
+  to: string
+  ctaLabel: string
+}
+
+export interface HomeTestimonialItem {
+  eyebrow: string
+  heading: string
+  quote: string
+  author: string
+  role: string
+}
+
+export interface HomeBriefSectionCopy {
+  eyebrow: string
+  heading: string
+  boxTitle: string
+  boxBody: string
+  highlightText: string
+  emailPlaceholder: string
+  buttonLabel: string
+}
+
 export interface HomeData {
   hero: {
     code: string
@@ -221,6 +248,9 @@ export interface HomeData {
     title: string
     text: string
   }
+  pillars?: HomePillarItem[]
+  testimonials?: HomeTestimonialItem[]
+  briefSection?: HomeBriefSectionCopy
   approachHighlights?: Array<{ title: string; description: string }>
   whatWeDo: {
     eyebrow: string
@@ -287,6 +317,12 @@ export interface ServicesOverviewData {
   ctaTitle: string
 }
 
+export interface AboutTeamMember {
+  name: string
+  role: string
+  imageUrl: string
+}
+
 export interface AboutData {
   hero: { eyebrow: string; title: string; text: string }
   whoWeAre: { eyebrow: string; title: string; text: string }
@@ -296,6 +332,7 @@ export interface AboutData {
   philosophy: { eyebrow: string; title: string; items: PrincipleItem[] }
   capabilitiesHeading?: { eyebrow: string; title: string }
   capabilities: string[]
+  teamMembers?: AboutTeamMember[]
 }
 
 export interface ContactData {

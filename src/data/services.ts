@@ -1,10 +1,111 @@
 import type {
+  HomeBriefSectionCopy,
   HomeData,
+  HomePillarItem,
+  HomeTestimonialItem,
   ServiceConnectedGrowthBlock,
   ServiceDeliveryStep,
   ServicePlanItem,
   ServicesOverviewData,
 } from '@/types'
+
+export const HOME_PILLARS_DEFAULT: HomePillarItem[] = [
+  {
+    id: 'dexs-studio',
+    tabLabel: 'DEXS STUDIO',
+    title: 'DEXS STUDIO',
+    description: 'Strategy, design, and performance engineering that work together.',
+    to: '/about',
+    ctaLabel: 'LEARN MORE',
+  },
+  {
+    id: 'web-dev',
+    tabLabel: 'WEB DEV',
+    title: 'WEB DEV',
+    description: 'Custom high-converting websites and web apps built for speed.',
+    to: '/services#web-development',
+    ctaLabel: 'LEARN MORE',
+  },
+  {
+    id: 'ui-ux',
+    tabLabel: 'UI / UX',
+    title: 'UI / UX',
+    description: 'Clean conversion architecture and responsive product interfaces.',
+    to: '/services#web-development',
+    ctaLabel: 'LEARN MORE',
+  },
+  {
+    id: 'systems',
+    tabLabel: 'SYSTEMS',
+    title: 'SYSTEMS',
+    description: 'Self-serve Admin Dashboards and scalable cloud backends.',
+    to: '/work',
+    ctaLabel: 'LEARN MORE',
+  },
+  {
+    id: 'meta-ads',
+    tabLabel: 'META ADS',
+    title: 'META ADS',
+    description: 'Creative-led acquisition campaigns across social feeds.',
+    to: '/services#performance-marketing',
+    ctaLabel: 'LEARN MORE',
+  },
+  {
+    id: 'google-ads',
+    tabLabel: 'GOOGLE ADS',
+    title: 'GOOGLE ADS',
+    description: 'High-intent search capture structured around unit economics.',
+    to: '/services#performance-marketing',
+    ctaLabel: 'LEARN MORE',
+  },
+  {
+    id: 'analytics',
+    tabLabel: 'ANALYTICS',
+    title: 'ANALYTICS',
+    description: 'Tracking instrumentation, CRO testing, and clear growth reports.',
+    to: '/services#performance-marketing',
+    ctaLabel: 'LEARN MORE',
+  },
+]
+
+export const HOME_TESTIMONIALS_DEFAULT: HomeTestimonialItem[] = [
+  {
+    eyebrow: 'PARTNERS SAY',
+    heading: 'DEXS DIGITAL',
+    quote:
+      '“Combining commercial positioning, custom React architecture, and fast self-serve publishing removed bottlenecks and gave our team complete ownership from day one.”',
+    author: 'FOUNDER & PRODUCT LEAD',
+    role: 'Web Platform & Custom CMS Engagement',
+  },
+  {
+    eyebrow: 'GROWTH OUTCOMES',
+    heading: 'PERFORMANCE FIRST',
+    quote:
+      '“Instead of driving ad spend to disconnected pages, matching every paid creative angle directly to conversion-focused landing architecture raised lead quality immediately.”',
+    author: 'HEAD OF GROWTH',
+    role: 'Meta Ads & Funnel Optimization',
+  },
+  {
+    eyebrow: 'SYSTEMS & HANDOVER',
+    heading: 'ZERO BOTTLENECKS',
+    quote:
+      '“Our internal team updates case studies, service plans, and campaign insights directly in Supabase CMS without waiting on code deployments.”',
+    author: 'OPERATIONS DIRECTOR',
+    role: 'Digital Systems & Reporting Engagement',
+  },
+]
+
+export const HOME_BRIEF_DEFAULT: HomeBriefSectionCopy = {
+  eyebrow: 'SIGN UP TO OUR',
+  heading: 'DIGITAL BRIEF',
+  boxTitle: 'DIRECTIONS FOR USE',
+  boxBody:
+    'Stay sharp on web performance, conversion UX, and paid growth tactics built for modern businesses.',
+  highlightText:
+    'Every issue delivers practical digital strategy, case breakdowns, and tech notes straight from the Dexs team — zero spam.',
+  emailPlaceholder: 'YOUR EMAIL',
+  buttonLabel: 'SUBSCRIBE',
+}
 
 export const HOME_APPROACH_HIGHLIGHTS_DEFAULT: Array<{ title: string; description: string }> = [
   {
@@ -47,6 +148,9 @@ export const HOME_DATA: HomeData = {
     title: 'Great digital experiences start with the right strategy.',
     text: "We bring strategy, design, and performance together to create digital solutions that don't just look good — they work.",
   },
+  pillars: HOME_PILLARS_DEFAULT,
+  testimonials: HOME_TESTIMONIALS_DEFAULT,
+  briefSection: HOME_BRIEF_DEFAULT,
   approachHighlights: HOME_APPROACH_HIGHLIGHTS_DEFAULT,
   whatWeDo: {
     eyebrow: 'WHAT WE DO',

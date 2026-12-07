@@ -1,3 +1,5 @@
+import { resolveMediaUrl } from '@/utils/mediaUrl'
+
 type HeroPattern = 'services' | 'work' | 'about' | 'insights' | 'contact'
 
 function HeroPatternGraphic({ pattern }: { pattern: HeroPattern }) {
@@ -143,35 +145,70 @@ export function SubpageHero({
   eyebrow,
   title,
   text,
+  backgroundImageUrl,
 }: {
   pattern: HeroPattern
   eyebrow: string
   title: string
   text: string
+  backgroundImageUrl?: string | null
 }) {
   const titleLines = formatHeroTitleLines(title)
+  const resolvedBg = backgroundImageUrl?.trim() ? resolveMediaUrl(backgroundImageUrl) : ''
 
   return (
-    <section className="surface-dark relative flex min-h-[420px] items-center overflow-hidden bg-navy py-16 text-white sm:min-h-[500px] sm:py-24 lg:min-h-[560px]">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -top-24 -right-24 h-80 w-80 rounded-full bg-[#245bdb]/28 blur-[120px]" />
-        <div className="absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-[#7b61ff]/20 blur-[110px]" />
-        <HeroPatternGraphic pattern={pattern} />
-      </div>
+    <div className="relative">
+      <section className="surface-dark relative flex min-h-[380px] items-center overflow-hidden bg-navy pt-16 pb-20 text-white sm:min-h-[450px] sm:py-20 lg:min-h-[500px]">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          {resolvedBg && (
+            <>
+              <img
+                src={resolvedBg}
+                alt=""
+                className="h-full w-full object-cover object-center"
+                loading="eager"
+                fetchPriority="high"
+              />
+              <div className="absolute inset-0 bg-navy/75" />
+            </>
+          )}
+          <div className="absolute -top-24 -right-24 h-80 w-80 rounded-full bg-[#245bdb]/24 blur-[120px]" />
+          <div className="absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-[#7b61ff]/16 blur-[110px]" />
+          <HeroPatternGraphic pattern={pattern} />
+        </div>
 
-      <div className="shell relative z-10 text-center">
-        <span className="inline-flex rounded-full bg-white/12 px-4 py-1.5 text-xs font-semibold tracking-[0.14em] text-eyebrow-light uppercase">
-          {eyebrow}
-        </span>
-        <h1 className="mx-auto mt-5 max-w-4xl font-display text-[32px] leading-[1.08] font-extrabold tracking-[-0.03em] text-white sm:text-[52px]">
-          {titleLines.map((line, i) => (
-            <span key={`${line}-${i}`} className="block">
-              {line}
-            </span>
-          ))}
-        </h1>
-        <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg">{text}</p>
+        <div className="shell relative z-10 text-center">
+          <span className="inline-flex items-center gap-2 rounded-none bg-blue px-4 py-1.5 font-display text-xs font-bold tracking-[0.16em] text-white uppercase">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 12 12"
+              fill="none"
+              className="h-3 w-3 shrink-0"
+            >
+              <rect x="1" y="1" width="10" height="10" stroke="currentColor" strokeWidth="1.8" />
+              <rect x="4" y="4" width="4" height="4" fill="currentColor" />
+            </svg>
+            <span>{eyebrow}</span>
+          </span>
+          <h1 className="mx-auto mt-6 max-w-4xl font-display text-[clamp(32px,5vw,60px)] leading-[1.04] font-extrabold tracking-[-0.03em] text-white uppercase">
+            {titleLines.map((line, i) => (
+              <span key={`${line}-${i}`} className="block">
+                {line}
+              </span>
+            ))}
+          </h1>
+          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg">{text}</p>
+        </div>
+
+        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 z-20 h-2.5 bg-blue" />
+      </section>
+
+      <div aria-hidden="true" className="shell pointer-events-none relative z-30 h-0">
+        <div
+          className="h-4 w-10 bg-blue sm:h-5 sm:w-12"
+          style={{ clipPath: 'polygon(0 0, 100% 0, 22% 100%)' }}
+        />
       </div>
-    </section>
+    </div>
   )
 }

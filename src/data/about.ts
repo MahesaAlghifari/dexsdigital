@@ -1,4 +1,13 @@
-import type { AboutData } from '@/types'
+import type { AboutData, AboutTeamMember } from '@/types'
+
+export const ABOUT_TEAM_DEFAULT: AboutTeamMember[] = [
+  { name: 'MAHES ALGHIFARI', role: 'Founder & Digital Strategist', imageUrl: '/media/studio/team-1.webp' },
+  { name: 'NADIA KUSUMA', role: 'Head of UI/UX & Brand Design', imageUrl: '/media/studio/team-2.webp' },
+  { name: 'DANIEL HARTONO', role: 'Lead Full-Stack Engineer', imageUrl: '/media/studio/team-3.webp' },
+  { name: 'CLARISSA WIJAYA', role: 'Performance Media Director', imageUrl: '/media/studio/team-4.webp' },
+  { name: 'RAFAEL PRATAMA', role: 'Conversion & CRO Lead', imageUrl: '/media/studio/team-5.webp' },
+  { name: 'SASKIA TANOTO', role: 'Client Growth Partner', imageUrl: '/media/studio/team-6.webp' },
+]
 
 export const ABOUT_DATA: AboutData = {
   hero: {
@@ -33,4 +42,5 @@ export const ABOUT_DATA: AboutData = {
     'Conversion Optimization',
     'Analytics & Insight',
   ],
+  teamMembers: ABOUT_TEAM_DEFAULT,
 }

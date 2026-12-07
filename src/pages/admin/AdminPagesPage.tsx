@@ -1,11 +1,12 @@
 import { type FormEvent, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { ABOUT_DATA } from '@/data/about'
+import { ABOUT_DATA, ABOUT_TEAM_DEFAULT } from '@/data/about'
 import { CONTACT_DATA } from '@/data/contact'
 import {
-  HOME_APPROACH_HIGHLIGHTS_DEFAULT,
+  HOME_BRIEF_DEFAULT,
   HOME_DATA,
-  HOME_SELECTED_WORK_DEFAULT,
+  HOME_PILLARS_DEFAULT,
+  HOME_TESTIMONIALS_DEFAULT,
   SERVICES_CONNECTED_GROWTH_DEFAULT,
   SERVICES_OVERVIEW,
   SERVICES_PLANS_DEFAULT,
@@ -17,12 +18,16 @@ import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard'
 import { listPageContents, savePageContent } from '@/services/adminService'
 import type {
   AboutData,
+  AboutTeamMember,
   ContactData,
+  HomeBriefSectionCopy,
   HomeData,
+  HomePillarItem,
+  HomeTestimonialItem,
   PageContentSlug,
-  ProcessStep,
   ServicesOverviewData,
 } from '@/types'
+import { resolveMediaUrl } from '@/utils/mediaUrl'
 import { ArrowIcon } from '@/components/ui/ArrowIcon'
 import {
   ADMIN_CARD_CLASS,
@@ -38,7 +43,7 @@ import {
 } from '@/components/admin/AdminUi'
 
 const PAGE_TABS: Array<{ slug: PageContentSlug; label: string; publicPath: string; description: string }> = [
-  { slug: 'home', label: 'Home', publicPath: '/', description: 'Landing hero, studio approach, principles & process steps' },
+  { slug: 'home', label: 'Home', publicPath: '/', description: 'Showreel hero, statement banner, capability pillars, testimonials & Digital Brief' },
   { slug: 'services', label: 'Services', publicPath: '/services', description: 'Offerings, delivery process & connected growth' },
   { slug: 'about', label: 'About', publicPath: '/about', description: 'Studio identity, mission, philosophy & capabilities' },
   { slug: 'contact', label: 'Contact', publicPath: '/contact', description: 'Contact hero, sidebar info & inquiry dropdown options' },
@@ -192,48 +197,6 @@ function StandardHeroCard({
         onChange={(text) => onChange({ ...hero, text })}
         multiline
       />
-    </section>
-  )
-}
-
-function ProcessStepsCard({
-  prefix,
-  badge,
-  steps,
-  onChange,
-}: {
-  prefix: string
-  badge: string
-  steps: ProcessStep[]
-  onChange: (next: ProcessStep[]) => void
-}) {
-  return (
-    <section className={`${ADMIN_CARD_CLASS} space-y-5 p-6 sm:p-8`}>
-      <div>
-        <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">{badge}</span>
-        <h2 className="mt-3 font-display text-lg font-bold text-navy">Process Steps</h2>
-      </div>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {steps.map((step, i) => (
-          <div key={step.number} className="space-y-3 rounded-xl border border-line/50 bg-ice/60 p-5">
-            <span className="inline-flex rounded-full bg-white px-2.5 py-0.5 font-display text-xs font-bold text-blue">
-              Step {step.number}
-            </span>
-            <FieldInput
-              id={`${prefix}-step-title-${i}`}
-              label="Title"
-              value={step.title}
-              onChange={(title) => onChange(steps.map((s, idx) => (idx === i ? { ...s, title } : s)))}
-            />
-            <FieldInput
-              id={`${prefix}-step-desc-${i}`}
-              label="Description"
-              value={step.description}
-              onChange={(description) => onChange(steps.map((s, idx) => (idx === i ? { ...s, description } : s)))}
-            />
-          </div>
-        ))}
-      </div>
     </section>
   )
 }
@@ -410,87 +373,69 @@ function ReadOnlyServicesDetail({ data }: { data: ServicesOverviewData }) {
 function ReadOnlyPageDetail({ slug, data }: { slug: PageContentSlug; data: Record<string, unknown> }) {
   if (slug === 'home') {
     const d = data as unknown as HomeData
-    const highlights =
-      d.approachHighlights && d.approachHighlights.length > 0
-        ? d.approachHighlights
-        : HOME_APPROACH_HIGHLIGHTS_DEFAULT
-    const selectedWork = d.selectedWork?.title ? d.selectedWork : HOME_SELECTED_WORK_DEFAULT
+    const pillars = d.pillars && d.pillars.length > 0 ? d.pillars : HOME_PILLARS_DEFAULT
+    const testimonials = d.testimonials && d.testimonials.length > 0 ? d.testimonials : HOME_TESTIMONIALS_DEFAULT
+    const brief = d.briefSection?.heading ? d.briefSection : HOME_BRIEF_DEFAULT
 
     return (
       <div className="space-y-6">
-        <DetailSectionCard badge="01 · Hero" title="Home Hero">
+        <DetailSectionCard badge="01 · Hero" title="Showreel Hero">
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <DetailField label="Kicker Tag" value={d.hero.tag} />
             <DetailField label="Headline" value={`${d.hero.titlePrefix} ${d.hero.titleEmphasis}`} />
-            <DetailField label="Primary CTA" value={`${d.hero.primaryCta.label} (${d.hero.primaryCta.to})`} />
-            <DetailField label="Secondary CTA" value={`${d.hero.secondaryCta.label} (${d.hero.secondaryCta.to})`} />
+            <DetailField label="Statement CTA Target" value={`${d.hero.primaryCta.label} (${d.hero.primaryCta.to})`} />
+            <DetailField label="Scroll Cue Note" value={d.hero.scrollNote} />
           </div>
-          <DetailField label="Hero Description" value={d.hero.description} />
         </DetailSectionCard>
 
-        <DetailSectionCard badge="02 · Approach" title="Approach Intro & Highlights">
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            <DetailField label="Index Label" value={d.intro.index} />
-            <DetailField label="Title" value={d.intro.title} />
-          </div>
+        <DetailSectionCard badge="02 · Statement Banner" title={d.intro.title}>
           <DetailField label="Body Copy" value={d.intro.text} />
-          <div className="grid grid-cols-1 gap-4 border-t border-line/60 pt-4 md:grid-cols-3">
-            {highlights.map((item, idx) => (
-              <div key={`${item.title}-${idx}`} className="space-y-1.5 rounded-xl bg-ice/70 p-4">
-                <h3 className="font-display text-sm font-bold text-navy">{item.title}</h3>
-                <p className="text-xs leading-relaxed text-slate">{item.description}</p>
-              </div>
-            ))}
-          </div>
         </DetailSectionCard>
 
-        <DetailSectionCard badge="03 · What We Do" title={d.whatWeDo.title}>
-          <DetailField label="Eyebrow" value={d.whatWeDo.eyebrow} />
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            {d.whatWeDo.panels.map((panel) => (
-              <div key={panel.number} className="space-y-2 rounded-xl bg-ice/70 p-5">
+        <DetailSectionCard badge="03 · Pillars Accordion" title={`${pillars.length} Capability Panels`}>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {pillars.map((pillar, idx) => (
+              <div key={`${pillar.id}-${idx}`} className="space-y-2 rounded-xl bg-ice/70 p-4">
                 <span className="inline-flex rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-blue">
-                  {panel.number} · {panel.eyebrow}
+                  0{idx + 1} · {pillar.tabLabel}
                 </span>
-                <h3 className="font-display text-base font-bold text-navy">{panel.titleLines.join(' ')}</h3>
-                <p className="text-xs leading-relaxed text-slate">{panel.description}</p>
+                <h3 className="font-display text-sm font-bold text-navy">{pillar.title}</h3>
+                <p className="text-xs leading-relaxed text-slate">{pillar.description}</p>
                 <p className="font-mono text-[11px] text-blue">
-                  {panel.linkLabel} → {panel.to}
+                  {pillar.ctaLabel} → {pillar.to}
                 </p>
               </div>
             ))}
           </div>
         </DetailSectionCard>
 
-        <DetailSectionCard badge="04 · Selected Work" title={selectedWork.title}>
-          <DetailField label="Eyebrow" value={selectedWork.eyebrow} />
-        </DetailSectionCard>
-
-        <DetailSectionCard badge="05 · Principles" title={d.whyDexs.titleLines.join(' ')}>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            {d.whyDexs.principles.map((p) => (
-              <div key={p.number} className="space-y-2 rounded-xl bg-ice/70 p-5">
-                <span className="inline-flex rounded-full bg-white px-2.5 py-0.5 font-display text-xs font-bold text-blue">
-                  {p.number}
+        <DetailSectionCard badge="04 · Testimonials Banner" title={`${testimonials.length} Testimonial Slides`}>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {testimonials.map((item, idx) => (
+              <div key={`${item.author}-${idx}`} className="space-y-2 rounded-xl bg-ice/70 p-4">
+                <span className="inline-flex rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-blue">
+                  {item.eyebrow}
                 </span>
-                <h3 className="font-display text-base font-bold text-navy">{p.title}</h3>
-                <p className="text-xs leading-relaxed text-slate">{p.description}</p>
+                <h3 className="font-display text-sm font-bold text-navy">{item.heading}</h3>
+                <p className="text-xs leading-relaxed text-slate">{item.quote}</p>
+                <p className="text-[11px] font-semibold text-navy">
+                  {item.author} · <span className="font-normal text-slate">{item.role}</span>
+                </p>
               </div>
             ))}
           </div>
         </DetailSectionCard>
 
-        <DetailSectionCard badge="06 · Process" title="Process Steps">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {d.processSteps.map((step) => (
-              <div key={step.number} className="space-y-1.5 rounded-xl bg-ice/70 p-5">
-                <span className="inline-flex rounded-full bg-white px-2.5 py-0.5 font-display text-xs font-bold text-blue">
-                  Step {step.number}
-                </span>
-                <h3 className="font-display text-base font-bold text-navy">{step.title}</h3>
-                <p className="text-xs leading-relaxed text-slate">{step.description}</p>
-              </div>
-            ))}
+        <DetailSectionCard badge="05 · Digital Brief" title={brief.heading}>
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <DetailField label="Eyebrow" value={brief.eyebrow} />
+            <DetailField label="Box Title" value={brief.boxTitle} />
+          </div>
+          <DetailField label="Directions Copy" value={brief.boxBody} />
+          <DetailField label="Highlight Banner" value={brief.highlightText} />
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <DetailField label="Email Placeholder" value={brief.emailPlaceholder} />
+            <DetailField label="Submit Button" value={brief.buttonLabel} />
           </div>
         </DetailSectionCard>
       </div>
@@ -506,6 +451,7 @@ function ReadOnlyPageDetail({ slug, data }: { slug: PageContentSlug; data: Recor
     const capHeading = d.capabilitiesHeading?.title
       ? d.capabilitiesHeading
       : { eyebrow: 'OUR CAPABILITIES', title: 'Strategy through execution.' }
+    const teamMembers = d.teamMembers && d.teamMembers.length > 0 ? d.teamMembers : ABOUT_TEAM_DEFAULT
 
     return (
       <div className="space-y-6">
@@ -531,14 +477,14 @@ function ReadOnlyPageDetail({ slug, data }: { slug: PageContentSlug; data: Recor
             <div className="space-y-2 border-t border-line/60 pt-4">
               <p className="text-[11px] font-semibold uppercase tracking-wide text-slate">Custom Studio Showcase Image</p>
               <img
-                src={d.showcaseImageUrl}
+                src={resolveMediaUrl(d.showcaseImageUrl)}
                 alt={d.showcaseImageAlt || 'Dexs Digital creative studio workspace'}
                 className="aspect-[21/9] w-full max-w-2xl rounded-2xl object-cover"
                 loading="lazy"
               />
             </div>
           ) : (
-            <DetailField label="Studio Showcase Visual" value="Using built-in studio hero artwork fallback" />
+            <DetailField label="Studio Showcase Visual" value="Using built-in studio workspace photo & interactive discipline strips" />
           )}
         </DetailSectionCard>
 
@@ -556,6 +502,25 @@ function ReadOnlyPageDetail({ slug, data }: { slug: PageContentSlug; data: Recor
         <DetailSectionCard badge="04 · Capabilities" title={capHeading.title}>
           <DetailField label="Capabilities Eyebrow" value={capHeading.eyebrow} />
           <DetailBadgeList label="Capabilities" items={d.capabilities} />
+        </DetailSectionCard>
+
+        <DetailSectionCard badge="05 · Our Team" title={`${teamMembers.length} Team Portraits`}>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {teamMembers.map((member, idx) => (
+              <div key={`${member.name}-${idx}`} className="flex items-center gap-3 rounded-xl bg-ice/70 p-3">
+                <img
+                  src={resolveMediaUrl(member.imageUrl)}
+                  alt={member.name}
+                  className="h-14 w-12 shrink-0 rounded-lg object-cover object-top"
+                  loading="lazy"
+                />
+                <div className="min-w-0">
+                  <p className="truncate font-display text-xs font-bold text-navy uppercase">{member.name}</p>
+                  <p className="truncate text-[11px] text-slate">{member.role}</p>
+                </div>
+              </div>
+            ))}
+          </div>
         </DetailSectionCard>
       </div>
     )
@@ -1229,189 +1194,142 @@ export default function AdminPagesPage() {
           <div className="space-y-6">
             {activeSlug === 'home' && (() => {
               const d = draftData as unknown as HomeData
-              const highlights =
-                d.approachHighlights && d.approachHighlights.length > 0
-                  ? d.approachHighlights
-                  : HOME_APPROACH_HIGHLIGHTS_DEFAULT
-              const selectedWork = d.selectedWork ?? HOME_SELECTED_WORK_DEFAULT
+              const pillars: HomePillarItem[] =
+                d.pillars && d.pillars.length > 0 ? d.pillars : HOME_PILLARS_DEFAULT
+              const testimonials: HomeTestimonialItem[] =
+                d.testimonials && d.testimonials.length > 0 ? d.testimonials : HOME_TESTIMONIALS_DEFAULT
+              const brief: HomeBriefSectionCopy = d.briefSection?.heading ? d.briefSection : HOME_BRIEF_DEFAULT
 
               return (
                 <>
                   <section className={`${ADMIN_CARD_CLASS} space-y-5 p-6 sm:p-8`}>
                     <div>
                       <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">01 · Hero</span>
-                      <h2 className="mt-3 font-display text-lg font-bold text-navy">Home Hero</h2>
+                      <h2 className="mt-3 font-display text-lg font-bold text-navy">Showreel Hero</h2>
                     </div>
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                      <div className="sm:col-span-2">
-                        <FieldInput id="h-tag" label="Kicker Tag" value={d.hero.tag} onChange={(tag) => updateDraft({ ...d, hero: { ...d.hero, tag } })} />
-                      </div>
-                      <FieldInput id="h-tp" label="Title Prefix" value={d.hero.titlePrefix} onChange={(titlePrefix) => updateDraft({ ...d, hero: { ...d.hero, titlePrefix } })} />
-                      <FieldInput id="h-te" label="Title Emphasis" value={d.hero.titleEmphasis} onChange={(titleEmphasis) => updateDraft({ ...d, hero: { ...d.hero, titleEmphasis } })} />
-                      <FieldInput id="h-cta1" label="Primary CTA Label" value={d.hero.primaryCta.label} onChange={(label) => updateDraft({ ...d, hero: { ...d.hero, primaryCta: { ...d.hero.primaryCta, label } } })} />
-                      <FieldInput id="h-cta2" label="Secondary CTA Label" value={d.hero.secondaryCta.label} onChange={(label) => updateDraft({ ...d, hero: { ...d.hero, secondaryCta: { ...d.hero.secondaryCta, label } } })} />
-                    </div>
-                    <FieldInput id="h-desc" label="Hero Description" value={d.hero.description} onChange={(description) => updateDraft({ ...d, hero: { ...d.hero, description } })} multiline />
-                  </section>
-
-                  <section className={`${ADMIN_CARD_CLASS} space-y-5 p-6 sm:p-8`}>
-                    <div>
-                      <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">02 · Approach</span>
-                      <h2 className="mt-3 font-display text-lg font-bold text-navy">Approach Intro &amp; Highlights</h2>
-                    </div>
-                    <FieldInput id="h-intro-idx" label="Index Label" value={d.intro.index} onChange={(index) => updateDraft({ ...d, intro: { ...d.intro, index } })} />
-                    <FieldInput id="h-intro-title" label="Title" value={d.intro.title} onChange={(title) => updateDraft({ ...d, intro: { ...d.intro, title } })} />
-                    <FieldInput id="h-intro-text" label="Body" value={d.intro.text} onChange={(text) => updateDraft({ ...d, intro: { ...d.intro, text } })} multiline />
-                    <div className="grid grid-cols-1 gap-4 border-t border-line/60 pt-4 md:grid-cols-3">
-                      {highlights.map((item, idx) => (
-                        <div key={`h-app-hl-${idx}`} className="space-y-3 rounded-xl border border-line/50 bg-ice/60 p-4">
-                          <span className="inline-flex rounded-full bg-white px-2.5 py-0.5 font-display text-xs font-bold text-blue">
-                            Card 0{idx + 1}
-                          </span>
-                          <FieldInput
-                            id={`h-app-t-${idx}`}
-                            label="Title"
-                            value={item.title}
-                            onChange={(title) =>
-                              updateDraft({
-                                ...d,
-                                approachHighlights: highlights.map((h, hIdx) => (hIdx === idx ? { ...h, title } : h)),
-                              })
-                            }
-                          />
-                          <FieldInput
-                            id={`h-app-d-${idx}`}
-                            label="Description"
-                            value={item.description}
-                            onChange={(description) =>
-                              updateDraft({
-                                ...d,
-                                approachHighlights: highlights.map((h, hIdx) =>
-                                  hIdx === idx ? { ...h, description } : h,
-                                ),
-                              })
-                            }
-                            multiline
-                          />
-                        </div>
-                      ))}
+                      <FieldInput
+                        id="h-tag"
+                        label="Kicker Tag"
+                        value={d.hero.tag}
+                        onChange={(tag) => updateDraft({ ...d, hero: { ...d.hero, tag } })}
+                      />
+                      <FieldInput
+                        id="h-scroll"
+                        label="Scroll Cue Text"
+                        value={d.hero.scrollNote}
+                        onChange={(scrollNote) => updateDraft({ ...d, hero: { ...d.hero, scrollNote } })}
+                      />
+                      <FieldInput
+                        id="h-tp"
+                        label="Headline Prefix"
+                        value={d.hero.titlePrefix}
+                        onChange={(titlePrefix) => updateDraft({ ...d, hero: { ...d.hero, titlePrefix } })}
+                      />
+                      <FieldInput
+                        id="h-te"
+                        label="Headline Highlight"
+                        value={d.hero.titleEmphasis}
+                        onChange={(titleEmphasis) => updateDraft({ ...d, hero: { ...d.hero, titleEmphasis } })}
+                      />
+                      <FieldInput
+                        id="h-cta-to"
+                        label="Statement Banner CTA Path"
+                        value={d.hero.primaryCta.to}
+                        onChange={(to) =>
+                          updateDraft({ ...d, hero: { ...d.hero, primaryCta: { ...d.hero.primaryCta, to } } })
+                        }
+                      />
                     </div>
                   </section>
 
                   <section className={`${ADMIN_CARD_CLASS} space-y-5 p-6 sm:p-8`}>
                     <div>
-                      <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">03 · What We Do</span>
-                      <h2 className="mt-3 font-display text-lg font-bold text-navy">Service Pillars Showcase</h2>
+                      <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">02 · Statement Banner</span>
+                      <h2 className="mt-3 font-display text-lg font-bold text-navy">Statement Banner Copy</h2>
                     </div>
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                      <FieldInput
-                        id="h-wwd-eye"
-                        label="Section Eyebrow"
-                        value={d.whatWeDo.eyebrow}
-                        onChange={(eyebrow) => updateDraft({ ...d, whatWeDo: { ...d.whatWeDo, eyebrow } })}
-                      />
-                      <FieldInput
-                        id="h-wwd-title"
-                        label="Section Title"
-                        value={d.whatWeDo.title}
-                        onChange={(title) => updateDraft({ ...d, whatWeDo: { ...d.whatWeDo, title } })}
-                      />
+                    <FieldInput
+                      id="h-intro-title"
+                      label="Heading"
+                      value={d.intro.title}
+                      onChange={(title) => updateDraft({ ...d, intro: { ...d.intro, title } })}
+                    />
+                    <FieldInput
+                      id="h-intro-text"
+                      label="Lead Paragraph"
+                      value={d.intro.text}
+                      onChange={(text) => updateDraft({ ...d, intro: { ...d.intro, text } })}
+                      multiline
+                    />
+                  </section>
+
+                  <section className={`${ADMIN_CARD_CLASS} space-y-5 p-6 sm:p-8`}>
+                    <div>
+                      <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">03 · Pillars Accordion</span>
+                      <h2 className="mt-3 font-display text-lg font-bold text-navy">Capability Pillars (7 Panels)</h2>
                     </div>
-                    <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-                      {d.whatWeDo.panels.map((panel, pIdx) => (
-                        <div key={panel.number} className="space-y-3 rounded-xl border border-line/50 bg-ice/60 p-5">
+                    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                      {pillars.map((pillar, idx) => (
+                        <div key={`${pillar.id}-${idx}`} className="space-y-3 rounded-xl border border-line/50 bg-ice/60 p-4">
                           <span className="inline-flex rounded-full bg-white px-2.5 py-0.5 font-display text-xs font-bold text-blue">
-                            Panel {panel.number}
+                            Panel 0{idx + 1}
                           </span>
-                          <FieldInput
-                            id={`h-panel-eye-${pIdx}`}
-                            label="Eyebrow"
-                            value={panel.eyebrow}
-                            onChange={(eyebrow) =>
-                              updateDraft({
-                                ...d,
-                                whatWeDo: {
-                                  ...d.whatWeDo,
-                                  panels: d.whatWeDo.panels.map((p, i) => (i === pIdx ? { ...p, eyebrow } : p)),
-                                },
-                              })
-                            }
-                          />
                           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <FieldInput
-                              id={`h-panel-tl1-${pIdx}`}
-                              label="Title Line 1"
-                              value={panel.titleLines[0]}
-                              onChange={(tl0) =>
+                              id={`h-pil-tab-${idx}`}
+                              label="Strip Tab Label"
+                              value={pillar.tabLabel}
+                              onChange={(tabLabel) =>
                                 updateDraft({
                                   ...d,
-                                  whatWeDo: {
-                                    ...d.whatWeDo,
-                                    panels: d.whatWeDo.panels.map((p, i) =>
-                                      i === pIdx ? { ...p, titleLines: [tl0, p.titleLines[1]] } : p,
-                                    ),
-                                  },
+                                  pillars: pillars.map((item, i) => (i === idx ? { ...item, tabLabel } : item)),
                                 })
                               }
                             />
                             <FieldInput
-                              id={`h-panel-tl2-${pIdx}`}
-                              label="Title Line 2"
-                              value={panel.titleLines[1]}
-                              onChange={(tl1) =>
+                              id={`h-pil-title-${idx}`}
+                              label="Expanded Title"
+                              value={pillar.title}
+                              onChange={(title) =>
                                 updateDraft({
                                   ...d,
-                                  whatWeDo: {
-                                    ...d.whatWeDo,
-                                    panels: d.whatWeDo.panels.map((p, i) =>
-                                      i === pIdx ? { ...p, titleLines: [p.titleLines[0], tl1] } : p,
-                                    ),
-                                  },
+                                  pillars: pillars.map((item, i) => (i === idx ? { ...item, title } : item)),
                                 })
                               }
                             />
                           </div>
                           <FieldInput
-                            id={`h-panel-desc-${pIdx}`}
+                            id={`h-pil-desc-${idx}`}
                             label="Description"
-                            value={panel.description}
+                            value={pillar.description}
                             onChange={(description) =>
                               updateDraft({
                                 ...d,
-                                whatWeDo: {
-                                  ...d.whatWeDo,
-                                  panels: d.whatWeDo.panels.map((p, i) => (i === pIdx ? { ...p, description } : p)),
-                                },
+                                pillars: pillars.map((item, i) => (i === idx ? { ...item, description } : item)),
                               })
                             }
                             multiline
                           />
                           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <FieldInput
-                              id={`h-panel-lbl-${pIdx}`}
-                              label="Link Label"
-                              value={panel.linkLabel}
-                              onChange={(linkLabel) =>
+                              id={`h-pil-cta-${idx}`}
+                              label="CTA Label"
+                              value={pillar.ctaLabel}
+                              onChange={(ctaLabel) =>
                                 updateDraft({
                                   ...d,
-                                  whatWeDo: {
-                                    ...d.whatWeDo,
-                                    panels: d.whatWeDo.panels.map((p, i) => (i === pIdx ? { ...p, linkLabel } : p)),
-                                  },
+                                  pillars: pillars.map((item, i) => (i === idx ? { ...item, ctaLabel } : item)),
                                 })
                               }
                             />
                             <FieldInput
-                              id={`h-panel-to-${pIdx}`}
+                              id={`h-pil-to-${idx}`}
                               label="Link Target"
-                              value={panel.to}
+                              value={pillar.to}
                               onChange={(to) =>
                                 updateDraft({
                                   ...d,
-                                  whatWeDo: {
-                                    ...d.whatWeDo,
-                                    panels: d.whatWeDo.panels.map((p, i) => (i === pIdx ? { ...p, to } : p)),
-                                  },
+                                  pillars: pillars.map((item, i) => (i === idx ? { ...item, to } : item)),
                                 })
                               }
                             />
@@ -1421,49 +1339,175 @@ export default function AdminPagesPage() {
                     </div>
                   </section>
 
-                  <section className={`${ADMIN_CARD_CLASS} space-y-4 p-6 sm:p-8`}>
-                    <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">04 · Selected Work</span>
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                      <FieldInput
-                        id="h-sw-eye"
-                        label="Selected Work Eyebrow"
-                        value={selectedWork.eyebrow}
-                        onChange={(eyebrow) =>
-                          updateDraft({ ...d, selectedWork: { ...selectedWork, eyebrow } })
-                        }
-                      />
-                      <FieldInput
-                        id="h-sw-title"
-                        label="Selected Work Title"
-                        value={selectedWork.title}
-                        onChange={(title) =>
-                          updateDraft({ ...d, selectedWork: { ...selectedWork, title } })
-                        }
-                      />
-                    </div>
-                  </section>
-
                   <section className={`${ADMIN_CARD_CLASS} space-y-5 p-6 sm:p-8`}>
-                    <div>
-                      <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">05 · Principles</span>
-                      <h2 className="mt-3 font-display text-lg font-bold text-navy">Why DEXS</h2>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">04 · Testimonials</span>
+                        <h2 className="mt-3 font-display text-lg font-bold text-navy">Testimonials Banner Slides</h2>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateDraft({
+                            ...d,
+                            testimonials: [
+                              ...testimonials,
+                              {
+                                eyebrow: 'PARTNERS SAY',
+                                heading: 'NEW HIGHLIGHT',
+                                quote: 'Add client feedback or project outcome quote.',
+                                author: 'CLIENT ROLE',
+                                role: 'Engagement Scope',
+                              },
+                            ],
+                          })
+                        }
+                        className={ADMIN_PILL_BTN_SECONDARY}
+                      >
+                        + Add Slide
+                      </button>
                     </div>
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                      <FieldInput id="h-why-1" label="Title Line 1" value={d.whyDexs.titleLines[0]} onChange={(line0) => updateDraft({ ...d, whyDexs: { ...d.whyDexs, titleLines: [line0, d.whyDexs.titleLines[1]] } })} />
-                      <FieldInput id="h-why-2" label="Title Line 2" value={d.whyDexs.titleLines[1]} onChange={(line1) => updateDraft({ ...d, whyDexs: { ...d.whyDexs, titleLines: [d.whyDexs.titleLines[0], line1] } })} />
-                    </div>
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                      {d.whyDexs.principles.map((p, i) => (
-                        <div key={p.number} className="space-y-3 rounded-xl border border-line/50 bg-ice/60 p-5">
-                          <span className="inline-flex rounded-full bg-white px-2.5 py-0.5 font-display text-xs font-bold text-blue">{p.number}</span>
-                          <FieldInput id={`h-pr-t-${i}`} label="Title" value={p.title} onChange={(title) => updateDraft({ ...d, whyDexs: { ...d.whyDexs, principles: d.whyDexs.principles.map((item, idx) => (idx === i ? { ...item, title } : item)) } })} />
-                          <FieldInput id={`h-pr-d-${i}`} label="Description" value={p.description ?? ''} onChange={(description) => updateDraft({ ...d, whyDexs: { ...d.whyDexs, principles: d.whyDexs.principles.map((item, idx) => (idx === i ? { ...item, description } : item)) } })} multiline />
+                    <div className="space-y-4">
+                      {testimonials.map((item, idx) => (
+                        <div key={`h-testi-${idx}`} className="space-y-3 rounded-xl border border-line/50 bg-ice/60 p-5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="inline-flex rounded-full bg-white px-2.5 py-0.5 font-display text-xs font-bold text-blue">
+                              Slide 0{idx + 1}
+                            </span>
+                            {testimonials.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateDraft({
+                                    ...d,
+                                    testimonials: testimonials.filter((_, i) => i !== idx),
+                                  })
+                                }
+                                className="text-xs font-semibold text-danger hover:underline"
+                              >
+                                Remove Slide
+                              </button>
+                            )}
+                          </div>
+                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <FieldInput
+                              id={`h-tst-eye-${idx}`}
+                              label="Eyebrow"
+                              value={item.eyebrow}
+                              onChange={(eyebrow) =>
+                                updateDraft({
+                                  ...d,
+                                  testimonials: testimonials.map((t, i) => (i === idx ? { ...t, eyebrow } : t)),
+                                })
+                              }
+                            />
+                            <FieldInput
+                              id={`h-tst-hd-${idx}`}
+                              label="Heading"
+                              value={item.heading}
+                              onChange={(heading) =>
+                                updateDraft({
+                                  ...d,
+                                  testimonials: testimonials.map((t, i) => (i === idx ? { ...t, heading } : t)),
+                                })
+                              }
+                            />
+                          </div>
+                          <FieldInput
+                            id={`h-tst-q-${idx}`}
+                            label="Quote"
+                            value={item.quote}
+                            onChange={(quote) =>
+                              updateDraft({
+                                ...d,
+                                testimonials: testimonials.map((t, i) => (i === idx ? { ...t, quote } : t)),
+                              })
+                            }
+                            multiline
+                          />
+                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <FieldInput
+                              id={`h-tst-au-${idx}`}
+                              label="Author Strip"
+                              value={item.author}
+                              onChange={(author) =>
+                                updateDraft({
+                                  ...d,
+                                  testimonials: testimonials.map((t, i) => (i === idx ? { ...t, author } : t)),
+                                })
+                              }
+                            />
+                            <FieldInput
+                              id={`h-tst-ro-${idx}`}
+                              label="Role / Engagement Strip"
+                              value={item.role}
+                              onChange={(role) =>
+                                updateDraft({
+                                  ...d,
+                                  testimonials: testimonials.map((t, i) => (i === idx ? { ...t, role } : t)),
+                                })
+                              }
+                            />
+                          </div>
                         </div>
                       ))}
                     </div>
                   </section>
 
-                  <ProcessStepsCard prefix="home" badge="06 · Process" steps={d.processSteps} onChange={(processSteps) => updateDraft({ ...d, processSteps })} />
+                  <section className={`${ADMIN_CARD_CLASS} space-y-5 p-6 sm:p-8`}>
+                    <div>
+                      <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">05 · Digital Brief</span>
+                      <h2 className="mt-3 font-display text-lg font-bold text-navy">Newsletter / Brief Capture</h2>
+                    </div>
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <FieldInput
+                        id="h-br-eye"
+                        label="Eyebrow"
+                        value={brief.eyebrow}
+                        onChange={(eyebrow) => updateDraft({ ...d, briefSection: { ...brief, eyebrow } })}
+                      />
+                      <FieldInput
+                        id="h-br-hd"
+                        label="Heading"
+                        value={brief.heading}
+                        onChange={(heading) => updateDraft({ ...d, briefSection: { ...brief, heading } })}
+                      />
+                      <FieldInput
+                        id="h-br-bt"
+                        label="Directions Box Title"
+                        value={brief.boxTitle}
+                        onChange={(boxTitle) => updateDraft({ ...d, briefSection: { ...brief, boxTitle } })}
+                      />
+                      <FieldInput
+                        id="h-br-btn"
+                        label="Button Label"
+                        value={brief.buttonLabel}
+                        onChange={(buttonLabel) => updateDraft({ ...d, briefSection: { ...brief, buttonLabel } })}
+                      />
+                    </div>
+                    <FieldInput
+                      id="h-br-body"
+                      label="Directions Body"
+                      value={brief.boxBody}
+                      onChange={(boxBody) => updateDraft({ ...d, briefSection: { ...brief, boxBody } })}
+                      multiline
+                    />
+                    <FieldInput
+                      id="h-br-hl"
+                      label="Highlight Strip Copy"
+                      value={brief.highlightText}
+                      onChange={(highlightText) => updateDraft({ ...d, briefSection: { ...brief, highlightText } })}
+                      multiline
+                    />
+                    <FieldInput
+                      id="h-br-ph"
+                      label="Email Input Placeholder"
+                      value={brief.emailPlaceholder}
+                      onChange={(emailPlaceholder) =>
+                        updateDraft({ ...d, briefSection: { ...brief, emailPlaceholder } })
+                      }
+                    />
+                  </section>
                 </>
               )
             })()}
@@ -1481,6 +1525,8 @@ export default function AdminPagesPage() {
                 eyebrow: 'OUR CAPABILITIES',
                 title: 'Strategy through execution.',
               }
+              const teamMembers: AboutTeamMember[] =
+                d.teamMembers && d.teamMembers.length > 0 ? d.teamMembers : ABOUT_TEAM_DEFAULT
               return (
                 <>
                   <StandardHeroCard prefix="ab" hero={d.hero} onChange={(hero) => updateDraft({ ...d, hero })} />
@@ -1549,6 +1595,96 @@ export default function AdminPagesPage() {
                       />
                     </div>
                     <LinesEditor id="ab-caps" label="Capabilities" items={d.capabilities} onChange={(capabilities) => updateDraft({ ...d, capabilities })} />
+                  </section>
+                  <section className={`${ADMIN_CARD_CLASS} space-y-5 p-6 sm:p-8`}>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">05 · Our Team</span>
+                        <h2 className="mt-3 font-display text-lg font-bold text-navy">Team Member Portraits</h2>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateDraft({
+                            ...d,
+                            teamMembers: [
+                              ...teamMembers,
+                              {
+                                name: 'NEW TEAM MEMBER',
+                                role: 'Specialist Role',
+                                imageUrl: '/media/studio/team-1.webp',
+                              },
+                            ],
+                          })
+                        }
+                        className={ADMIN_PILL_BTN_SECONDARY}
+                      >
+                        + Add Member
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+                      {teamMembers.map((member, idx) => (
+                        <div key={`ab-team-${idx}`} className="space-y-3 rounded-xl border border-line/50 bg-ice/60 p-5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="inline-flex rounded-full bg-white px-2.5 py-0.5 font-display text-xs font-bold text-blue">
+                              Member 0{idx + 1}
+                            </span>
+                            {teamMembers.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateDraft({
+                                    ...d,
+                                    teamMembers: teamMembers.filter((_, i) => i !== idx),
+                                  })
+                                }
+                                className="text-xs font-semibold text-danger hover:underline"
+                              >
+                                Remove
+                              </button>
+                            )}
+                          </div>
+                          <FieldInput
+                            id={`ab-tm-name-${idx}`}
+                            label="Name"
+                            value={member.name}
+                            onChange={(name) =>
+                              updateDraft({
+                                ...d,
+                                teamMembers: teamMembers.map((m, i) => (i === idx ? { ...m, name } : m)),
+                              })
+                            }
+                          />
+                          <FieldInput
+                            id={`ab-tm-role-${idx}`}
+                            label="Role"
+                            value={member.role}
+                            onChange={(role) =>
+                              updateDraft({
+                                ...d,
+                                teamMembers: teamMembers.map((m, i) => (i === idx ? { ...m, role } : m)),
+                              })
+                            }
+                          />
+                          <AdminImageField
+                            id={`ab-tm-img-${idx}`}
+                            label="Portrait Image"
+                            value={member.imageUrl || null}
+                            folder="pages"
+                            defaultAspect="free"
+                            showUrlInput
+                            onChange={(nextUrl) =>
+                              updateDraft({
+                                ...d,
+                                teamMembers: teamMembers.map((m, i) =>
+                                  i === idx ? { ...m, imageUrl: nextUrl ?? '' } : m,
+                                ),
+                              })
+                            }
+                          />
+                        </div>
+                      ))}
+                    </div>
                   </section>
                 </>
               )

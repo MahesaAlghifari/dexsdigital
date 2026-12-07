@@ -64,10 +64,10 @@ export default function InsightsPage() {
                 type="button"
                 aria-pressed={isActive}
                 onClick={() => selectCategory(category)}
-                className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2.5 text-xs font-semibold transition-colors ${
+                className={`inline-flex min-h-11 items-center rounded-none border-2 border-navy px-5 py-2.5 font-display text-xs font-bold tracking-[0.14em] uppercase transition-colors ${
                   isActive
-                    ? 'border-navy bg-navy text-white'
-                    : 'border-line bg-white text-navy hover:border-navy hover:bg-navy hover:text-white'
+                    ? 'bg-navy text-white'
+                    : 'bg-white text-navy hover:border-blue hover:bg-blue hover:text-white'
                 }`}
               >
                 {category}
@@ -77,12 +77,12 @@ export default function InsightsPage() {
         </div>
 
         {filtered.length === 0 ? (
-          <div className="rounded-3xl bg-ice p-10 text-center">
+          <div className="rounded-none border-2 border-navy bg-ice p-10 text-center">
             <p className="text-sm text-slate">No insights found in this category.</p>
             <button
               type="button"
               onClick={() => selectCategory('All')}
-              className="mt-5 inline-flex min-h-11 items-center rounded-full border border-navy bg-navy px-5 text-xs font-semibold text-white hover:bg-blue"
+              className="mt-5 inline-flex min-h-11 items-center rounded-none bg-blue px-6 font-display text-xs font-bold tracking-[0.14em] text-white uppercase transition-colors hover:bg-navy"
             >
               Show all articles
             </button>

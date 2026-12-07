@@ -1,6 +1,5 @@
 import { Link } from 'react-router'
 import type { Project } from '@/types'
-import { ArrowIcon } from '@/components/ui/ArrowIcon'
 import { ProjectVisual } from './ProjectVisual'
 import { StackLogoBadge } from './StackLogoRegistry'
 
@@ -10,30 +9,45 @@ export function ProjectCard({ project, large = false }: { project: Project; larg
 
   return (
     <Link to={`/work/${project.slug}`} className={`project-card group block ${large ? 'md:col-span-full' : ''}`}>
-      <ProjectVisual project={project} large={large} />
-      <div className="mt-5">
-        <div className="flex items-center justify-between gap-3">
-          <h3 className="min-w-0 font-display text-xl font-bold text-navy sm:text-2xl">{project.name}</h3>
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line/50 bg-ice px-3 py-1 text-[11px] font-semibold whitespace-nowrap text-navy">
-            {project.category}
-            <ArrowIcon className="w-3.5" />
+      <div className="overflow-hidden rounded-none [&_.project-visual]:!rounded-none">
+        <ProjectVisual project={project} large={large} />
+      </div>
+
+      <div className="mt-5 flex flex-wrap items-start justify-between gap-4 sm:flex-nowrap">
+        <div className="min-w-0 flex-1 space-y-2">
+          <span className="inline-block rounded-none bg-navy px-2.5 py-1 font-display text-[11px] font-bold tracking-[0.12em] text-white uppercase">
+            {project.clientName || project.industry}
           </span>
+
+          <h3 className="block">
+            <span className="inline-block rounded-none bg-blue px-3 py-1 font-display text-lg font-extrabold tracking-[-0.01em] text-white uppercase transition-colors group-hover:bg-blue-hover sm:text-xl">
+              {project.name}
+            </span>
+          </h3>
+
+          <p className="font-display text-xs font-extrabold tracking-[0.1em] text-navy uppercase">
+            {project.category}
+          </p>
+
+          <p className="line-clamp-2 text-sm leading-relaxed text-slate">{project.overview}</p>
+
+          {(leadMetric || visibleStacks.length > 0) && (
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              {visibleStacks.map((key) => (
+                <StackLogoBadge key={key} stackKey={key} variant="pill" className="!rounded-none" />
+              ))}
+              {leadMetric && (
+                <span className="inline-flex items-center rounded-none bg-soft px-3 py-1 font-display text-xs font-bold tracking-[0.06em] text-blue uppercase">
+                  {leadMetric.value}
+                </span>
+              )}
+            </div>
+          )}
         </div>
 
-        <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-slate">{project.overview}</p>
-
-        {(leadMetric || visibleStacks.length > 0) && (
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            {visibleStacks.map((key) => (
-              <StackLogoBadge key={key} stackKey={key} variant="pill" />
-            ))}
-            {leadMetric && (
-              <span className="inline-flex items-center rounded-full bg-soft px-3 py-1 text-xs font-semibold text-blue">
-                {leadMetric.value}
-              </span>
-            )}
-          </div>
-        )}
+        <span className="inline-flex min-h-11 shrink-0 items-center rounded-none bg-navy px-4 py-2 font-display text-[11px] font-bold tracking-[0.14em] text-white uppercase transition-colors group-hover:bg-blue">
+          LEARN MORE
+        </span>
       </div>
     </Link>
   )

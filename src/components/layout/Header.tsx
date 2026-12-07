@@ -3,7 +3,6 @@ import { Link, NavLink, useLocation } from 'react-router'
 import dexsLogo from '@/assets/logo-dexs.png'
 import type { SiteSettings } from '@/types'
 import { ArrowIcon } from '@/components/ui/ArrowIcon'
-import { Button } from '@/components/ui/Button'
 
 interface HeaderProps {
   settings: SiteSettings
@@ -91,14 +90,14 @@ export function Header({ settings, menuOpen, setMenuOpen, toggleButtonRef }: Hea
               {item.label}
             </NavLink>
           ))}
-          <Button
+          <Link
             to="/contact"
-            variant="small"
-            className="mt-8 min-h-[54px] justify-between lg:mt-0 lg:ml-2 lg:min-h-11"
+            className="mt-8 inline-flex min-h-[54px] items-center justify-between gap-2.5 rounded-none bg-blue px-6 py-3 font-display text-xs font-bold tracking-[0.12em] text-white uppercase transition-colors hover:bg-navy lg:mt-0 lg:ml-2 lg:min-h-11 lg:justify-center"
             onClick={() => setMenuOpen(false)}
           >
-            Let's Talk <ArrowIcon />
-          </Button>
+            <span>Let's Talk</span>
+            <ArrowIcon />
+          </Link>
         </nav>
 
         <button

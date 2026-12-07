@@ -61,9 +61,9 @@ export default function WorkPage() {
 
       <section id="work-mvp" ref={resultsRef} className="shell scroll-mt-24 pt-6 pb-16 lg:pt-8 lg:pb-24">
         {projects.length === 0 ? (
-          <div className="rounded-3xl bg-ice p-10 text-center sm:p-14">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue">PORTFOLIO IN PROGRESS</p>
-            <h2 className="mx-auto mt-3 max-w-xl font-display text-2xl font-bold tracking-tight text-navy sm:text-3xl">
+          <div className="rounded-none border-2 border-navy bg-ice p-10 text-center sm:p-14">
+            <p className="font-display text-xs font-bold tracking-[0.18em] text-blue uppercase">PORTFOLIO IN PROGRESS</p>
+            <h2 className="mx-auto mt-3 max-w-xl font-display text-2xl font-bold tracking-tight text-navy uppercase sm:text-3xl">
               New case studies are on the way.
             </h2>
             <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-slate">
@@ -72,13 +72,13 @@ export default function WorkPage() {
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <Link
                 to="/contact"
-                className="inline-flex min-h-11 items-center rounded-full bg-blue px-6 text-xs font-semibold text-white transition-colors hover:bg-navy"
+                className="inline-flex min-h-11 items-center rounded-none bg-blue px-6 font-display text-xs font-bold tracking-[0.14em] text-white uppercase transition-colors hover:bg-navy"
               >
                 Start a Project
               </Link>
               <Link
                 to="/services"
-                className="inline-flex min-h-11 items-center rounded-full border border-line bg-white px-6 text-xs font-semibold text-navy transition-colors hover:border-navy hover:bg-navy hover:text-white"
+                className="inline-flex min-h-11 items-center rounded-none border-2 border-navy bg-white px-6 font-display text-xs font-bold tracking-[0.14em] text-navy uppercase transition-colors hover:bg-navy hover:text-white"
               >
                 Explore Services
               </Link>
@@ -95,10 +95,10 @@ export default function WorkPage() {
                     key={item}
                     aria-pressed={isActive}
                     onClick={() => selectFilter(item)}
-                    className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2.5 text-xs font-semibold transition-colors ${
+                    className={`inline-flex min-h-11 items-center rounded-none border-2 border-navy px-5 py-2.5 font-display text-xs font-bold tracking-[0.14em] uppercase transition-colors ${
                       isActive
-                        ? 'border-navy bg-navy text-white'
-                        : 'border-line bg-white text-navy hover:border-navy hover:bg-navy hover:text-white'
+                        ? 'bg-navy text-white'
+                        : 'bg-white text-navy hover:border-blue hover:bg-blue hover:text-white'
                     }`}
                   >
                     {item}
@@ -108,12 +108,12 @@ export default function WorkPage() {
             </div>
 
             {visible.length === 0 ? (
-              <div className="my-12 rounded-3xl bg-ice p-10 text-center">
+              <div className="my-12 rounded-none border-2 border-navy bg-ice p-10 text-center">
                 <p className="text-sm text-slate">No projects found in &ldquo;{activeFilter}&rdquo; yet.</p>
                 <button
                   type="button"
                   onClick={() => selectFilter('All Projects')}
-                  className="mt-5 inline-flex min-h-11 items-center rounded-full border border-navy bg-navy px-5 text-xs font-semibold text-white transition-colors hover:bg-blue"
+                  className="mt-5 inline-flex min-h-11 items-center rounded-none bg-blue px-6 font-display text-xs font-bold tracking-[0.14em] text-white uppercase transition-colors hover:bg-navy"
                 >
                   Show all projects
                 </button>

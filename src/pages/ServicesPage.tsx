@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useLoaderData, useLocation } from 'react-router'
+import { Link, useLoaderData, useLocation } from 'react-router'
 import {
   SERVICES_CONNECTED_GROWTH_DEFAULT,
   SERVICES_PLANS_DEFAULT,
@@ -8,13 +8,11 @@ import {
 } from '@/data/services'
 import { useAutoIntroScroll } from '@/hooks/useAutoIntroScroll'
 import { usePageMeta } from '@/hooks/usePageMeta'
-import { resolveMediaUrl } from '@/utils/mediaUrl'
 import type { ProjectDetail, ServiceDeliveryStep, ServicesOverviewData } from '@/types'
+import { resolveMediaUrl } from '@/utils/mediaUrl'
 import { ArrowIcon } from '@/components/ui/ArrowIcon'
-import { Button } from '@/components/ui/Button'
 import { CtaSection } from '@/components/ui/CtaSection'
-import { FeatureList } from '@/components/ui/FeatureList'
-import { Reveal } from '@/components/ui/Reveal'
+import { EditorialLabelStack } from '@/components/ui/EditorialLabelStack'
 import { SectionTitle } from '@/components/ui/SectionTitle'
 import { SubpageHero } from '@/components/ui/SubpageHero'
 
@@ -39,8 +37,8 @@ function ProcessCircleTrack({
     <div>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <span
-          className={`inline-flex w-fit items-center rounded-full px-3.5 py-1.5 font-display text-xs font-bold tracking-[0.06em] uppercase ${
-            isBlue ? 'bg-soft text-blue' : 'bg-[#ece8ff] text-[#6344f5]'
+          className={`inline-flex w-fit items-center rounded-none px-3.5 py-1.5 font-display text-xs font-bold tracking-[0.1em] uppercase ${
+            isBlue ? 'bg-navy text-white' : 'bg-[#6344f5] text-white'
           }`}
         >
           {badgeText}
@@ -51,7 +49,7 @@ function ProcessCircleTrack({
       <div className="relative mt-10 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4 lg:gap-6">
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute top-10 right-[12.5%] left-[12.5%] hidden h-0.5 lg:block ${
+          className={`pointer-events-none absolute top-9 right-[12.5%] left-[12.5%] hidden h-0.5 lg:block ${
             isBlue
               ? 'bg-gradient-to-r from-blue/30 via-blue to-blue/40'
               : 'bg-gradient-to-r from-[#7b61ff]/30 via-[#7b61ff] to-blue/40'
@@ -70,14 +68,14 @@ function ProcessCircleTrack({
               className="group relative flex flex-col items-center text-center focus-visible:outline-none"
             >
               <span
-                className={`relative z-10 mx-auto flex h-20 w-20 items-center justify-center rounded-full border-4 border-white font-display text-lg font-extrabold shadow-md transition-all duration-200 ${
+                className={`relative z-10 mx-auto flex h-18 w-18 items-center justify-center rounded-none border-2 font-display text-lg font-extrabold transition-all duration-200 ${
                   isBlue
                     ? isSelected
-                      ? 'scale-105 bg-blue text-white ring-4 ring-blue/25'
-                      : 'bg-soft text-blue ring-1 ring-blue/20 group-hover:scale-105 group-hover:ring-2'
+                      ? 'scale-105 border-navy bg-blue text-white shadow-[4px_4px_0_0_#111827]'
+                      : 'border-navy bg-white text-navy group-hover:border-blue group-hover:bg-blue group-hover:text-white'
                     : isSelected
-                      ? 'scale-105 bg-[#6344f5] text-white ring-4 ring-[#7b61ff]/30'
-                      : 'bg-[#ece8ff] text-[#6344f5] ring-1 ring-[#7b61ff]/25 group-hover:scale-105 group-hover:ring-2'
+                      ? 'scale-105 border-navy bg-[#6344f5] text-white shadow-[4px_4px_0_0_#111827]'
+                      : 'border-navy bg-white text-[#6344f5] group-hover:border-[#6344f5] group-hover:bg-[#6344f5] group-hover:text-white'
                 }`}
               >
                 {step.number}
@@ -96,12 +94,12 @@ function ProcessCircleTrack({
                 {step.tags.slice(0, 2).map((tag) => (
                   <span
                     key={tag}
-                    className={`inline-flex rounded-full px-3 py-1 text-[11px] font-medium transition-colors ${
+                    className={`inline-flex rounded-none px-3 py-1 text-[11px] font-semibold uppercase transition-colors ${
                       isSelected
                         ? isBlue
-                          ? 'bg-soft text-blue'
-                          : 'bg-[#ece8ff] text-[#6344f5]'
-                        : 'bg-ice text-navy'
+                          ? 'bg-blue text-white'
+                          : 'bg-[#6344f5] text-white'
+                        : 'border border-line bg-ice text-navy'
                     }`}
                   >
                     {tag}
@@ -112,7 +110,7 @@ function ProcessCircleTrack({
               {i < steps.length - 1 && (
                 <span
                   aria-hidden="true"
-                  className={`mt-6 block h-6 w-0.5 rounded-full md:hidden ${isBlue ? 'bg-blue/25' : 'bg-[#7b61ff]/25'}`}
+                  className={`mt-6 block h-6 w-0.5 md:hidden ${isBlue ? 'bg-blue/30' : 'bg-[#7b61ff]/30'}`}
                 />
               )}
             </button>
@@ -205,9 +203,9 @@ export default function ServicesPage() {
         }
       />
 
-      <section id="services-mvp" className="shell scroll-mt-24 pt-8 pb-14 lg:pt-12 lg:pb-20">
+      <section id="services-mvp" className="shell scroll-mt-24 pt-12 pb-16 lg:pt-14 lg:pb-24">
         <div
-          className="mb-10 flex flex-wrap items-center justify-center gap-3"
+          className="mb-12 flex flex-wrap items-center justify-center gap-3"
           role="tablist"
           aria-label="Filter service category"
         >
@@ -216,10 +214,10 @@ export default function ServicesPage() {
             role="tab"
             aria-selected={activeCategory === 'web'}
             onClick={() => selectCategory('web')}
-            className={`inline-flex min-h-11 items-center rounded-full border px-5 py-2.5 text-xs font-semibold transition-colors ${
+            className={`inline-flex min-h-11 items-center rounded-none border-2 border-navy px-6 py-2.5 font-display text-xs font-bold tracking-[0.14em] uppercase transition-colors ${
               activeCategory === 'web'
-                ? 'border-navy bg-navy text-white'
-                : 'border-line bg-white text-navy hover:border-navy hover:bg-navy hover:text-white'
+                ? 'bg-navy text-white'
+                : 'bg-white text-navy hover:border-blue hover:bg-blue hover:text-white'
             }`}
           >
             Web Development
@@ -229,10 +227,10 @@ export default function ServicesPage() {
             role="tab"
             aria-selected={activeCategory === 'marketing'}
             onClick={() => selectCategory('marketing')}
-            className={`inline-flex min-h-11 items-center rounded-full border px-5 py-2.5 text-xs font-semibold transition-colors ${
+            className={`inline-flex min-h-11 items-center rounded-none border-2 border-navy px-6 py-2.5 font-display text-xs font-bold tracking-[0.14em] uppercase transition-colors ${
               activeCategory === 'marketing'
-                ? 'border-navy bg-navy text-white'
-                : 'border-line bg-white text-navy hover:border-navy hover:bg-navy hover:text-white'
+                ? 'bg-navy text-white'
+                : 'bg-white text-navy hover:border-blue hover:bg-blue hover:text-white'
             }`}
           >
             Performance Marketing
@@ -242,26 +240,45 @@ export default function ServicesPage() {
         {activeOffering && (
           <div
             id={activeSectionId}
-            className="grid scroll-mt-24 grid-cols-1 gap-8 py-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-16 lg:py-8"
+            className="grid scroll-mt-24 grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12"
           >
-            <div>
-              <div className="flex items-center gap-3">
-                <span className="inline-flex h-7 items-center rounded-full bg-soft px-3 font-display text-xs font-bold text-blue">
-                  {activeOffering.number}
-                </span>
-                <span className="text-xs font-semibold tracking-[0.15em] text-blue">{activeOffering.eyebrow}</span>
-              </div>
-              <h2 className="mt-4 font-display text-[clamp(30px,3.8vw,44px)] font-bold text-navy">
-                {activeOffering.title}
-              </h2>
-              <p className="mt-4 max-w-[540px] text-base leading-relaxed text-slate">{activeOffering.description}</p>
+            <div className="space-y-6 lg:col-span-6">
+              <EditorialLabelStack
+                kicker={activeOffering.number}
+                headline={activeOffering.eyebrow}
+                subBadge={activeOffering.title}
+              />
+              <p className="max-w-[540px] text-base leading-relaxed text-slate sm:text-lg">
+                {activeOffering.description}
+              </p>
             </div>
-            <FeatureList items={activeOffering.features} />
+
+            <div className="rounded-none border-l-4 border-blue bg-ice p-6 sm:p-8 lg:col-span-6">
+              <p className="mb-4 font-display text-xs font-bold tracking-[0.14em] text-navy uppercase">
+                CORE CAPABILITIES INCLUDED
+              </p>
+              <div className="space-y-3">
+                {activeOffering.features.map((feat) => (
+                  <div
+                    key={feat}
+                    className="flex items-start gap-3 border-b border-line/80 pb-3 last:border-b-0 last:pb-0"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="mt-1 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-none bg-blue font-display text-[11px] font-bold text-white"
+                    >
+                      ✓
+                    </span>
+                    <span className="font-display text-sm font-semibold text-navy sm:text-base">{feat}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         )}
       </section>
 
-      <section className="bg-ice py-16 lg:py-24">
+      <section className="border-y border-line bg-ice py-16 lg:py-24">
         <div className="shell">
           <SectionTitle
             eyebrow={connectedGrowth.eyebrow}
@@ -274,9 +291,9 @@ export default function ServicesPage() {
                 {index > 0 && (
                   <ArrowIcon className="mx-auto my-4 w-5 rotate-90 text-blue lg:my-auto lg:rotate-0" />
                 )}
-                <div className="rounded-3xl bg-white px-7 py-9 font-display text-[17px] font-bold tracking-[0.06em] shadow-xs">
+                <div className="rounded-none border-2 border-navy bg-white px-7 py-8 font-display text-[17px] font-bold tracking-[0.06em] uppercase shadow-[6px_6px_0_0_#111827]">
                   {node.title}
-                  <small className="mt-2.5 block font-sans text-[13px] font-normal tracking-normal text-slate">
+                  <small className="mt-2.5 block font-sans text-[13px] font-normal tracking-normal text-slate normal-case">
                     {node.subtitle}
                   </small>
                 </div>
@@ -309,7 +326,7 @@ export default function ServicesPage() {
             />
           </div>
 
-          <div className="mt-14 overflow-hidden rounded-3xl border border-line/60 bg-ice">
+          <div className="mt-14 overflow-hidden rounded-none border-2 border-navy bg-ice shadow-[10px_10px_0_0_#245bdb]">
             {stageImageUrl ? (
               <div className="relative aspect-video w-full overflow-hidden">
                 <img
@@ -318,8 +335,8 @@ export default function ServicesPage() {
                   className="h-full w-full object-cover"
                   loading="lazy"
                 />
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/85 via-navy/40 to-transparent p-5 text-white sm:p-8">
-                  <span className="inline-flex rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold tracking-[0.12em] uppercase">
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/90 via-navy/45 to-transparent p-5 text-white sm:p-8">
+                  <span className="inline-flex rounded-none bg-blue px-3 py-1 font-display text-[11px] font-bold tracking-[0.12em] uppercase">
                     STEP {activeStep.number} · {activeStep.title}
                   </span>
                   <p className="mt-2 font-display text-lg font-bold sm:text-2xl">
@@ -336,7 +353,7 @@ export default function ServicesPage() {
                   className="pointer-events-none absolute -top-20 -right-20 h-72 w-72 rounded-full bg-white/10 blur-[100px]"
                 />
                 <div className="relative z-10 max-w-2xl">
-                  <span className="inline-flex rounded-full bg-white/14 px-3 py-1 text-[10px] font-semibold tracking-[0.14em] text-eyebrow-light uppercase sm:px-3.5 sm:text-[11px]">
+                  <span className="inline-flex rounded-none bg-blue px-3 py-1 font-display text-[10px] font-bold tracking-[0.14em] text-white uppercase sm:px-3.5 sm:text-[11px]">
                     STEP {activeStep.number} · {activeStep.title}
                   </span>
                   <p className="mt-2 font-display text-lg leading-snug font-bold tracking-tight sm:mt-4 sm:text-2xl lg:text-3xl">
@@ -352,7 +369,7 @@ export default function ServicesPage() {
                     ).map((pill) => (
                       <span
                         key={pill}
-                        className="inline-flex rounded-full bg-white/12 px-3 py-1 text-xs font-medium text-white"
+                        className="inline-flex rounded-none border border-white/25 bg-white/10 px-3 py-1 text-xs font-medium text-white uppercase"
                       >
                         {pill}
                       </span>
@@ -363,21 +380,26 @@ export default function ServicesPage() {
             )}
           </div>
 
-          <div className="mt-10 flex flex-col items-start justify-between gap-6 rounded-3xl bg-ice p-8 sm:flex-row sm:items-center sm:p-10">
+          <div className="surface-dark mt-12 flex flex-col items-start justify-between gap-6 rounded-none bg-navy p-8 text-white sm:flex-row sm:items-center sm:p-10">
             <div>
-              <p className="text-xs font-semibold tracking-[0.15em] text-blue uppercase">{portfolioProof.eyebrow}</p>
-              <h3 className="mt-2 font-display text-2xl font-bold text-navy sm:text-[28px]">
+              <span className="inline-block rounded-none bg-blue px-3 py-1 font-display text-xs font-bold tracking-[0.15em] text-white uppercase">
+                {portfolioProof.eyebrow}
+              </span>
+              <h3 className="mt-3 font-display text-2xl font-bold text-white sm:text-[28px]">
                 {portfolioProof.title}
               </h3>
             </div>
-            <Button to="/work" className="shrink-0">
-              {portfolioProof.ctaLabel} <ArrowIcon />
-            </Button>
+            <Link
+              to="/work"
+              className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-none bg-blue px-7 py-3.5 font-display text-xs font-bold tracking-[0.14em] text-white uppercase transition-colors hover:bg-white hover:text-navy"
+            >
+              VIEW PROJECT <ArrowIcon />
+            </Link>
           </div>
         </div>
       </section>
 
-      <section className="bg-ice/60 py-16 lg:py-24">
+      <section className="border-t border-line bg-ice py-16 lg:py-24">
         <div className="shell">
           <SectionTitle
             eyebrow="VIEW PLAN"
@@ -390,18 +412,18 @@ export default function ServicesPage() {
 
           <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3">
             {activePlans.map((plan) => (
-              <Reveal
+              <div
                 key={`${activeCategory}-${plan.name}`}
-                className={`flex flex-col justify-between rounded-3xl p-8 sm:p-9 ${
+                className={`flex flex-col justify-between rounded-none p-8 sm:p-9 ${
                   plan.featured
-                    ? 'surface-dark bg-navy text-white shadow-xl'
-                    : 'border border-line/70 bg-white text-navy shadow-xs'
+                    ? 'surface-dark border-2 border-blue bg-navy text-white shadow-[10px_10px_0_0_#245bdb]'
+                    : 'border-2 border-navy bg-white text-navy'
                 }`}
               >
                 <div>
                   <span
-                    className={`inline-flex rounded-full px-3.5 py-1 text-[11px] font-semibold tracking-[0.08em] uppercase ${
-                      plan.featured ? 'bg-white/14 text-eyebrow-light' : 'bg-soft text-blue'
+                    className={`inline-flex rounded-none px-3 py-1 font-display text-[11px] font-bold tracking-[0.1em] uppercase ${
+                      plan.featured ? 'bg-blue text-white' : 'bg-navy text-white'
                     }`}
                   >
                     {plan.cadence}
@@ -411,13 +433,13 @@ export default function ServicesPage() {
                     {plan.summary}
                   </p>
 
-                  <ul className="mt-7 space-y-3 border-t border-current/12 pt-6">
+                  <ul className="mt-7 space-y-3 border-t border-current/15 pt-6">
                     {plan.features.map((feat) => (
                       <li key={feat} className="flex items-start gap-3 text-sm">
                         <span
                           aria-hidden="true"
-                          className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
-                            plan.featured ? 'bg-white/15 text-white' : 'bg-soft text-blue'
+                          className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-none text-[11px] font-bold ${
+                            plan.featured ? 'bg-blue text-white' : 'bg-navy text-white'
                           }`}
                         >
                           ✓
@@ -429,11 +451,18 @@ export default function ServicesPage() {
                 </div>
 
                 <div className="mt-8 pt-2">
-                  <Button to={plan.to} variant={plan.featured ? 'primary' : 'outline'} className="w-full">
+                  <Link
+                    to={plan.to}
+                    className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-none px-6 py-3.5 font-display text-xs font-bold tracking-[0.14em] uppercase transition-colors ${
+                      plan.featured
+                        ? 'bg-blue text-white hover:bg-white hover:text-navy'
+                        : 'border-2 border-navy bg-white text-navy hover:bg-navy hover:text-white'
+                    }`}
+                  >
                     Choose Plan <ArrowIcon />
-                  </Button>
+                  </Link>
                 </div>
-              </Reveal>
+              </div>
             ))}
           </div>
         </div>
