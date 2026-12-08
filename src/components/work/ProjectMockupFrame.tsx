@@ -1,5 +1,19 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import graphiteLaptopBg from '@/assets/mockups/graphite-laptop.webp'
+import neonTabletHandsMask from '@/assets/mockups/neon-tablet-hands.webp'
+import neonTabletBg from '@/assets/mockups/neon-tablet.webp'
 import slateMacbookBg from '@/assets/mockups/slate-macbook.webp'
+import volcanicLaptopBg from '@/assets/mockups/volcanic-laptop.webp'
 import type { ProjectMockupStyle } from '@/types'
+import {
+  computeHomographyMatrix3d,
+  MOCKUP_SRC_HEIGHT,
+  MOCKUP_SRC_WIDTH,
+  PERSPECTIVE_MOCKUP_SPECS,
+  type PerspectiveMockupKey,
+  type Quad2D,
+  SLATE_MACBOOK_SCREEN_RECT,
+} from '@/utils/homography'
 import { resolveMediaUrl } from '@/utils/mediaUrl'
 
 export interface ProjectMockupFrameProps {
@@ -9,6 +23,125 @@ export interface ProjectMockupFrameProps {
   projectName: string
   variant?: 'overview' | 'hero' | 'card'
   className?: string
+}
+
+const PERSPECTIVE_MEDIA: Record<PerspectiveMockupKey, { bg: string; mask?: string }> = {
+  'volcanic-laptop': { bg: volcanicLaptopBg },
+  'neon-tablet': { bg: neonTabletBg, mask: neonTabletHandsMask },
+  'graphite-laptop': { bg: graphiteLaptopBg },
+}
+
+function PerspectiveMockupStage({
+  mockupKey,
+  resolvedImageUrl,
+  alt,
+  className,
+}: {
+  mockupKey: PerspectiveMockupKey
+  resolvedImageUrl: string
+  alt: string
+  className: string
+}) {
+  const spec = PERSPECTIVE_MOCKUP_SPECS[mockupKey]
+  const media = PERSPECTIVE_MEDIA[mockupKey]
+  const coverBoxRef = useRef<HTMLDivElement>(null)
+  const [stageScale, setStageScale] = useState(0.5)
+
+  useEffect(() => {
+    const el = coverBoxRef.current
+    if (!el) return
+
+    const updateScale = () => {
+      const w = el.getBoundingClientRect().width
+      if (w > 0) setStageScale(w / spec.width)
+    }
+    updateScale()
+
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(updateScale)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [spec.width])
+
+  const matrix3d = useMemo(() => {
+    const scaledQuad = spec.quad.map(([x, y]) => [x * stageScale, y * stageScale]) as Quad2D
+    return computeHomographyMatrix3d(MOCKUP_SRC_WIDTH, MOCKUP_SRC_HEIGHT, scaledQuad)
+  }, [spec.quad, stageScale])
+
+  const notchLeftPct = (spec.notchLeftRatio ?? 0.5) * 100
+  const notchWidthPct = (spec.notchWidthRatio ?? 0.115) * 100
+  const notchHeightPct = (spec.notchHeightRatio ?? 0.036) * 100
+
+  return (
+    <div
+      className={`relative h-full w-full overflow-clip bg-[#05070c] ${className}`.trim()}
+      style={{ containerType: 'size' }}
+    >
+      <div
+        ref={coverBoxRef}
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 overflow-clip"
+        style={{
+          width: `max(100cqw, calc(100cqh * ${spec.width} / ${spec.height}))`,
+          height: `max(100cqh, calc(100cqw * ${spec.height} / ${spec.width}))`,
+        }}
+      >
+        <img
+          src={media.bg}
+          alt=""
+          aria-hidden="true"
+          className="block h-full w-full select-none object-cover"
+          loading="lazy"
+        />
+
+        <div
+          className="pointer-events-none absolute top-0 left-0 origin-top-left overflow-clip"
+          style={{
+            width: `${MOCKUP_SRC_WIDTH}px`,
+            height: `${MOCKUP_SRC_HEIGHT}px`,
+            transform: matrix3d,
+            backgroundColor: spec.screenBgColor,
+            borderRadius: `${spec.cornerRadiusPx}px ${spec.cornerRadiusPx}px ${spec.bottomCornerRadiusPx}px ${spec.bottomCornerRadiusPx}px`,
+          }}
+        >
+          <img
+            src={resolvedImageUrl}
+            alt={alt}
+            className="block h-full w-full object-contain object-center"
+            loading="lazy"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(116deg, rgba(255,255,255,0.11) 0%, rgba(255,255,255,0.025) 42%, transparent 43%)',
+            }}
+          />
+          {spec.hasNotch && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-px -translate-x-1/2 rounded-b-[7px] bg-[#040507]"
+              style={{
+                left: `${notchLeftPct}%`,
+                width: `${notchWidthPct}%`,
+                height: `${notchHeightPct}%`,
+              }}
+            />
+          )}
+        </div>
+
+        {media.mask && (
+          <img
+            src={media.mask}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-10 block h-full w-full select-none object-cover"
+            loading="lazy"
+          />
+        )}
+      </div>
+    </div>
+  )
 }
 
 export function ProjectMockupFrame({
@@ -32,17 +165,28 @@ export function ProjectMockupFrame({
     )
   }
 
+  if (style === 'volcanic-laptop' || style === 'neon-tablet' || style === 'graphite-laptop') {
+    return (
+      <PerspectiveMockupStage
+        mockupKey={style}
+        resolvedImageUrl={resolvedImageUrl}
+        alt={alt}
+        className={className}
+      />
+    )
+  }
+
   if (style === 'slate-macbook') {
     return (
       <div
-        className={`relative h-full w-full overflow-hidden bg-[#070b18] ${className}`.trim()}
+        className={`relative h-full w-full overflow-clip bg-[#05070c] ${className}`.trim()}
         style={{ containerType: 'size' }}
       >
         <div
           className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
           style={{
-            width: 'max(100cqw, calc(100cqh * 1376 / 768))',
-            height: 'max(100cqh, calc(100cqw * 768 / 1376))',
+            width: `max(100cqw, calc(100cqh * ${SLATE_MACBOOK_SCREEN_RECT.width} / ${SLATE_MACBOOK_SCREEN_RECT.height}))`,
+            height: `max(100cqh, calc(100cqw * ${SLATE_MACBOOK_SCREEN_RECT.height} / ${SLATE_MACBOOK_SCREEN_RECT.width}))`,
           }}
         >
           <img
@@ -53,19 +197,32 @@ export function ProjectMockupFrame({
             loading="lazy"
           />
           <div
-            className="absolute overflow-hidden bg-[#0b132b]"
+            aria-hidden="true"
+            className="pointer-events-none absolute"
             style={{
-              left: '31.25%',
-              top: '18.49%',
-              width: '37.35%',
-              height: '43.49%',
-              borderRadius: '3px 3px 1px 1px',
+              left: `${SLATE_MACBOOK_SCREEN_RECT.outerBezelRect.leftPct}%`,
+              top: `${SLATE_MACBOOK_SCREEN_RECT.outerBezelRect.topPct}%`,
+              width: `${SLATE_MACBOOK_SCREEN_RECT.outerBezelRect.widthPct}%`,
+              height: `${SLATE_MACBOOK_SCREEN_RECT.outerBezelRect.heightPct}%`,
+              backgroundColor: SLATE_MACBOOK_SCREEN_RECT.screenBgColor,
+              borderRadius: '8px 8px 3px 3px',
+            }}
+          />
+          <div
+            className="absolute overflow-hidden"
+            style={{
+              left: `${SLATE_MACBOOK_SCREEN_RECT.leftPct}%`,
+              top: `${SLATE_MACBOOK_SCREEN_RECT.topPct}%`,
+              width: `${SLATE_MACBOOK_SCREEN_RECT.widthPct}%`,
+              height: `${SLATE_MACBOOK_SCREEN_RECT.heightPct}%`,
+              backgroundColor: SLATE_MACBOOK_SCREEN_RECT.screenBgColor,
+              borderRadius: '4px 4px 1px 1px',
             }}
           >
             <img
               src={resolvedImageUrl}
               alt={alt}
-              className="block h-full w-full object-cover object-top"
+              className="block h-full w-full object-contain object-center"
               loading="lazy"
             />
             <div
@@ -78,8 +235,8 @@ export function ProjectMockupFrame({
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 rounded-b-[4px] bg-[#0a0c10]"
-              style={{ width: '12%', height: '4.4%' }}
+              className="pointer-events-none absolute -top-px left-1/2 -translate-x-1/2 rounded-b-[4px] bg-[#05070c]"
+              style={{ width: '12%', height: '4.2%' }}
             />
           </div>
         </div>
@@ -87,13 +244,17 @@ export function ProjectMockupFrame({
     )
   }
 
-  const paddingClass = variant === 'card' ? 'p-3 sm:p-4' : 'p-4 sm:p-7'
-  const cardWidthClass = variant === 'card' ? 'w-[86%]' : 'w-[84%] sm:w-[78%]'
+  const paddingClass = variant === 'card' ? 'p-2.5 sm:p-3.5' : 'p-3 sm:p-5'
+  const cardWidthExpr =
+    variant === 'card'
+      ? 'min(86%, calc((100cqh - 42px) * 16 / 9))'
+      : 'min(80%, calc((100cqh - 52px) * 16 / 9))'
 
   return (
     <div
       className={`relative flex h-full w-full items-center justify-center overflow-hidden ${paddingClass} ${className}`.trim()}
       style={{
+        containerType: 'size',
         background:
           'radial-gradient(ellipse 65% 55% at 52% 62%, rgba(36, 91, 219, 0.44), transparent 72%), linear-gradient(125deg, rgba(96, 165, 250, 0.16) 0%, transparent 46%), linear-gradient(180deg, #060c1d 0%, #0f1c3f 100%)',
       }}
@@ -108,37 +269,40 @@ export function ProjectMockupFrame({
       </span>
 
       <div
-        className={`relative z-10 ${cardWidthClass} rounded-2xl border border-white/20 bg-white/10 p-1.5 backdrop-blur-md shadow-[0_26px_60px_-14px_rgba(0,0,0,0.72)] sm:p-2`}
+        className="relative z-10 rounded-none border border-white/20 bg-white/10 p-1.5 backdrop-blur-md shadow-[0_26px_60px_-14px_rgba(0,0,0,0.72)] sm:p-2"
+        style={{ width: cardWidthExpr }}
       >
         <div className="mb-1.5 flex items-center justify-between px-1.5 sm:mb-2">
           <div className="flex items-center gap-1" aria-hidden="true">
-            <span className="h-1.5 w-1.5 rounded-full bg-white/35 sm:h-2 sm:w-2" />
-            <span className="h-1.5 w-1.5 rounded-full bg-white/25 sm:h-2 sm:w-2" />
-            <span className="h-1.5 w-1.5 rounded-full bg-white/20 sm:h-2 sm:w-2" />
+            <span className="h-1.5 w-1.5 rounded-none bg-white/35 sm:h-2 sm:w-2" />
+            <span className="h-1.5 w-1.5 rounded-none bg-white/25 sm:h-2 sm:w-2" />
+            <span className="h-1.5 w-1.5 rounded-none bg-white/20 sm:h-2 sm:w-2" />
           </div>
           <span
             aria-hidden="true"
-            className="text-[9px] font-semibold tracking-widest text-white/55 uppercase sm:text-[10px]"
+            className="whitespace-nowrap text-[8px] font-semibold tracking-widest text-white/55 uppercase sm:text-[10px]"
           >
             DEXS DIGITAL
           </span>
         </div>
 
-        <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl bg-[#0b132b]">
-          <img
-            src={resolvedImageUrl}
-            alt={alt}
-            className="cover-zoom-img block h-full w-full object-cover object-top"
-            loading="lazy"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(118deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.03) 40%, transparent 41%)',
-            }}
-          />
+        <div className="rounded-none bg-[#070d1d] p-[3px] sm:p-1">
+          <div className="relative aspect-[16/9] w-full overflow-hidden rounded-none bg-[#070d1d]">
+            <img
+              src={resolvedImageUrl}
+              alt={alt}
+              className="block h-full w-full object-contain object-center"
+              loading="lazy"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  'linear-gradient(118deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.03) 40%, transparent 41%)',
+              }}
+            />
+          </div>
         </div>
       </div>
     </div>

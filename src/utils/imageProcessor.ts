@@ -221,6 +221,29 @@ async function encodeAdaptive(
   return { blob: bestBlob, mimeType: bestBlob.type || bestMime }
 }
 
+export async function encodeCanvasForUpload(
+  canvas: HTMLCanvasElement,
+  originalName: string,
+  originalBytes: number,
+): Promise<{ file: File; stats: ProcessedImageStats }> {
+  const { blob, mimeType } = await encodeAdaptive(canvas)
+  const dotIndex = originalName.lastIndexOf('.')
+  const baseName = dotIndex > 0 ? originalName.slice(0, dotIndex) : originalName
+  const ext = mimeType === 'image/webp' ? 'webp' : 'jpg'
+  const processedFile = new File([blob], `${baseName}.${ext}`, { type: mimeType })
+
+  return {
+    file: processedFile,
+    stats: {
+      originalBytes,
+      compressedBytes: processedFile.size,
+      width: canvas.width,
+      height: canvas.height,
+      mimeType,
+    },
+  }
+}
+
 export async function processImageForUpload(
   file: File,
   transform: ImageTransformOptions,
@@ -233,23 +256,7 @@ export async function processImageForUpload(
   const loaded = await loadImageElement(file)
   try {
     const canvas = renderTransformedCanvas(loaded.img, loaded.width, loaded.height, transform, MAX_LONGEST_EDGE_PX)
-    const { blob, mimeType } = await encodeAdaptive(canvas)
-
-    const dotIndex = file.name.lastIndexOf('.')
-    const baseName = dotIndex > 0 ? file.name.slice(0, dotIndex) : file.name
-    const ext = mimeType === 'image/webp' ? 'webp' : 'jpg'
-    const processedFile = new File([blob], `${baseName}.${ext}`, { type: mimeType })
-
-    return {
-      file: processedFile,
-      stats: {
-        originalBytes: file.size,
-        compressedBytes: processedFile.size,
-        width: canvas.width,
-        height: canvas.height,
-        mimeType,
-      },
-    }
+    return await encodeCanvasForUpload(canvas, file.name, file.size)
   } finally {
     loaded.revoke()
   }

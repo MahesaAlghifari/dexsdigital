@@ -1,4 +1,13 @@
-import type { ProjectGalleryImage, ProjectMetric, ProjectStackKey } from '@/types'
+import type { ProjectGalleryImage, ProjectMetric, ProjectMockupStyle, ProjectStackKey } from '@/types'
+
+const VALID_MOCKUP_STYLES = new Set<ProjectMockupStyle>([
+  'none',
+  'slate-macbook',
+  'studio-glass',
+  'volcanic-laptop',
+  'neon-tablet',
+  'graphite-laptop',
+])
 
 const VALID_STACK_KEYS = new Set<ProjectStackKey>([
   'typescript',
@@ -90,11 +99,16 @@ export function parseGalleryImages(raw: unknown): ProjectGalleryImage[] {
   const result: ProjectGalleryImage[] = []
   for (const item of raw) {
     if (!item || typeof item !== 'object') continue
-    const candidate = item as { url?: unknown; caption?: unknown }
+    const candidate = item as { url?: unknown; caption?: unknown; mockupStyle?: unknown }
     if (typeof candidate.url === 'string' && candidate.url.trim()) {
+      const style =
+        typeof candidate.mockupStyle === 'string' && VALID_MOCKUP_STYLES.has(candidate.mockupStyle as ProjectMockupStyle)
+          ? (candidate.mockupStyle as ProjectMockupStyle)
+          : undefined
       result.push({
         url: candidate.url.trim(),
         caption: typeof candidate.caption === 'string' && candidate.caption.trim() ? candidate.caption.trim() : undefined,
+        ...(style && style !== 'none' ? { mockupStyle: style } : {}),
       })
     }
   }

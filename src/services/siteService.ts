@@ -1,6 +1,6 @@
 import { ABOUT_DATA } from '@/data/about'
 import { CONTACT_DATA } from '@/data/contact'
-import { HOME_DATA, SERVICES_OVERVIEW } from '@/data/services'
+import { HOME_DATA, HOME_PILLARS_DEFAULT, SERVICES_OVERVIEW } from '@/data/services'
 import { SITE_SETTINGS } from '@/data/site'
 import { hasSupabase, supabase } from '@/lib/supabase'
 import type {
@@ -12,6 +12,13 @@ import type {
   SiteSettings,
   SocialLink,
 } from '@/types'
+import {
+  normalizeAboutCapabilities,
+  normalizeFounderRole,
+  normalizeHomePillars,
+  OFFICIAL_CONTACT_EMAIL,
+  OFFICIAL_WHATSAPP_NUMBER,
+} from '@/utils/contentNormalization'
 
 function asArray<T>(value: unknown, fallback: T[]): T[] {
   return Array.isArray(value) ? (value as T[]) : fallback
@@ -44,8 +51,17 @@ export async function getSiteSettings(): Promise<SiteSettings> {
       return {
         siteName: data.site_name || SITE_SETTINGS.siteName,
         tagline: data.tagline || SITE_SETTINGS.tagline,
-        contactEmail: data.contact_email || SITE_SETTINGS.contactEmail,
-        whatsappNumber: data.whatsapp_number ?? SITE_SETTINGS.whatsappNumber ?? '',
+        officeAddress:
+          ((data as Record<string, unknown>).office_address as string | undefined) ||
+          SITE_SETTINGS.officeAddress,
+        contactEmail:
+          !data.contact_email || data.contact_email.trim().toLowerCase() === 'hello@dexsdigital.com'
+            ? OFFICIAL_CONTACT_EMAIL
+            : data.contact_email,
+        whatsappNumber:
+          !data.whatsapp_number || data.whatsapp_number.trim() === '6281200000000'
+            ? OFFICIAL_WHATSAPP_NUMBER
+            : data.whatsapp_number,
         whatsappMessage: data.whatsapp_message ?? SITE_SETTINGS.whatsappMessage ?? '',
         responseTimeText: data.response_time_text || SITE_SETTINGS.responseTimeText,
         copyrightStartYear: data.copyright_start_year ?? SITE_SETTINGS.copyrightStartYear,
@@ -63,7 +79,11 @@ export async function getSiteSettings(): Promise<SiteSettings> {
 }
 
 export async function getHomeData(): Promise<HomeData> {
-  return getPageContent('home', HOME_DATA)
+  const data = await getPageContent('home', HOME_DATA)
+  return {
+    ...data,
+    pillars: normalizeHomePillars(data.pillars, HOME_PILLARS_DEFAULT),
+  }
 }
 
 export async function getServicesOverview(): Promise<ServicesOverviewData> {
@@ -71,9 +91,27 @@ export async function getServicesOverview(): Promise<ServicesOverviewData> {
 }
 
 export async function getAboutData(): Promise<AboutData> {
-  return getPageContent('about', ABOUT_DATA)
+  const data = await getPageContent('about', ABOUT_DATA)
+  return {
+    ...data,
+    capabilities: normalizeAboutCapabilities(data.capabilities, ABOUT_DATA.capabilities),
+    teamMembers: (data.teamMembers && data.teamMembers.length > 0 ? data.teamMembers : ABOUT_DATA.teamMembers)?.map(
+      (member) => ({
+        ...member,
+        role: normalizeFounderRole(member.role),
+      }),
+    ),
+  }
 }
 
 export async function getContactData(): Promise<ContactData> {
-  return getPageContent('contact', CONTACT_DATA)
+  const data = await getPageContent('contact', CONTACT_DATA)
+  const rawEmail = data.side?.email?.trim().toLowerCase()
+  return {
+    ...data,
+    side: {
+      ...data.side,
+      email: !rawEmail || rawEmail === 'hello@dexsdigital.com' ? OFFICIAL_CONTACT_EMAIL : data.side.email,
+    },
+  }
 }

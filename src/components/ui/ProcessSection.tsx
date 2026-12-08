@@ -16,9 +16,9 @@ export function ProcessSection({ steps }: { steps: ProcessStep[] }) {
           <Reveal
             key={step.title}
             delay={i * 75}
-            className="rounded-3xl border border-line/50 bg-ice/75 p-7 transition duration-300 hover:-translate-y-1 hover:bg-soft/45 sm:p-8"
+            className="rounded-none border border-line/50 bg-ice/75 p-7 transition duration-300 hover:-translate-y-1 hover:bg-soft/45 sm:p-8"
           >
-            <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white font-display text-sm font-bold text-blue shadow-xs">
+            <span className="inline-flex h-11 w-11 items-center justify-center rounded-none bg-white font-display text-sm font-bold text-blue shadow-xs">
               {step.number}
             </span>
             <h3 className="mt-6 font-display text-xl font-bold text-navy sm:text-2xl">{step.title}.</h3>

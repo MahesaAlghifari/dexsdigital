@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import type { AdminCaseStudySectionInput, AdminProject, ProjectCategory } from '@/types'
 import { ProjectMockupFrame } from '@/components/work/ProjectMockupFrame'
@@ -28,6 +29,8 @@ interface ProjectDetailViewProps {
   onDuplicate: (id: string) => Promise<void>
 }
 
+export type ProjectDetailTabId = 'overview' | 'stages' | 'outcomes' | 'all'
+
 export function ProjectDetailView({
   project,
   sections,
@@ -41,8 +44,31 @@ export function ProjectDetailView({
   onToggleStatus,
   onDuplicate,
 }: ProjectDetailViewProps) {
+  const [activeSection, setActiveSection] = useState<ProjectDetailTabId>('overview')
+
+  useEffect(() => {
+    setActiveSection('overview')
+  }, [project.id])
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const onBeforePrint = () => setActiveSection('all')
+    window.addEventListener('beforeprint', onBeforePrint)
+    return () => window.removeEventListener('beforeprint', onBeforePrint)
+  }, [])
+
   const isDetailMarketing = project.category === 'Performance Marketing'
   const mockupBadge = getMockupBadgeLabel(project.mockupStyle)
+  const showOverviewAndStack = activeSection === 'all' || activeSection === 'overview'
+  const showStages = activeSection === 'all' || activeSection === 'stages'
+  const showOutcomesAndGallery = activeSection === 'all' || activeSection === 'outcomes'
+
+  const detailTabs: Array<{ id: ProjectDetailTabId; label: string }> = [
+    { id: 'overview', label: 'Overview & Stack' },
+    { id: 'stages', label: `Process Stages (${sections.length})` },
+    { id: 'outcomes', label: 'Outcomes & Gallery' },
+    { id: 'all', label: 'Show All' },
+  ]
 
   return (
     <div className="space-y-6">
@@ -187,7 +213,32 @@ export function ProjectDetailView({
         </div>
       </div>
 
-      {(project.overviewTitle || project.overviewImageUrl) && (
+      {/* Section Switcher Bar */}
+      <div className={`${ADMIN_CARD_CLASS} no-print flex flex-wrap items-center justify-between gap-2 p-2.5 sm:px-4`}>
+        <div role="tablist" aria-label="Project detail sections" className="flex flex-wrap items-center gap-1.5">
+          {detailTabs.map((tab) => {
+            const active = activeSection === tab.id
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setActiveSection(tab.id)}
+                className={`inline-flex min-h-10 items-center rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+                  active
+                    ? 'bg-navy text-white shadow-xs'
+                    : 'bg-ice/70 text-slate hover:bg-soft/60 hover:text-navy'
+                }`}
+              >
+                {tab.label}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      {showOverviewAndStack && (project.overviewTitle || project.overviewImageUrl) && (
         <section className={`${ADMIN_CARD_CLASS} space-y-4 p-6 sm:p-8`}>
           <div>
             <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">
@@ -213,7 +264,8 @@ export function ProjectDetailView({
         </section>
       )}
 
-      <section className={`${ADMIN_CARD_CLASS} space-y-5 p-6 sm:p-8`}>
+      {showOverviewAndStack && (
+        <section className={`${ADMIN_CARD_CLASS} space-y-5 p-6 sm:p-8`}>
         <div>
           <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">
             {isDetailMarketing ? 'Channels & Analytics' : 'Tools & Architecture'}
@@ -234,8 +286,10 @@ export function ProjectDetailView({
           </div>
         )}
       </section>
+      )}
 
-      <section className={`${ADMIN_CARD_CLASS} space-y-5 p-6 sm:p-8`}>
+      {showOutcomesAndGallery && (
+        <section className={`${ADMIN_CARD_CLASS} space-y-5 p-6 sm:p-8`}>
         <div>
           <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">
             Measurable Impact
@@ -258,8 +312,9 @@ export function ProjectDetailView({
           </div>
         )}
       </section>
+      )}
 
-      {project.galleryImages.length > 0 && (
+      {showOutcomesAndGallery && project.galleryImages.length > 0 && (
         <section className={`${ADMIN_CARD_CLASS} space-y-5 p-6 sm:p-8`}>
           <div>
             <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">
@@ -272,12 +327,24 @@ export function ProjectDetailView({
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {project.galleryImages.map((img, idx) => (
               <figure key={`${img.url}-${idx}`} className="overflow-hidden rounded-2xl bg-ice/60 p-3">
-                <img
-                  src={img.url}
-                  alt={img.caption || `${project.name} gallery visual ${idx + 1}`}
-                  className="aspect-[16/10] w-full rounded-xl object-cover"
-                  loading="lazy"
-                />
+                {img.mockupStyle && img.mockupStyle !== 'none' ? (
+                  <div className="aspect-[16/10] w-full overflow-hidden rounded-xl">
+                    <ProjectMockupFrame
+                      imageUrl={img.url}
+                      alt={img.caption || `${project.name} gallery visual ${idx + 1}`}
+                      style={img.mockupStyle}
+                      projectName={project.name}
+                      variant="card"
+                    />
+                  </div>
+                ) : (
+                  <img
+                    src={resolveMediaUrl(img.url)}
+                    alt={img.caption || `${project.name} gallery visual ${idx + 1}`}
+                    className="aspect-[16/10] w-full rounded-xl object-cover"
+                    loading="lazy"
+                  />
+                )}
                 {img.caption && <figcaption className="mt-2.5 text-xs text-slate">{img.caption}</figcaption>}
               </figure>
             ))}
@@ -285,7 +352,8 @@ export function ProjectDetailView({
         </section>
       )}
 
-      <section className={`${ADMIN_CARD_CLASS} space-y-5 p-6 sm:p-8`}>
+      {showStages && (
+        <section className={`${ADMIN_CARD_CLASS} space-y-5 p-6 sm:p-8`}>
         <div>
           <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">
             Workflow &amp; Deliverables
@@ -338,12 +406,24 @@ export function ProjectDetailView({
                     <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2 lg:grid-cols-4">
                       {stageImages.map((img, imgIdx) => (
                         <figure key={`${img.url}-${imgIdx}`} className="overflow-hidden rounded-xl bg-white p-2">
-                          <img
-                            src={resolveMediaUrl(img.url)}
-                            alt={img.caption || `${section.heading} visual ${imgIdx + 1}`}
-                            className="aspect-[16/10] w-full rounded-lg object-cover"
-                            loading="lazy"
-                          />
+                          {img.mockupStyle && img.mockupStyle !== 'none' ? (
+                            <div className="aspect-[16/10] w-full overflow-hidden rounded-lg">
+                              <ProjectMockupFrame
+                                imageUrl={img.url}
+                                alt={img.caption || `${section.heading} visual ${imgIdx + 1}`}
+                                style={img.mockupStyle}
+                                projectName={project.name}
+                                variant="card"
+                              />
+                            </div>
+                          ) : (
+                            <img
+                              src={resolveMediaUrl(img.url)}
+                              alt={img.caption || `${section.heading} visual ${imgIdx + 1}`}
+                              className="aspect-[16/10] w-full rounded-lg object-cover"
+                              loading="lazy"
+                            />
+                          )}
                           {img.caption && <figcaption className="mt-1.5 text-[11px] text-slate">{img.caption}</figcaption>}
                         </figure>
                       ))}
@@ -355,6 +435,7 @@ export function ProjectDetailView({
           </div>
         )}
       </section>
+      )}
     </div>
   )
 }

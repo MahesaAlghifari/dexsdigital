@@ -9,7 +9,7 @@ export function ProjectCard({ project, large = false }: { project: Project; larg
 
   return (
     <Link to={`/work/${project.slug}`} className={`project-card group block ${large ? 'md:col-span-full' : ''}`}>
-      <div className="overflow-hidden rounded-none [&_.project-visual]:!rounded-none">
+      <div className="overflow-hidden rounded-none">
         <ProjectVisual project={project} large={large} />
       </div>
 
@@ -34,7 +34,7 @@ export function ProjectCard({ project, large = false }: { project: Project; larg
           {(leadMetric || visibleStacks.length > 0) && (
             <div className="flex flex-wrap items-center gap-2 pt-1">
               {visibleStacks.map((key) => (
-                <StackLogoBadge key={key} stackKey={key} variant="pill" className="!rounded-none" />
+                <StackLogoBadge key={key} stackKey={key} variant="pill" />
               ))}
               {leadMetric && (
                 <span className="inline-flex items-center rounded-none bg-soft px-3 py-1 font-display text-xs font-bold tracking-[0.06em] text-blue uppercase">

@@ -30,7 +30,7 @@ export function CaseStudySectionHeader({
           }`}
         >
           <span
-            className={`h-1.5 w-1.5 shrink-0 rounded-full ${dark ? 'bg-eyebrow-navy' : 'bg-blue'}`}
+            className={`h-1.5 w-1.5 shrink-0 rounded-none ${dark ? 'bg-eyebrow-navy' : 'bg-blue'}`}
             aria-hidden="true"
           />
           <span>{eyebrow}</span>
@@ -49,7 +49,7 @@ export function CaseStudySectionHeader({
           </p>
         )}
         {noticeText && (
-          <div className="rounded-2xl bg-soft p-5 text-sm font-medium leading-relaxed text-navy">{noticeText}</div>
+          <div className="rounded-none bg-soft p-5 text-sm font-medium leading-relaxed text-navy">{noticeText}</div>
         )}
       </div>
 

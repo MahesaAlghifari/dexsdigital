@@ -8,28 +8,24 @@ import {
 } from '@/data/services'
 import { useAutoIntroScroll } from '@/hooks/useAutoIntroScroll'
 import { usePageMeta } from '@/hooks/usePageMeta'
-import type { ProjectDetail, ServiceDeliveryStep, ServicesOverviewData } from '@/types'
-import { resolveMediaUrl } from '@/utils/mediaUrl'
+import type { ServiceDeliveryStep, ServicesOverviewData } from '@/types'
+import { MarqueeTicker } from '@/components/home/MarqueeTicker'
 import { ArrowIcon } from '@/components/ui/ArrowIcon'
 import { CtaSection } from '@/components/ui/CtaSection'
 import { EditorialLabelStack } from '@/components/ui/EditorialLabelStack'
 import { SectionTitle } from '@/components/ui/SectionTitle'
 import { SubpageHero } from '@/components/ui/SubpageHero'
 
-function ProcessCircleTrack({
+function ProcessMilestoneTrack({
   badgeText,
   summary,
   steps,
   accent,
-  activeStepIndex,
-  onSelectStep,
 }: {
   badgeText: string
   summary: string
   steps: ServiceDeliveryStep[]
   accent: 'blue' | 'violet'
-  activeStepIndex: number
-  onSelectStep: (index: number) => void
 }) {
   const isBlue = accent === 'blue'
 
@@ -46,76 +42,47 @@ function ProcessCircleTrack({
         <p className="text-sm text-slate">{summary}</p>
       </div>
 
-      <div className="relative mt-10 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4 lg:gap-6">
-        <div
-          aria-hidden="true"
-          className={`pointer-events-none absolute top-9 right-[12.5%] left-[12.5%] hidden h-0.5 lg:block ${
-            isBlue
-              ? 'bg-gradient-to-r from-blue/30 via-blue to-blue/40'
-              : 'bg-gradient-to-r from-[#7b61ff]/30 via-[#7b61ff] to-blue/40'
-          }`}
-        />
+      <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+        {steps.map((step) => (
+          <article
+            key={`${accent}-${step.number}`}
+            className={`flex h-full flex-col justify-between rounded-none border-2 border-navy bg-ice/70 p-6 shadow-[5px_5px_0_0_#111827] ${
+              isBlue ? 'border-t-4 border-t-blue' : 'border-t-4 border-t-[#6344f5]'
+            }`}
+          >
+            <div>
+              <div className="flex items-center justify-between gap-3">
+                <span
+                  aria-hidden="true"
+                  className={`inline-flex h-11 w-11 items-center justify-center rounded-none font-display text-base font-extrabold text-white select-none ${
+                    isBlue ? 'bg-blue' : 'bg-[#6344f5]'
+                  }`}
+                >
+                  {step.number}
+                </span>
+                <span className="font-mono text-[11px] font-bold tracking-[0.14em] text-slate uppercase">
+                  STEP {step.number}
+                </span>
+              </div>
 
-        {steps.map((step, i) => {
-          const isSelected = activeStepIndex === i
+              <h3 className="mt-5 font-display text-xl font-bold text-navy">{step.title}</h3>
+              <p className="mt-2.5 text-sm leading-relaxed text-slate">{step.description}</p>
+            </div>
 
-          return (
-            <button
-              key={`${accent}-${step.number}`}
-              type="button"
-              onClick={() => onSelectStep(i)}
-              aria-pressed={isSelected}
-              className="group relative flex flex-col items-center text-center focus-visible:outline-none"
-            >
-              <span
-                className={`relative z-10 mx-auto flex h-18 w-18 items-center justify-center rounded-none border-2 font-display text-lg font-extrabold transition-all duration-200 ${
-                  isBlue
-                    ? isSelected
-                      ? 'scale-105 border-navy bg-blue text-white shadow-[4px_4px_0_0_#111827]'
-                      : 'border-navy bg-white text-navy group-hover:border-blue group-hover:bg-blue group-hover:text-white'
-                    : isSelected
-                      ? 'scale-105 border-navy bg-[#6344f5] text-white shadow-[4px_4px_0_0_#111827]'
-                      : 'border-navy bg-white text-[#6344f5] group-hover:border-[#6344f5] group-hover:bg-[#6344f5] group-hover:text-white'
-                }`}
-              >
-                {step.number}
-              </span>
-
-              <h3
-                className={`mt-5 font-display text-xl font-bold transition-colors ${
-                  isSelected ? (isBlue ? 'text-blue' : 'text-[#6344f5]') : 'text-navy group-hover:text-blue'
-                }`}
-              >
-                {step.title}
-              </h3>
-              <p className="mx-auto mt-2 max-w-[240px] text-sm leading-relaxed text-slate">{step.description}</p>
-
-              <div className="mt-4 flex flex-wrap justify-center gap-1.5">
+            {step.tags.length > 0 && (
+              <div className="mt-6 flex flex-wrap gap-1.5 border-t border-line pt-4">
                 {step.tags.slice(0, 2).map((tag) => (
                   <span
                     key={tag}
-                    className={`inline-flex rounded-none px-3 py-1 text-[11px] font-semibold uppercase transition-colors ${
-                      isSelected
-                        ? isBlue
-                          ? 'bg-blue text-white'
-                          : 'bg-[#6344f5] text-white'
-                        : 'border border-line bg-ice text-navy'
-                    }`}
+                    className="inline-flex rounded-none border border-line bg-white px-2.5 py-1 text-[11px] font-semibold text-navy uppercase"
                   >
                     {tag}
                   </span>
                 ))}
               </div>
-
-              {i < steps.length - 1 && (
-                <span
-                  aria-hidden="true"
-                  className={`mt-6 block h-6 w-0.5 md:hidden ${isBlue ? 'bg-blue/30' : 'bg-[#7b61ff]/30'}`}
-                />
-              )}
-            </button>
-          )
-        })}
+            )}
+          </article>
+        ))}
       </div>
     </div>
   )
@@ -124,23 +91,19 @@ function ProcessCircleTrack({
 export default function ServicesPage() {
   usePageMeta('Services | Dexs Digital')
   useAutoIntroScroll('services-mvp')
-  const { services: data, projects } = useLoaderData() as {
+  const { services: data } = useLoaderData() as {
     services: ServicesOverviewData
-    projects: ProjectDetail[]
   }
   const location = useLocation()
   const [activeCategory, setActiveCategory] = useState<'web' | 'marketing'>(() =>
     location.hash === '#performance-marketing' ? 'marketing' : 'web',
   )
-  const [activeStepIndex, setActiveStepIndex] = useState(0)
 
   useEffect(() => {
     if (location.hash === '#performance-marketing') {
       setActiveCategory('marketing')
-      setActiveStepIndex(0)
     } else if (location.hash === '#web-development') {
       setActiveCategory('web')
-      setActiveStepIndex(0)
     }
     if (!location.hash) return
     const hashTarget = location.hash.slice(1)
@@ -168,29 +131,12 @@ export default function ServicesPage() {
     data.connectedGrowthByCategory?.[activeCategory] ?? SERVICES_CONNECTED_GROWTH_DEFAULT[activeCategory]
   const rawSteps = data.processByCategory?.[activeCategory]
   const steps = rawSteps && rawSteps.length > 0 ? rawSteps : SERVICES_PROCESS_DEFAULT[activeCategory]
-  const activeStep = steps[activeStepIndex] ?? steps[0]
   const rawPlans = data.plansByCategory?.[activeCategory]
   const activePlans = rawPlans && rawPlans.length > 0 ? rawPlans : SERVICES_PLANS_DEFAULT[activeCategory]
   const portfolioProof = data.portfolioProof?.title ? data.portfolioProof : SERVICES_PORTFOLIO_PROOF_DEFAULT
 
-  const matchingProject = projects.find(
-    (p) => p.category === (activeCategory === 'web' ? 'Web Development' : 'Performance Marketing'),
-  )
-  const matchedStage = matchingProject?.sections?.[activeStepIndex]
-  const fallbackStageImage = matchedStage?.images?.[0] ?? null
-  const customStepImageUrl = activeStep.imageUrl?.trim() || null
-  const stageImageUrl = customStepImageUrl || fallbackStageImage?.url?.trim() || null
-  const stageImageAlt = customStepImageUrl
-    ? `${activeStep.title} showcase`
-    : fallbackStageImage?.caption || `${activeStep.title} showcase`
-  const stageImageHeadline = customStepImageUrl
-    ? activeStep.showcaseHeadline
-    : fallbackStageImage?.caption || activeStep.showcaseHeadline
-  const gradientClass = activeStep.gradientClass || 'from-[#0f172a] via-[#172554] to-[#245bdb]'
-
   function selectCategory(next: 'web' | 'marketing') {
     setActiveCategory(next)
-    setActiveStepIndex(0)
     const mvp = document.getElementById('services-mvp')
     if (mvp && mvp.getBoundingClientRect().top > 96) {
       const top = Math.max(0, mvp.getBoundingClientRect().top + window.scrollY - 80)
@@ -208,13 +154,17 @@ export default function ServicesPage() {
           data.hero?.text ||
           'Two focused disciplines built to clarify your message, attract qualified demand, and drive measurable growth.'
         }
+        showBottomNotch={false}
       />
 
       <section
         id="services-mvp"
-        className="scroll-mt-20 bg-white pt-12 pb-16 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col lg:justify-center lg:py-16"
+        className="scroll-mt-20 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col"
       >
-        <div className="shell">
+        <MarqueeTicker leadText="BUILT FOR GROWTH" accentText="OUR SERVICES" />
+
+        <div className="bg-white pt-12 pb-16 lg:flex lg:flex-1 lg:flex-col lg:justify-center lg:py-16">
+          <div className="shell">
         <div
           className="mb-12 flex flex-wrap items-center justify-center gap-3"
           role="tablist"
@@ -287,6 +237,7 @@ export default function ServicesPage() {
             </div>
           </div>
         )}
+          </div>
         </div>
       </section>
 
@@ -320,76 +271,20 @@ export default function ServicesPage() {
           <SectionTitle
             eyebrow="HOW WE DELIVER"
             title="Clear milestones from strategy to launch."
-            text="Select any stage below to preview its deliverable showcase."
+            text="Structured milestones from discovery and build through measurable launch."
           />
 
           <div className="mt-14">
-            <ProcessCircleTrack
+            <ProcessMilestoneTrack
               badgeText={activeCategory === 'web' ? 'Web Development Process' : 'Performance Marketing Process'}
               summary={
                 activeCategory === 'web'
                   ? 'From discovery to live launch and team handover.'
-                  : 'Intent research, aligned offer pages, and continuous ROAS optimization.'
+                  : 'Transparent, measurable, and result-oriented creative & ad execution.'
               }
               steps={steps}
               accent={activeCategory === 'web' ? 'blue' : 'violet'}
-              activeStepIndex={activeStepIndex}
-              onSelectStep={setActiveStepIndex}
             />
-          </div>
-
-          <div className="mt-14 overflow-hidden rounded-none border-2 border-navy bg-ice shadow-[6px_6px_0_0_#245bdb] sm:shadow-[10px_10px_0_0_#245bdb]">
-            {stageImageUrl ? (
-              <div className="relative aspect-video w-full overflow-hidden">
-                <img
-                  src={resolveMediaUrl(stageImageUrl)}
-                  alt={stageImageAlt}
-                  className="h-full w-full object-cover"
-                  loading="lazy"
-                />
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/95 via-navy/65 to-transparent p-3.5 text-white sm:p-8">
-                  <span className="inline-flex rounded-none bg-blue px-2.5 py-0.5 font-display text-[10px] font-bold tracking-[0.12em] uppercase sm:px-3 sm:py-1 sm:text-[11px]">
-                    STEP {activeStep.number} · {activeStep.title}
-                  </span>
-                  <p className="mt-1.5 line-clamp-2 font-display text-sm leading-snug font-bold sm:mt-2 sm:text-2xl">
-                    {stageImageHeadline}
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <div
-                className={`relative flex aspect-video w-full items-center justify-center overflow-hidden bg-gradient-to-br ${gradientClass} p-4 text-center text-white transition-all duration-300 sm:p-8 lg:p-10`}
-              >
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -top-20 -right-20 h-72 w-72 rounded-full bg-white/10 blur-[100px]"
-                />
-                <div className="relative z-10 max-w-2xl">
-                  <span className="inline-flex rounded-none bg-blue px-3 py-1 font-display text-[10px] font-bold tracking-[0.14em] text-white uppercase sm:px-3.5 sm:text-[11px]">
-                    STEP {activeStep.number} · {activeStep.title}
-                  </span>
-                  <p className="mt-2 font-display text-lg leading-snug font-bold tracking-tight sm:mt-4 sm:text-2xl lg:text-3xl">
-                    {activeStep.showcaseHeadline}
-                  </p>
-                  <p className="mt-1.5 text-[11px] leading-snug text-white/80 sm:mt-2 sm:text-sm">
-                    {activeStep.showcaseDetail}
-                  </p>
-                  <div className="mt-3 hidden flex-wrap justify-center gap-2 sm:flex">
-                    {(matchedStage?.deliverables && matchedStage.deliverables.length > 0
-                      ? matchedStage.deliverables
-                      : activeStep.tags
-                    ).map((pill) => (
-                      <span
-                        key={pill}
-                        className="inline-flex rounded-none border border-white/25 bg-white/10 px-3 py-1 text-xs font-medium text-white uppercase"
-                      >
-                        {pill}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
           </div>
 
           <div className="surface-dark mt-12 flex flex-col items-start justify-between gap-6 rounded-none bg-navy p-8 text-white sm:flex-row sm:items-center sm:p-10">
@@ -414,12 +309,13 @@ export default function ServicesPage() {
       <section className="border-t border-line bg-ice py-14 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col lg:justify-center lg:py-16">
         <div className="shell">
           <SectionTitle
-            eyebrow="VIEW PLAN"
+            eyebrow="COLLABORATION TIERS"
             title={
               activeCategory === 'web'
                 ? 'Web development engagement plans.'
-                : 'Performance marketing engagement plans.'
+                : 'Starter, Growth, and Scale plans.'
             }
+            text="Packages are customizable based on your budget requirements."
           />
 
           <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3">

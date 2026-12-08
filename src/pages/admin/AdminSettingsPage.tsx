@@ -443,6 +443,7 @@ export default function AdminSettingsPage() {
                   id="set-email"
                   type="email"
                   required
+                  placeholder="dexsinfo@dexsdigital.com"
                   value={form.contactEmail}
                   onChange={(e) => setForm((p) => ({ ...p, contactEmail: e.target.value }))}
                   className={ADMIN_INPUT_CLASS}
@@ -456,14 +457,14 @@ export default function AdminSettingsPage() {
                 <input
                   id="set-whatsapp-number"
                   type="tel"
-                  placeholder="6281200000000"
+                  placeholder="6285117625951"
                   value={form.whatsappNumber ?? ''}
                   onChange={(e) => setForm((p) => ({ ...p, whatsappNumber: e.target.value }))}
                   onBlur={() => setForm((p) => ({ ...p, whatsappNumber: normalizeWhatsAppNumber(p.whatsappNumber) }))}
                   className={ADMIN_INPUT_CLASS}
                 />
                 <span className="text-[11px] text-slate">
-                  Use country code without +, e.g. 6281234567890. Leave blank to hide WhatsApp buttons.
+                  Use country code without +, e.g. 6285117625951. Leave blank to hide WhatsApp buttons.
                 </span>
               </div>
 

@@ -37,7 +37,7 @@ export function FormField({
         aria-required={required || undefined}
         aria-invalid={!!error || undefined}
         aria-describedby={error ? errId : undefined}
-        className="w-full rounded-2xl border border-line bg-white px-4 py-[15px] text-base focus:border-blue focus:shadow-[0_0_0_3px_rgba(36,91,219,0.08)] lg:text-sm"
+        className="w-full rounded-none border border-line bg-white px-4 py-[15px] text-base focus:border-blue focus:shadow-[0_0_0_3px_rgba(36,91,219,0.08)] lg:text-sm"
       />
       {error && (
         <small id={errId} role="alert" className="text-xs text-danger">

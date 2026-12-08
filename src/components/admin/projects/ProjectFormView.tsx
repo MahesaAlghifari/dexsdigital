@@ -1,4 +1,4 @@
-import { type Dispatch, type FormEvent, type SetStateAction, useEffect, useState } from 'react'
+import { type Dispatch, type FormEvent, type SetStateAction, useEffect, useRef, useState } from 'react'
 import type {
   AdminCaseStudySectionInput,
   ProjectGalleryImage,
@@ -28,6 +28,7 @@ import {
   preserveObjectKey,
   slugifyText,
 } from '@/components/admin/AdminUi'
+import { getMockupChoiceLabel } from '@/components/admin/AdminImageEditorModal'
 import { ArrayOrderToolbar, ProjectCoverThumbnail, ProjectStackBadges } from './ProjectCoverFallback'
 import {
   buildEmptyStage,
@@ -39,7 +40,6 @@ import {
   MARKETING_METRIC_PRESET,
   MAX_STACK_SELECTION,
   MAX_STAGE_DELIVERABLES,
-  MOCKUP_OPTIONS,
   moveArrayItem,
   normalizeStageLabels,
   type NoticeState,
@@ -50,6 +50,34 @@ import {
   TONE_OPTIONS,
   WEB_DEV_METRIC_PRESET,
 } from './projectFormHelpers'
+
+export type ProjectFormTabId = 'identity' | 'visuals' | 'stages' | 'outcomes'
+
+const FORM_SECTION_TABS: Array<{ id: ProjectFormTabId; shortNum: string; label: string }> = [
+  { id: 'identity', shortNum: '01', label: 'Identity & Info' },
+  { id: 'visuals', shortNum: '02', label: 'Overview & Stack' },
+  { id: 'stages', shortNum: '03', label: 'Process Stages' },
+  { id: 'outcomes', shortNum: '04', label: 'Outcomes & Gallery' },
+]
+
+export function classifyProjectFormErrorTab(key: string): ProjectFormTabId {
+  if (key.startsWith('stage-')) return 'stages'
+  if (key.startsWith('metric-') || key.startsWith('gallery-')) return 'outcomes'
+  return 'identity'
+}
+
+export function getProjectFormTabErrors(fieldErrors: ProjectFormErrors): Record<ProjectFormTabId, number> {
+  const counts: Record<ProjectFormTabId, number> = {
+    identity: 0,
+    visuals: 0,
+    stages: 0,
+    outcomes: 0,
+  }
+  for (const key of Object.keys(fieldErrors)) {
+    counts[classifyProjectFormErrorTab(key)] += 1
+  }
+  return counts
+}
 
 interface ProjectFormViewProps {
   viewMode: 'create' | 'edit'
@@ -62,6 +90,7 @@ interface ProjectFormViewProps {
   setSections: Dispatch<SetStateAction<AdminCaseStudySectionInput[]>>
   fieldErrors: ProjectFormErrors
   errorSummary: string[]
+  validationAttempt?: number
   clearFieldError: (key: string) => void
   clearErrorPrefix: (prefix: string) => void
   notice: NoticeState
@@ -87,6 +116,7 @@ export function ProjectFormView({
   setSections,
   fieldErrors,
   errorSummary,
+  validationAttempt = 0,
   clearFieldError,
   clearErrorPrefix,
   notice,
@@ -100,15 +130,70 @@ export function ProjectFormView({
   onCancelForm,
   onSubmitForm,
 }: ProjectFormViewProps) {
+  const formRef = useRef<HTMLFormElement>(null)
+  const fieldErrorsRef = useRef(fieldErrors)
+  fieldErrorsRef.current = fieldErrors
+
   const [slugManual, setSlugManual] = useState(false)
   const [slugUnlocked, setSlugUnlocked] = useState(false)
   const [tagDrafts, setTagDrafts] = useState<Record<number, string>>({})
+  const [activeTab, setActiveTab] = useState<ProjectFormTabId>('identity')
+  const [showAllSections, setShowAllSections] = useState(false)
+  const [expandedStages, setExpandedStages] = useState<Record<number, boolean>>({ 0: true })
 
   useEffect(() => {
     setSlugManual(false)
     setSlugUnlocked(false)
     setTagDrafts({})
+    setActiveTab('identity')
+    setShowAllSections(false)
+    setExpandedStages({ 0: true })
   }, [viewMode, form.id])
+
+  useEffect(() => {
+    if (!validationAttempt) return
+    const currentErrors = fieldErrorsRef.current
+    const counts = getProjectFormTabErrors(currentErrors)
+    const firstErrTab = (['identity', 'visuals', 'stages', 'outcomes'] as const).find(
+      (tabId) => counts[tabId] > 0,
+    )
+    if (firstErrTab) {
+      setActiveTab(firstErrTab)
+    }
+
+    const errorStages = new Set<number>()
+    for (const key of Object.keys(currentErrors)) {
+      const match = /^stage-(?:heading|text|img)-(\d+)/.exec(key)
+      if (match) errorStages.add(Number(match[1]))
+    }
+    if (errorStages.size > 0) {
+      setExpandedStages((prev) => {
+        const next = { ...prev }
+        for (const sIdx of errorStages) next[sIdx] = true
+        return next
+      })
+    }
+
+    if (typeof window !== 'undefined') {
+      window.requestAnimationFrame(() => {
+        const invalidEl = formRef.current?.querySelector<HTMLElement>(
+          '[aria-invalid="true"], [data-field-error="true"]',
+        )
+        if (invalidEl) {
+          invalidEl.scrollIntoView({ behavior: 'smooth', block: 'center' })
+          if (
+            invalidEl instanceof HTMLInputElement ||
+            invalidEl instanceof HTMLTextAreaElement ||
+            invalidEl instanceof HTMLButtonElement
+          ) {
+            invalidEl.focus({ preventScroll: true })
+          }
+        } else {
+          formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        }
+      })
+    }
+  }, [validationAttempt])
 
   const onToggleStackKey = (key: ProjectStackKey) =>
     setForm((prev) => {
@@ -131,7 +216,11 @@ export function ProjectFormView({
     setTagDrafts({})
   }
 
-  const onAddSection = () => setSections((prev) => normalizeStageLabels([...prev, buildEmptyStage(prev.length)]))
+  const onAddSection = () => {
+    const nextIdx = sections.length
+    setSections((prev) => normalizeStageLabels([...prev, buildEmptyStage(prev.length)]))
+    setExpandedStages((prev) => ({ ...prev, [nextIdx]: true }))
+  }
 
   const onApplyStagePreset = (preset: 'webdev' | 'marketing') => {
     const hasContent = sections.some((s) => s.text.trim().length > 0 || (s.images?.length ?? 0) > 0)
@@ -145,6 +234,21 @@ export function ProjectFormView({
     clearErrorPrefix('stage-img-')
     setSections(getSectionPreset(preset))
     setTagDrafts({})
+    setExpandedStages({ 0: true })
+  }
+
+  const toggleStageExpanded = (idx: number) =>
+    setExpandedStages((prev) => ({
+      ...prev,
+      [idx]: !(prev[idx] ?? idx === 0),
+    }))
+
+  const setAllStagesExpanded = (expanded: boolean) => {
+    const next: Record<number, boolean> = {}
+    sections.forEach((_, idx) => {
+      next[idx] = expanded
+    })
+    setExpandedStages(next)
   }
 
   const onAddDeliverable = (sectionIdx: number, rawTag: string) => {
@@ -248,6 +352,14 @@ export function ProjectFormView({
 
   const isMarketing = form.category === 'Performance Marketing'
   const visibleStackGroups = getAllowedStackGroups(form.category)
+  const tabErrorCounts = getProjectFormTabErrors(fieldErrors)
+  const showIdentity = showAllSections || activeTab === 'identity'
+  const showVisuals = showAllSections || activeTab === 'visuals'
+  const showStages = showAllSections || activeTab === 'stages'
+  const showOutcomes = showAllSections || activeTab === 'outcomes'
+  const activeTabIndex = FORM_SECTION_TABS.findIndex((t) => t.id === activeTab)
+  const prevTab = activeTabIndex > 0 ? FORM_SECTION_TABS[activeTabIndex - 1] : null
+  const nextTab = activeTabIndex < FORM_SECTION_TABS.length - 1 ? FORM_SECTION_TABS[activeTabIndex + 1] : null
   const getFieldInputClass = (key: string, textarea = false) =>
     `${textarea ? ADMIN_TEXTAREA_CLASS : ADMIN_INPUT_CLASS}${
       fieldErrors[key]
@@ -289,6 +401,7 @@ export function ProjectFormView({
       )}
 
       <form
+        ref={formRef}
         noValidate
         onSubmit={onSubmitForm}
         onKeyDown={(e) => {
@@ -301,18 +414,74 @@ export function ProjectFormView({
         {detailLoading ? (
           <div className="h-64 rounded-2xl bg-ice/60" aria-busy="true" />
         ) : (
-          <div className="space-y-8">
+          <div className="space-y-6">
             <div className="border-b border-line/70 pb-5">
               <h2 className="font-display text-xl font-bold text-navy sm:text-2xl">
                 {form.id ? `Edit: ${form.name || 'Project'}` : 'Create New Project'}
               </h2>
               <p className="mt-1 text-xs text-slate">
-                Structured in exact order of the public case study layout: Hero, Info Bar, Overview, Process, and Outcomes.
+                Navigate section-by-section using the tabs below — all changes stay preserved until you save.
               </p>
             </div>
 
-            {/* Section 1 — Identity & Publish Status */}
-            <section className="space-y-6 rounded-2xl border border-line/65 bg-ice/25 p-4 sm:p-6 lg:p-7">
+            {/* Sticky Section Tabs Navigation */}
+            <div className="sticky top-2 z-20 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line/80 bg-white/95 p-2.5 shadow-sm backdrop-blur-sm">
+              <div role="tablist" aria-label="Project form sections" className="flex flex-wrap items-center gap-1.5">
+                {FORM_SECTION_TABS.map((tab) => {
+                  const isActive = !showAllSections && activeTab === tab.id
+                  const errCount = tabErrorCounts[tab.id]
+                  const labelText =
+                    tab.id === 'stages'
+                      ? `${tab.shortNum} · ${tab.label} (${sections.length})`
+                      : `${tab.shortNum} · ${tab.label}`
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => {
+                        setShowAllSections(false)
+                        setActiveTab(tab.id)
+                      }}
+                      className={`inline-flex min-h-10 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+                        isActive
+                          ? 'bg-navy text-white shadow-xs'
+                          : 'bg-ice/70 text-slate hover:bg-soft/60 hover:text-navy'
+                      }`}
+                    >
+                      <span>{labelText}</span>
+                      {errCount > 0 && (
+                        <span
+                          aria-label={`${errCount} validation errors`}
+                          className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1.5 text-[10px] font-bold text-white"
+                        >
+                          {errCount}
+                        </span>
+                      )}
+                    </button>
+                  )
+                })}
+              </div>
+
+              <button
+                type="button"
+                aria-pressed={showAllSections}
+                onClick={() => setShowAllSections((prev) => !prev)}
+                className={`inline-flex min-h-10 items-center rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+                  showAllSections
+                    ? 'border-blue bg-soft text-blue'
+                    : 'border-line bg-white text-slate hover:border-navy hover:text-navy'
+                }`}
+              >
+                {showAllSections ? 'Showing All Sections' : 'All Sections'}
+              </button>
+            </div>
+
+            {/* TAB 1: Identity, Hero Text & Project Info Bar */}
+            {showIdentity && (
+              <div className="space-y-6" role="tabpanel" aria-label="Identity & Info">
+                <section className="space-y-6 rounded-2xl border border-line/65 bg-ice/25 p-4 sm:p-6 lg:p-7">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h3 className="font-display text-base font-bold text-navy">Identity &amp; Publish Status</h3>
@@ -455,73 +624,8 @@ export function ProjectFormView({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-2">
-                <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-2xl border border-line/60 bg-white px-4 py-3 transition hover:border-blue/50">
-                  <div>
-                    <span className="block text-xs font-semibold text-navy">Show in Featured Home Work</span>
-                    <span className="block text-[11px] text-slate">
-                      Display this project in Home Selected Work showcase
-                    </span>
-                  </div>
-                  <input
-                    type="checkbox"
-                    checked={form.isFeaturedHome}
-                    onChange={(e) => setForm((p) => ({ ...p, isFeaturedHome: e.target.checked }))}
-                    className="h-4 w-4 shrink-0 accent-blue"
-                  />
-                </label>
-
-                <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-2xl border border-line/60 bg-white px-4 py-3 transition hover:border-blue/50">
-                  <div>
-                    <span className="block text-xs font-semibold text-navy">Concept Showcase Badge</span>
-                    <span className="block text-[11px] text-slate">
-                      Mark case study as internal/concept showcase
-                    </span>
-                  </div>
-                  <input
-                    type="checkbox"
-                    checked={form.isFictional}
-                    onChange={(e) => setForm((p) => ({ ...p, isFictional: e.target.checked }))}
-                    className="h-4 w-4 shrink-0 accent-blue"
-                  />
-                </label>
-              </div>
-            </section>
-
-            {/* Section 2 — Hero Section */}
-            <section className="space-y-6 rounded-2xl border border-line/65 bg-ice/25 p-4 sm:p-6 lg:p-7">
-              <div>
-                <h3 className="font-display text-base font-bold text-navy">Hero Section</h3>
-                <p className="mt-0.5 text-xs text-slate">
-                  Appears in the dark top banner on the public case study page and work card grid.
-                </p>
-              </div>
-
-              <div className="space-y-2">
-                <AdminOptionCardGroup
-                  label="Public Mockup Frame"
-                  options={MOCKUP_OPTIONS}
-                  value={form.mockupStyle ?? 'none'}
-                  onChange={(mockupStyle) => setForm((p) => ({ ...p, mockupStyle }))}
-                  columns={3}
-                />
-                <p className="text-[11px] text-slate">
-                  Cukup upload screenshot website/aplikasi polos di Cover atau Overview — sistem akan membungkusnya ke mockup pilihan secara otomatis di halaman publik.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 gap-8 xl:grid-cols-[1.25fr_0.9fr]">
-                <div className="space-y-5">
-                  <AdminImageField
-                    id="proj-cover"
-                    label="Cover Visual"
-                    value={form.coverImageUrl}
-                    folder="projects"
-                    showUrlInput={false}
-                    defaultAspect="16:10"
-                    onChange={(url) => setForm((p) => ({ ...p, coverImageUrl: url }))}
-                  />
-
+              <div className="space-y-4 border-t border-line/60 pt-5">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div className="flex flex-col gap-2">
                     <label htmlFor="proj-scope-label" className="text-xs font-semibold text-navy">
                       Scope Pill Label
@@ -534,72 +638,86 @@ export function ProjectFormView({
                       className={ADMIN_INPUT_CLASS}
                     />
                   </div>
-
-                  <div className="flex flex-col gap-2">
-                    <label htmlFor="proj-overview" className="text-xs font-semibold text-navy">
-                      Hero Description <span className="text-danger">*</span>
-                    </label>
-                    <textarea
-                      id="proj-overview"
-                      required
-                      aria-invalid={Boolean(fieldErrors.overview)}
-                      rows={3}
-                      value={form.overview}
-                      onChange={(e) => {
-                        clearFieldError('overview')
-                        setForm((p) => ({ ...p, overview: e.target.value }))
-                      }}
-                      placeholder={
-                        isMarketing
-                          ? 'Concise summary of the campaign objective and audience funnel...'
-                          : 'Concise summary of the product goal and key problem solved...'
-                      }
-                      className={getFieldInputClass('overview', true)}
-                    />
-                    {fieldErrors.overview && <p className="text-xs font-medium text-danger">{fieldErrors.overview}</p>}
-                  </div>
-
                   {!isMarketing && (
-                    <>
-                      <div className="flex flex-col gap-2">
-                        <label htmlFor="proj-live-url" className="text-xs font-semibold text-navy">
-                          Live Website URL
-                        </label>
-                        <input
-                          id="proj-live-url"
-                          type="url"
-                          aria-invalid={Boolean(fieldErrors.liveUrl)}
-                          value={form.liveUrl ?? ''}
-                          onChange={(e) => {
-                            clearFieldError('liveUrl')
-                            setForm((p) => ({ ...p, liveUrl: e.target.value || null }))
-                          }}
-                          placeholder="https://example.com"
-                          className={getFieldInputClass('liveUrl')}
-                        />
-                        {fieldErrors.liveUrl && <p className="text-xs font-medium text-danger">{fieldErrors.liveUrl}</p>}
-                      </div>
-
-                      <div className="flex flex-col gap-2">
-                        <label htmlFor="proj-repo-url" className="text-xs font-semibold text-navy">
-                          Repository URL (Optional)
-                        </label>
-                        <input
-                          id="proj-repo-url"
-                          type="url"
-                          aria-invalid={Boolean(fieldErrors.repoUrl)}
-                          value={form.repoUrl ?? ''}
-                          onChange={(e) => {
-                            clearFieldError('repoUrl')
-                            setForm((p) => ({ ...p, repoUrl: e.target.value || null }))
-                          }}
-                          placeholder="https://github.com/org/repo"
-                          className={getFieldInputClass('repoUrl')}
-                        />
-                        {fieldErrors.repoUrl && <p className="text-xs font-medium text-danger">{fieldErrors.repoUrl}</p>}
-                      </div>
-                    </>
+                    <div className="flex flex-col gap-2">
+                      <label htmlFor="proj-live-url" className="text-xs font-semibold text-navy">
+                        Live Website URL
+                      </label>
+                      <input
+                        id="proj-live-url"
+                        type="url"
+                        aria-invalid={Boolean(fieldErrors.liveUrl)}
+                        value={form.liveUrl ?? ''}
+                        onChange={(e) => {
+                          clearFieldError('liveUrl')
+                          setForm((p) => ({ ...p, liveUrl: e.target.value || null }))
+                        }}
+                        placeholder="https://example.com"
+                        className={getFieldInputClass('liveUrl')}
+                      />
+                      {fieldErrors.liveUrl && <p className="text-xs font-medium text-danger">{fieldErrors.liveUrl}</p>}
+                    </div>
                   )}
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <label htmlFor="proj-overview" className="text-xs font-semibold text-navy">
+                    Hero Description <span className="text-danger">*</span>
+                  </label>
+                  <textarea
+                    id="proj-overview"
+                    required
+                    aria-invalid={Boolean(fieldErrors.overview)}
+                    rows={3}
+                    value={form.overview}
+                    onChange={(e) => {
+                      clearFieldError('overview')
+                      setForm((p) => ({ ...p, overview: e.target.value }))
+                    }}
+                    placeholder={
+                      isMarketing
+                        ? 'Concise summary of the campaign objective and audience funnel...'
+                        : 'Concise summary of the product goal and key problem solved...'
+                    }
+                    className={getFieldInputClass('overview', true)}
+                  />
+                  {fieldErrors.overview && <p className="text-xs font-medium text-danger">{fieldErrors.overview}</p>}
+                </div>
+              </div>
+            </section>
+
+            {/* Section — Cover Visual & Card Preview (part of Tab 1 Identity & Info) */}
+            <section className="space-y-6 rounded-2xl border border-line/65 bg-ice/25 p-4 sm:p-6 lg:p-7">
+              <div>
+                <h3 className="font-display text-base font-bold text-navy">Cover Visual &amp; Card Preview</h3>
+                <p className="mt-0.5 text-xs text-slate">
+                  Appears in the dark top banner on the public case study page and work card grid.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line/65 bg-white px-4 py-3 text-xs text-slate">
+                <span>
+                  Mockup frame dipilih langsung saat upload atau melalui switcher di bawah preview <strong>Cover Visual</strong> &amp; <strong>Overview Showcase</strong> (berlaku bersamaan di halaman publik).
+                </span>
+                <span className="inline-flex shrink-0 rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">
+                  Active Mockup: {getMockupChoiceLabel(form.mockupStyle ?? 'none')}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 gap-8 xl:grid-cols-[1.25fr_0.9fr]">
+                <div className="space-y-5">
+                  <AdminImageField
+                    id="proj-cover"
+                    label="Cover Visual"
+                    value={form.coverImageUrl}
+                    folder="projects"
+                    showUrlInput={false}
+                    defaultAspect="16:10"
+                    enableMockupPicker
+                    mockupStyle={form.mockupStyle ?? 'slate-macbook'}
+                    onMockupStyleChange={(mockupStyle) => setForm((p) => ({ ...p, mockupStyle }))}
+                    onChange={(url) => setForm((p) => ({ ...p, coverImageUrl: url }))}
+                  />
                 </div>
 
                 <div className="space-y-6">
@@ -650,13 +768,10 @@ export function ProjectFormView({
               </div>
             </section>
 
-            {/* Section 3 — Project Info Bar */}
+            {/* Section — Project Info Bar (part of Tab 1 Identity & Info) */}
             <section className="space-y-6 rounded-2xl border border-line/65 bg-ice/25 p-4 sm:p-6 lg:p-7">
               <div>
                 <h3 className="font-display text-base font-bold text-navy">Project Info Bar</h3>
-                <p className="mt-0.5 text-xs text-slate">
-                  Four metadata columns (`CLIENT · INDUSTRY · SERVICES · TIMELINE`) rendered directly beneath the Hero banner.
-                </p>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -725,9 +840,14 @@ export function ProjectFormView({
                 </div>
               </div>
             </section>
+          </div>
+        )}
 
-            {/* Section 4 — Overview Section */}
-            <section className="space-y-6 rounded-2xl border border-line/65 bg-ice/25 p-4 sm:p-6 lg:p-7">
+            {/* TAB 2: Overview & Stack */}
+            {showVisuals && (
+              <div className="space-y-6" role="tabpanel" aria-label="Overview & Stack">
+                {/* Section — Overview Section & Stack */}
+                <section className="space-y-6 rounded-2xl border border-line/65 bg-ice/25 p-4 sm:p-6 lg:p-7">
               <div className="space-y-1.5">
                 <span className="inline-flex rounded-full bg-soft px-2.5 py-0.5 text-[10px] font-semibold tracking-wider text-blue uppercase">
                   01 / OVERVIEW
@@ -759,11 +879,14 @@ export function ProjectFormView({
                 <div className="space-y-3">
                   <AdminImageField
                     id="proj-overview-image"
-                    label="Overview Showcase Image (16:9)"
+                    label="Overview Showcase Image"
                     value={form.overviewImageUrl ?? null}
                     folder="projects"
                     showUrlInput={false}
                     defaultAspect="16:9"
+                    enableMockupPicker
+                    mockupStyle={form.mockupStyle ?? 'slate-macbook'}
+                    onMockupStyleChange={(mockupStyle) => setForm((p) => ({ ...p, mockupStyle }))}
                     onChange={(url) => setForm((p) => ({ ...p, overviewImageUrl: url }))}
                   />
                   <p className="text-[11px] text-slate">
@@ -866,63 +989,124 @@ export function ProjectFormView({
                 </div>
               </div>
             </section>
+          </div>
+        )}
 
-            {/* Section 5 — 02 / PROCESS & Stages */}
-            <section className="space-y-6 rounded-2xl border border-line/65 bg-ice/25 p-4 sm:p-6 lg:p-7">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h3 className="font-display text-base font-bold text-navy">02 / PROCESS &amp; Stages</h3>
-                  <p className="mt-0.5 text-xs text-slate">
-                    Configure client-friendly stages (`03`–`06`), deliverables pills (Option 2), and 0–4 visuals per stage.
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => onApplyStagePreset(isMarketing ? 'marketing' : 'webdev')}
-                    className={ADMIN_PILL_BTN_SECONDARY}
-                  >
-                    {isMarketing ? 'Reset to Marketing Stages' : 'Reset to Web Dev Stages'}
-                  </button>
-                  <button type="button" onClick={onAddSection} className={ADMIN_PILL_BTN_SECONDARY}>
-                    + Add Stage
-                  </button>
-                </div>
-              </div>
+            {/* TAB 3: 02 / PROCESS & Collapsible Stages */}
+            {showStages && (
+              <div role="tabpanel" aria-label="Process Stages">
+                <section className="space-y-6 rounded-2xl border border-line/65 bg-ice/25 p-4 sm:p-6 lg:p-7">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h3 className="font-display text-base font-bold text-navy">02 / PROCESS &amp; Stages</h3>
+                      <p className="mt-0.5 text-xs text-slate">
+                        Configure client-friendly stages (`03`–`06`), deliverables pills (Option 2), and 0–4 visuals per stage.
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {sections.length > 1 && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => setAllStagesExpanded(true)}
+                            className={ADMIN_PILL_BTN_SECONDARY}
+                          >
+                            Expand All
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setAllStagesExpanded(false)}
+                            className={ADMIN_PILL_BTN_SECONDARY}
+                          >
+                            Collapse All
+                          </button>
+                        </>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => onApplyStagePreset(isMarketing ? 'marketing' : 'webdev')}
+                        className={ADMIN_PILL_BTN_SECONDARY}
+                      >
+                        {isMarketing ? 'Reset to Marketing Stages' : 'Reset to Web Dev Stages'}
+                      </button>
+                      <button type="button" onClick={onAddSection} className={ADMIN_PILL_BTN_SECONDARY}>
+                        + Add Stage
+                      </button>
+                    </div>
+                  </div>
 
-              <div className="space-y-5">
-                {sections.map((section, idx) => {
-                  const stageNum = String(idx + 3).padStart(2, '0')
-                  const stageTag = getStageCategoryTag(section.sectionLabel)
-                  const stageHeading = section.heading.trim() || `Additional Step ${stageNum}`
-                  const stageDeliverables = section.deliverables ?? []
-                  const stageImages = section.images ?? []
-                  const draftTag = tagDrafts[idx] ?? ''
+                  <div className="space-y-4">
+                    {sections.map((section, idx) => {
+                      const stageNum = String(idx + 3).padStart(2, '0')
+                      const stageTag = getStageCategoryTag(section.sectionLabel)
+                      const stageHeading = section.heading.trim() || `Additional Step ${stageNum}`
+                      const stageDeliverables = section.deliverables ?? []
+                      const stageImages = section.images ?? []
+                      const draftTag = tagDrafts[idx] ?? ''
+                      const stageErrCount = Object.keys(fieldErrors).filter(
+                        (k) =>
+                          k === `stage-heading-${idx}` ||
+                          k === `stage-text-${idx}` ||
+                          k.startsWith(`stage-img-${idx}-`),
+                      ).length
+                      const isExpanded = (expandedStages[idx] ?? idx === 0) || stageErrCount > 0
 
-                  return (
-                    <div
-                      key={getStableObjectKey(section, 'stage')}
-                      className="space-y-4 rounded-2xl border border-line/50 bg-ice/65 p-4 sm:p-5"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex flex-wrap items-center gap-2.5">
-                          <span className="flex h-7 min-w-7 items-center justify-center rounded-full bg-soft px-2 font-display text-xs font-bold text-blue">
-                            {stageNum}
-                          </span>
-                          <span className="font-display text-sm font-bold text-navy">{stageHeading}</span>
-                          <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-semibold tracking-wider text-slate uppercase">
-                            {stageTag}
-                          </span>
-                        </div>
-                        <ArrayOrderToolbar
-                          index={idx}
-                          length={sections.length}
-                          label={`stage ${stageNum}`}
-                          onMoveUp={() => onMoveSection(idx, -1)}
-                          onMoveDown={() => onMoveSection(idx, 1)}
-                          onRemove={() => onRemoveSection(idx)}
-                        />
-                      </div>
+                      return (
+                        <div
+                          key={getStableObjectKey(section, 'stage')}
+                          className={`rounded-2xl border p-4 sm:p-5 ${
+                            stageErrCount > 0 ? 'border-danger/55 bg-danger/5' : 'border-line/50 bg-ice/65'
+                          }`}
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <button
+                              type="button"
+                              aria-expanded={isExpanded}
+                              aria-controls={`stage-panel-${idx}`}
+                              onClick={() => toggleStageExpanded(idx)}
+                              className="flex min-h-11 flex-1 flex-wrap items-center gap-2 text-left"
+                            >
+                              <span className="flex h-7 min-w-7 items-center justify-center rounded-full bg-soft px-2 font-display text-xs font-bold text-blue">
+                                {stageNum}
+                              </span>
+                              <span className="font-display text-sm font-bold text-navy">{stageHeading}</span>
+                              <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-semibold tracking-wider text-slate uppercase">
+                                {stageTag}
+                              </span>
+                              <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-medium text-slate">
+                                {stageDeliverables.length} deliverables · {stageImages.length}{' '}
+                                {stageImages.length === 1 ? 'image' : 'images'}
+                              </span>
+                              {stageErrCount > 0 && (
+                                <span className="inline-flex rounded-full bg-danger px-2.5 py-0.5 text-[10px] font-bold text-white">
+                                  {stageErrCount} {stageErrCount === 1 ? 'error' : 'errors'}
+                                </span>
+                              )}
+                            </button>
+
+                            <div className="flex flex-wrap items-center gap-2">
+                              <button
+                                type="button"
+                                aria-expanded={isExpanded}
+                                aria-controls={`stage-panel-${idx}`}
+                                onClick={() => toggleStageExpanded(idx)}
+                                className="inline-flex min-h-10 items-center rounded-full border border-line bg-white px-3.5 text-[11px] font-semibold text-navy transition hover:border-blue hover:text-blue"
+                              >
+                                {isExpanded ? 'Collapse ▴' : 'Expand ▾'}
+                              </button>
+                              <ArrayOrderToolbar
+                                index={idx}
+                                length={sections.length}
+                                label={`stage ${stageNum}`}
+                                onMoveUp={() => onMoveSection(idx, -1)}
+                                onMoveDown={() => onMoveSection(idx, 1)}
+                                onRemove={() => onRemoveSection(idx)}
+                              />
+                            </div>
+                          </div>
+
+                          {isExpanded && (
+                            <div id={`stage-panel-${idx}`} className="mt-4 space-y-4 border-t border-line/50 pt-4">
 
                       <div className="flex flex-col gap-1.5">
                         <label htmlFor={`stage-heading-${idx}`} className="text-[11px] font-semibold text-navy">
@@ -1070,6 +1254,7 @@ export function ProjectFormView({
                               return (
                                 <div
                                   key={getStableObjectKey(img, 'stage-img')}
+                                  data-field-error={hasImgErr ? 'true' : undefined}
                                   className={`space-y-3 rounded-xl border p-4 ${
                                     hasImgErr ? 'border-danger bg-danger/5' : 'border-line/60 bg-ice/50'
                                   }`}
@@ -1098,6 +1283,9 @@ export function ProjectFormView({
                                     folder="projects"
                                     showUrlInput={false}
                                     defaultAspect="4:3"
+                                    enableMockupPicker
+                                    mockupStyle={img.mockupStyle ?? 'none'}
+                                    onMockupStyleChange={(mockupStyle) => onUpdateStageImage(idx, imgIdx, { mockupStyle })}
                                     onChange={(url) => {
                                       clearFieldError(imgErrKey)
                                       onUpdateStageImage(idx, imgIdx, { url: url ?? '' })
@@ -1136,14 +1324,20 @@ export function ProjectFormView({
                         />
                         Highlight as callout / notice box (`bg-soft`)
                       </label>
+                            </div>
+                          )}
                     </div>
                   )
                 })}
               </div>
             </section>
+          </div>
+        )}
 
-            {/* Section 6 — Measured Impact (Key Outcomes) */}
-            <section className="space-y-6 rounded-2xl border border-line/65 bg-ice/25 p-4 sm:p-6 lg:p-7">
+            {/* TAB 4: Outcomes & Legacy Gallery */}
+            {showOutcomes && (
+              <div className="space-y-6" role="tabpanel" aria-label="Outcomes & Gallery">
+                <section className="space-y-6 rounded-2xl border border-line/65 bg-ice/25 p-4 sm:p-6 lg:p-7">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h3 className="font-display text-base font-bold text-navy">Measured Impact (Key Outcomes)</h3>
@@ -1262,7 +1456,10 @@ export function ProjectFormView({
                   {form.galleryImages.map((img, idx) => (
                     <div
                       key={getStableObjectKey(img, 'gallery')}
-                      className="space-y-4 rounded-2xl border border-line/50 bg-ice/60 p-5"
+                      data-field-error={fieldErrors[`gallery-${idx}`] ? 'true' : undefined}
+                      className={`space-y-4 rounded-2xl border p-5 ${
+                        fieldErrors[`gallery-${idx}`] ? 'border-danger bg-danger/5' : 'border-line/50 bg-ice/60'
+                      }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="inline-flex h-7 items-center rounded-full bg-soft px-3 font-display text-xs font-bold text-blue">
@@ -1284,6 +1481,9 @@ export function ProjectFormView({
                         value={img.url || null}
                         folder="projects"
                         showUrlInput={false}
+                        enableMockupPicker
+                        mockupStyle={img.mockupStyle ?? 'none'}
+                        onMockupStyleChange={(mockupStyle) => onUpdateGalleryImage(idx, { mockupStyle })}
                         onChange={(url) => {
                           clearFieldError(`gallery-${idx}`)
                           onUpdateGalleryImage(idx, { url: url ?? '' })
@@ -1310,14 +1510,41 @@ export function ProjectFormView({
                 </div>
               </div>
             )}
+              </div>
+            )}
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line/70 pt-6">
+            {/* Persistent Bottom Sticky Action Bar */}
+            <div className="sticky bottom-3 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white/95 p-4 shadow-lg backdrop-blur-sm">
               <button type="button" onClick={onCancelForm} className={ADMIN_PILL_BTN_SECONDARY}>
                 Cancel
               </button>
 
-              <button type="submit" disabled={saving} className={`${ADMIN_PILL_BTN_PRIMARY} min-h-12 px-8`}>
-                <span>{saving ? 'Saving Project...' : 'Save Project'}</span>
+              {!showAllSections && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={!prevTab}
+                    onClick={() => prevTab && setActiveTab(prevTab.id)}
+                    className={`${ADMIN_PILL_BTN_SECONDARY} disabled:opacity-40`}
+                  >
+                    ← Prev
+                  </button>
+                  <span className="px-1.5 text-xs font-semibold text-slate tabular-nums">
+                    {activeTabIndex + 1} / {FORM_SECTION_TABS.length}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={!nextTab}
+                    onClick={() => nextTab && setActiveTab(nextTab.id)}
+                    className={`${ADMIN_PILL_BTN_SECONDARY} disabled:opacity-40`}
+                  >
+                    Next →
+                  </button>
+                </div>
+              )}
+
+              <button type="submit" disabled={saving} className={`${ADMIN_PILL_BTN_PRIMARY} min-h-12 px-7`}>
+                <span>{saving ? 'Saving Project...' : 'Review & Save'}</span>
                 <ArrowIcon />
               </button>
             </div>

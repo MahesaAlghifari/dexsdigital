@@ -2,9 +2,11 @@ import type { SiteSettings } from '@/types'
 
 export const SITE_SETTINGS: SiteSettings = {
   siteName: 'DEXS DIGITAL',
-  tagline: 'A digital growth partner combining strategy, design, and performance for ambitious businesses.',
-  contactEmail: 'hello@dexsdigital.com',
-  whatsappNumber: '6281200000000',
+  tagline:
+    'A Digital Marketing, Web & Creative Agency helping brands scale high-quality leads, sales, and long-term brand growth through strategy, creative content, and data-driven advertising.',
+  officeAddress: 'Kabupaten Bogor\nJawa Barat 16710\nIndonesia',
+  contactEmail: 'dexsinfo@dexsdigital.com',
+  whatsappNumber: '6285117625951',
   whatsappMessage: 'Hello Dexs Digital, I would like to discuss a project.',
   responseTimeText: 'Within 1x24 hours.',
   copyrightStartYear: 2025,

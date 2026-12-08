@@ -608,7 +608,7 @@ export function StackLogoBadge({
   if (variant === 'minimal') {
     return (
       <div className={`group inline-flex flex-col items-center gap-2.5 border-0 text-center ${className}`}>
-        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-ice transition-transform duration-200 group-hover:-translate-y-0.5 sm:h-20 sm:w-20">
+        <div className="flex h-16 w-16 items-center justify-center rounded-none bg-ice transition-transform duration-200 group-hover:-translate-y-0.5 sm:h-20 sm:w-20">
           {renderStackIcon(item.key, item.accent, 'h-9 w-9 shrink-0 sm:h-11 sm:w-11')}
         </div>
         <span className="font-display text-sm font-medium text-navy">{item.label}</span>
@@ -619,7 +619,7 @@ export function StackLogoBadge({
   if (variant === 'tile') {
     return (
       <div className={`flex items-center gap-3.5 border border-line bg-white p-4 ${className}`}>
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-ice">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-none bg-ice">
           {renderStackIcon(item.key, item.accent, 'h-6 w-6 shrink-0')}
         </div>
         <div className="min-w-0">
@@ -632,7 +632,7 @@ export function StackLogoBadge({
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1 text-xs font-medium text-navy ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-none border border-line bg-white px-3 py-1 text-xs font-medium text-navy ${className}`}
     >
       {renderStackIcon(item.key, item.accent, 'h-4 w-4 shrink-0')}
       <span>{item.label}</span>

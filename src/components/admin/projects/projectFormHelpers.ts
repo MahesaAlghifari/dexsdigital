@@ -48,25 +48,47 @@ export const TONE_OPTIONS: Array<{ value: ProjectTone; title: string; subtitle: 
 export const MOCKUP_OPTIONS: Array<{ value: ProjectMockupStyle; title: string; subtitle: string }> = [
   {
     value: 'slate-macbook',
-    title: 'Slate MacBook (Opsi E)',
-    subtitle: 'Photorealistic dark slate MacBook Pro frame',
+    title: 'Slate MacBook',
+    subtitle: 'Photorealistic dark slate MacBook Pro frame (Original Ratio)',
   },
   {
     value: 'studio-glass',
-    title: 'Studio Glass (Opsi D)',
-    subtitle: 'Floating glass display with studio spotlight',
+    title: 'Studio Glass',
+    subtitle: 'Floating glass display with studio spotlight (Original Ratio)',
+  },
+  {
+    value: 'volcanic-laptop',
+    title: 'Volcanic Laptop',
+    subtitle: 'Tilted 3D laptop over volcanic rock in warm glow',
+  },
+  {
+    value: 'neon-tablet',
+    title: 'Neon Tablet',
+    subtitle: 'Hand-held tablet in neon cyan studio light',
+  },
+  {
+    value: 'graphite-laptop',
+    title: 'Graphite Laptop',
+    subtitle: 'Dramatic close-up crop on dark graphite laptop',
   },
   {
     value: 'none',
-    title: 'Full Image (No Frame)',
-    subtitle: 'Show uploaded image as-is (for custom banners)',
+    title: 'Tanpa Mockup',
+    subtitle: 'Show uploaded image as-is (for custom cropped banners)',
   },
 ]
 
+const MOCKUP_BADGE_MAP: Record<ProjectMockupStyle, string | null> = {
+  'slate-macbook': 'Mockup: Slate MacBook',
+  'studio-glass': 'Mockup: Studio Glass',
+  'volcanic-laptop': 'Mockup: Volcanic Laptop',
+  'neon-tablet': 'Mockup: Neon Tablet',
+  'graphite-laptop': 'Mockup: Graphite Laptop',
+  none: null,
+}
+
 export function getMockupBadgeLabel(style?: ProjectMockupStyle): string | null {
-  if (style === 'slate-macbook') return 'Mockup: Slate MacBook'
-  if (style === 'studio-glass') return 'Mockup: Studio Glass'
-  return null
+  return MOCKUP_BADGE_MAP[style ?? 'none'] ?? null
 }
 
 export const TONE_BG_CLASS: Record<ProjectTone, string> = {
@@ -302,7 +324,7 @@ export function emptyProjectInput(nextSort: number, category: ProjectCategory = 
     galleryImages: [],
     metrics: [],
     isFictional: false,
-    isFeaturedHome: false,
+    isFeaturedHome: true,
     status: 'draft',
     sortOrder: nextSort,
   }
@@ -444,6 +466,7 @@ export function validateAndBuildProjectSave(
     galleryImages: form.galleryImages.map((img) => ({
       url: img.url.trim(),
       ...(img.caption?.trim() ? { caption: img.caption.trim() } : {}),
+      ...(img.mockupStyle && img.mockupStyle !== 'none' ? { mockupStyle: img.mockupStyle } : {}),
     })),
   }
 
@@ -458,6 +481,7 @@ export function validateAndBuildProjectSave(
       images: (s.images ?? []).slice(0, 4).map((img) => ({
         url: img.url.trim(),
         ...(img.caption?.trim() ? { caption: img.caption.trim() } : {}),
+        ...(img.mockupStyle && img.mockupStyle !== 'none' ? { mockupStyle: img.mockupStyle } : {}),
       })),
     })),
   )

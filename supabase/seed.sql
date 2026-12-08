@@ -23,8 +23,8 @@ VALUES (
   1,
   'DEXS DIGITAL',
   'A digital growth partner combining strategy, design, and performance for ambitious businesses.',
-  'hello@dexsdigital.com',
-  '6281200000000',
+  'dexsinfo@dexsdigital.com',
+  '6285117625951',
   'Hello Dexs Digital, I would like to discuss a project.',
   'Within 1x24 hours.',
   2025,
@@ -322,12 +322,12 @@ VALUES
       ]
     },
     "capabilities": [
-      "Digital Strategy",
-      "Experience Design",
+      "Meta Ads",
+      "Google Ads",
+      "Commercial Paid",
       "Web Development",
-      "Performance Marketing",
-      "Conversion Optimization",
-      "Analytics & Insight"
+      "SEO/GEO",
+      "Ads Creative"
     ]
   }'::jsonb
 ),
@@ -343,7 +343,7 @@ VALUES
       "heading": "Start a conversation.",
       "description": "Share a little context and we’ll respond with relevant next steps.",
       "inquiriesLabel": "GENERAL INQUIRIES",
-      "email": "hello@dexsdigital.com",
+      "email": "dexsinfo@dexsdigital.com",
       "responseLabel": "RESPONSE TIME",
       "responseTime": "Within 1x24 hours."
     },

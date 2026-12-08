@@ -514,6 +514,9 @@ export async function getAdminSiteSettings(): Promise<SiteSettings> {
   return {
     siteName: data.site_name || SITE_SETTINGS.siteName,
     tagline: data.tagline || SITE_SETTINGS.tagline,
+    officeAddress:
+      ((data as Record<string, unknown>).office_address as string | undefined) ||
+      SITE_SETTINGS.officeAddress,
     contactEmail: data.contact_email || SITE_SETTINGS.contactEmail,
     whatsappNumber: data.whatsapp_number ?? SITE_SETTINGS.whatsappNumber ?? '',
     whatsappMessage: data.whatsapp_message ?? SITE_SETTINGS.whatsappMessage ?? '',

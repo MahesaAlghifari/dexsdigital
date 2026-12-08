@@ -146,12 +146,14 @@ export function SubpageHero({
   title,
   text,
   backgroundImageUrl,
+  showBottomNotch = true,
 }: {
   pattern: HeroPattern
   eyebrow: string
   title: string
   text: string
   backgroundImageUrl?: string | null
+  showBottomNotch?: boolean
 }) {
   const titleLines = formatHeroTitleLines(title)
   const resolvedBg = backgroundImageUrl?.trim() ? resolveMediaUrl(backgroundImageUrl) : ''
@@ -172,8 +174,8 @@ export function SubpageHero({
               <div className="absolute inset-0 bg-navy/75" />
             </>
           )}
-          <div className="absolute -top-24 -right-24 h-80 w-80 rounded-full bg-[#245bdb]/24 blur-[120px]" />
-          <div className="absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-[#7b61ff]/16 blur-[110px]" />
+          <div className="absolute -top-24 -right-24 h-80 w-80 rounded-none bg-[#245bdb]/24 blur-[120px]" />
+          <div className="absolute -bottom-24 -left-20 h-72 w-72 rounded-none bg-[#7b61ff]/16 blur-[110px]" />
           <HeroPatternGraphic pattern={pattern} />
         </div>
 
@@ -203,12 +205,14 @@ export function SubpageHero({
         <div aria-hidden="true" className="absolute inset-x-0 bottom-0 z-20 h-2.5 bg-blue" />
       </section>
 
-      <div aria-hidden="true" className="shell pointer-events-none relative z-30 h-0">
-        <div
-          className="h-4 w-10 bg-blue sm:h-5 sm:w-12"
-          style={{ clipPath: 'polygon(0 0, 100% 0, 22% 100%)' }}
-        />
-      </div>
+      {showBottomNotch && (
+        <div aria-hidden="true" className="shell pointer-events-none relative z-30 h-0">
+          <div
+            className="h-4 w-10 bg-blue sm:h-5 sm:w-12"
+            style={{ clipPath: 'polygon(0 0, 100% 0, 22% 100%)' }}
+          />
+        </div>
+      )}
     </div>
   )
 }

@@ -1,6 +1,12 @@
 export type ProjectTone = 'visual-blue' | 'visual-cream' | 'visual-navy' | 'visual-violet'
 
-export type ProjectMockupStyle = 'none' | 'slate-macbook' | 'studio-glass'
+export type ProjectMockupStyle =
+  | 'none'
+  | 'slate-macbook'
+  | 'studio-glass'
+  | 'volcanic-laptop'
+  | 'neon-tablet'
+  | 'graphite-laptop'
 
 export type ProjectCategory = 'Web Development' | 'Performance Marketing' | 'Digital Experience'
 
@@ -80,6 +86,7 @@ export type ProjectStackKey =
 export interface ProjectGalleryImage {
   url: string
   caption?: string
+  mockupStyle?: ProjectMockupStyle
 }
 
 export interface ProjectMetric {
@@ -164,6 +171,7 @@ export interface SocialLink {
 export interface SiteSettings {
   siteName: string
   tagline: string
+  officeAddress?: string
   contactEmail: string
   whatsappNumber?: string
   whatsappMessage?: string
@@ -241,7 +249,7 @@ export interface HomeData {
     captionItems: string[]
     footnoteLeft: string
     footnoteRight: string
-    scrollNote: string
+    scrollNote?: string
   }
   intro: {
     index: string
@@ -282,8 +290,8 @@ export interface ServiceDeliveryStep {
   title: string
   description: string
   tags: string[]
-  showcaseHeadline: string
-  showcaseDetail: string
+  showcaseHeadline?: string
+  showcaseDetail?: string
   imageUrl?: string | null
   gradientClass?: string
 }

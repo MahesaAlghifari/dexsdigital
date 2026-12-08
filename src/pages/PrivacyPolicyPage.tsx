@@ -50,9 +50,9 @@ export default function PrivacyPolicyPage() {
 
         <div className="space-y-5">
           {POLICY_SECTIONS.map((section) => (
-            <article key={section.number} className="rounded-3xl border border-line/60 bg-ice/75 p-7 sm:p-9">
+            <article key={section.number} className="rounded-none border border-line/60 bg-ice/75 p-7 sm:p-9">
               <div className="flex items-center gap-3">
-                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-soft font-display text-xs font-bold text-blue">
+                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-none bg-soft font-display text-xs font-bold text-blue">
                   {section.number}
                 </span>
                 <h2 className="font-display text-xl font-bold text-navy sm:text-2xl">{section.title}</h2>
@@ -62,7 +62,7 @@ export default function PrivacyPolicyPage() {
           ))}
         </div>
 
-        <div className="surface-dark mt-10 rounded-3xl bg-navy p-8 text-white sm:p-10">
+        <div className="surface-dark mt-10 rounded-none bg-navy p-8 text-white sm:p-10">
           <p className="text-xs font-semibold tracking-[0.14em] text-eyebrow-light uppercase">PRIVACY CONTACT</p>
           <h2 className="mt-3 font-display text-2xl font-bold">Questions about your data?</h2>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/80">
@@ -71,7 +71,7 @@ export default function PrivacyPolicyPage() {
           </p>
           <a
             href={`mailto:${siteSettings.contactEmail}?subject=Privacy%20Inquiry`}
-            className="mt-5 inline-flex min-h-11 items-center rounded-full bg-blue px-6 text-xs font-semibold text-white transition hover:bg-blue-hover"
+            className="mt-5 inline-flex min-h-11 items-center rounded-none bg-blue px-6 text-xs font-semibold text-white transition hover:bg-blue-hover"
           >
             {siteSettings.contactEmail}
           </a>

@@ -44,11 +44,13 @@ function StageImageGrid({
   images,
   sectionTitle,
   sectionLabel,
+  projectName,
   onSelect,
 }: {
   images: ProjectGalleryImage[]
   sectionTitle: string
   sectionLabel: string
+  projectName: string
   onSelect: (imageId: string) => void
 }) {
   const count = Math.min(4, images.length)
@@ -69,22 +71,32 @@ function StageImageGrid({
             type="button"
             onClick={() => onSelect(frameId)}
             aria-label={`Enlarge ${sectionTitle} image ${idx + 1}${img.caption ? `: ${img.caption}` : ''}`}
-            className={`group flex w-full flex-col overflow-hidden rounded-2xl bg-ice text-left transition hover:-translate-y-0.5 ${
+            className={`group flex w-full flex-col overflow-hidden rounded-none bg-ice text-left transition hover:-translate-y-0.5 ${
               isWide
                 ? `min-h-[230px] sm:aspect-[16/9] sm:min-h-0 ${count === 3 ? 'md:col-span-2' : ''}`
                 : 'min-h-[220px] sm:aspect-[4/3] sm:min-h-0'
             }`}
           >
             <div className="relative flex-1 overflow-hidden">
-              <img
-                src={resolveMediaUrl(img.url)}
-                alt={img.caption || `${sectionTitle} visual ${idx + 1}`}
-                className="cover-zoom-img h-full w-full object-cover"
-                loading="lazy"
-              />
+              {img.mockupStyle && img.mockupStyle !== 'none' ? (
+                <ProjectMockupFrame
+                  imageUrl={img.url}
+                  alt={img.caption || `${sectionTitle} visual ${idx + 1}`}
+                  style={img.mockupStyle}
+                  projectName={projectName}
+                  variant="hero"
+                />
+              ) : (
+                <img
+                  src={resolveMediaUrl(img.url)}
+                  alt={img.caption || `${sectionTitle} visual ${idx + 1}`}
+                  className="cover-zoom-img h-full w-full object-cover"
+                  loading="lazy"
+                />
+              )}
               <span
                 aria-hidden="true"
-                className="absolute top-3.5 right-3.5 inline-flex rounded-full bg-white/95 px-3 py-1 text-[11px] font-semibold text-navy shadow-xs"
+                className="absolute top-3.5 right-3.5 z-20 inline-flex rounded-none bg-white/95 px-3 py-1 text-[11px] font-semibold text-navy shadow-xs"
               >
                 Click to Enlarge
               </span>
@@ -246,7 +258,7 @@ export default function CaseStudyPage() {
                 {deliverables.map((item) => (
                   <span
                     key={item}
-                    className="inline-flex items-center rounded-full bg-ice px-3.5 py-1.5 text-xs font-medium text-navy"
+                    className="inline-flex items-center rounded-none bg-ice px-3.5 py-1.5 text-xs font-medium text-navy"
                   >
                     {item}
                   </span>
@@ -260,6 +272,7 @@ export default function CaseStudyPage() {
           images={stageImages}
           sectionTitle={section.heading}
           sectionLabel={section.sectionLabel}
+          projectName={project?.name ?? ''}
           onSelect={openLightboxById}
         />
       </article>
@@ -272,7 +285,7 @@ export default function CaseStudyPage() {
       <section
         id="outcomes"
         aria-labelledby="outcomes-heading"
-        className={`space-y-8 rounded-3xl p-7 sm:p-10 ${
+        className={`space-y-8 rounded-none p-7 sm:p-10 ${
           isMarketing ? 'surface-dark bg-navy text-white' : 'bg-soft/45 text-navy'
         }`}
       >
@@ -283,7 +296,7 @@ export default function CaseStudyPage() {
           dark={Boolean(isMarketing)}
           rightSlot={
             <span
-              className={`inline-flex items-center rounded-full px-3.5 py-1.5 text-xs font-semibold ${
+              className={`inline-flex items-center rounded-none px-3.5 py-1.5 text-xs font-semibold ${
                 isMarketing ? 'bg-white/10 text-eyebrow-light' : 'bg-white text-blue'
               }`}
             >
@@ -296,7 +309,7 @@ export default function CaseStudyPage() {
           {project.metrics.map((metric, idx) => (
             <div
               key={`${metric.label}-${idx}`}
-              className={`rounded-2xl p-6 text-center sm:p-8 ${
+              className={`rounded-none p-6 text-center sm:p-8 ${
                 isMarketing ? 'bg-white/10 text-white' : 'bg-ice text-navy'
               }`}
             >
@@ -339,7 +352,7 @@ export default function CaseStudyPage() {
       <section className="surface-dark relative overflow-hidden bg-navy py-16 text-white sm:py-24">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 right-1/4 h-96 w-96 rounded-full opacity-20 blur-3xl"
+          className="pointer-events-none absolute -top-24 right-1/4 h-96 w-96 rounded-none opacity-20 blur-3xl"
           style={{ background: 'radial-gradient(circle, #245bdb 0%, transparent 70%)' }}
         />
 
@@ -354,7 +367,7 @@ export default function CaseStudyPage() {
             </Link>
 
             <div>
-              <span className="inline-flex rounded-full bg-white/10 px-4 py-1.5 text-xs font-medium tracking-[0.12em] text-eyebrow-light">
+              <span className="inline-flex rounded-none bg-white/10 px-4 py-1.5 text-xs font-medium tracking-[0.12em] text-eyebrow-light">
                 {project.isFictional
                   ? `${project.category.toUpperCase()} / CONCEPT SHOWCASE`
                   : project.category.toUpperCase()}
@@ -366,7 +379,7 @@ export default function CaseStudyPage() {
                 {project.name}
               </h1>
               <div>
-                <span className="inline-flex rounded-full bg-blue/25 px-3.5 py-1 text-xs font-medium text-eyebrow-light">
+                <span className="inline-flex rounded-none bg-blue/25 px-3.5 py-1 text-xs font-medium text-eyebrow-light">
                   {scopePill}
                 </span>
               </div>
@@ -381,7 +394,7 @@ export default function CaseStudyPage() {
                     href={liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn-lift inline-flex min-h-11 items-center gap-2 rounded-full bg-blue px-6 py-3 text-sm font-medium text-white hover:bg-blue-hover"
+                    className="btn-lift inline-flex min-h-11 items-center gap-2 rounded-none bg-blue px-6 py-3 text-sm font-medium text-white hover:bg-blue-hover"
                   >
                     <span>Visit Live Site</span>
                     <ArrowIcon />
@@ -392,7 +405,7 @@ export default function CaseStudyPage() {
                     href={repoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/10 px-5 py-3 text-sm font-medium text-white hover:bg-white/20"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-none bg-white/10 px-5 py-3 text-sm font-medium text-white hover:bg-white/20"
                   >
                     <span>View Repository</span>
                     <ArrowIcon />
@@ -404,7 +417,7 @@ export default function CaseStudyPage() {
 
           <div className="lg:col-span-7">
             <div
-              className={`w-full overflow-hidden rounded-2xl text-navy shadow-2xl [&_.project-visual]:!h-full [&_.project-visual]:!w-full ${
+              className={`w-full overflow-hidden rounded-none text-navy shadow-2xl [&_.project-visual]:!h-full [&_.project-visual]:!w-full ${
                 project.coverImageUrl ? 'aspect-[16/10]' : 'min-h-[250px] sm:aspect-[16/10] sm:min-h-0'
               }`}
             >
@@ -417,7 +430,7 @@ export default function CaseStudyPage() {
       {/* 2. Project Info Bar */}
       <section className="shell pt-10 sm:pt-14">
         <dl
-          className={`grid w-full grid-cols-1 divide-y divide-line/60 rounded-2xl bg-ice xs:grid-cols-2 xs:divide-y-0 md:divide-x ${
+          className={`grid w-full grid-cols-1 divide-y divide-line/60 rounded-none bg-ice xs:grid-cols-2 xs:divide-y-0 md:divide-x ${
             hasTimeline ? 'md:grid-cols-4' : 'md:grid-cols-3'
           }`}
         >
@@ -461,7 +474,7 @@ export default function CaseStudyPage() {
             type="button"
             onClick={() => openLightboxById('overview-hero')}
             aria-label={`Enlarge ${project.name} overview visual`}
-            className="group relative block aspect-[16/9] w-full overflow-hidden rounded-3xl bg-ice text-left shadow-[0_20px_50px_-24px_rgba(17,24,39,0.18)]"
+            className="group relative block aspect-[16/9] w-full overflow-hidden rounded-none bg-ice text-left shadow-[0_20px_50px_-24px_rgba(17,24,39,0.18)]"
           >
             <ProjectMockupFrame
               imageUrl={overviewVisualUrl}
@@ -472,13 +485,13 @@ export default function CaseStudyPage() {
             />
             <span
               aria-hidden="true"
-              className="absolute top-4 right-4 z-20 inline-flex rounded-full bg-white/95 px-3.5 py-1.5 text-[11px] font-semibold text-navy shadow-xs"
+              className="absolute top-4 right-4 z-20 inline-flex rounded-none bg-white/95 px-3.5 py-1.5 text-[11px] font-semibold text-navy shadow-xs"
             >
               Click to Enlarge
             </span>
           </button>
         ) : (
-          <div className="min-h-[260px] w-full overflow-hidden rounded-3xl text-navy shadow-[0_20px_50px_-24px_rgba(17,24,39,0.18)] sm:aspect-[16/9] sm:min-h-0 [&_.project-visual]:!h-full [&_.project-visual]:!w-full">
+          <div className="min-h-[260px] w-full overflow-hidden rounded-none text-navy shadow-[0_20px_50px_-24px_rgba(17,24,39,0.18)] sm:aspect-[16/9] sm:min-h-0 [&_.project-visual]:!h-full [&_.project-visual]:!w-full">
             <ProjectVisual project={project} large />
           </div>
         )}
@@ -487,7 +500,7 @@ export default function CaseStudyPage() {
           <div id="stack" className="space-y-8 border-t border-line/60 pt-8 sm:pt-10">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="inline-flex items-center gap-2 font-sans text-xs font-semibold tracking-[0.16em] text-navy uppercase">
-                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-blue" aria-hidden="true" />
+                <span className="h-1.5 w-1.5 shrink-0 rounded-none bg-blue" aria-hidden="true" />
                 <span>{isMarketing ? 'TOOLS & PLATFORMS' : 'TECH STACK'}</span>
               </h3>
               <span className="text-xs font-medium text-slate">{project.stackKeys.length} Core Tools</span>
@@ -524,7 +537,7 @@ export default function CaseStudyPage() {
                 <a
                   key={section.sectionKey}
                   href={`#step-${section.sectionKey}`}
-                  className="group flex flex-col justify-between rounded-2xl bg-ice p-6 transition hover:-translate-y-0.5 hover:bg-soft/60"
+                  className="group flex flex-col justify-between rounded-none bg-ice p-6 transition hover:-translate-y-0.5 hover:bg-soft/60"
                 >
                   <div>
                     <span className="font-sans text-xs font-semibold tracking-[0.14em] text-blue tabular-nums">
@@ -580,7 +593,7 @@ export default function CaseStudyPage() {
             rightSlot={
               <Link
                 to="/work"
-                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ice px-5 text-xs font-semibold text-navy hover:bg-soft/70 hover:text-blue"
+                className="inline-flex min-h-11 items-center gap-2 rounded-none bg-ice px-5 text-xs font-semibold text-navy hover:bg-soft/70 hover:text-blue"
               >
                 <span>Browse All Work</span>
                 <span aria-hidden="true">→</span>
@@ -607,12 +620,12 @@ export default function CaseStudyPage() {
           onClick={closeLightbox}
         >
           <div
-            className="max-h-[90vh] w-full max-w-4xl space-y-5 overflow-y-auto rounded-2xl bg-[#161f33] p-5 text-white shadow-2xl sm:p-7"
+            className="max-h-[90vh] w-full max-w-4xl space-y-5 overflow-y-auto rounded-none bg-[#161f33] p-5 text-white shadow-2xl sm:p-7"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <span className="rounded-full bg-blue/25 px-3 py-1 text-xs font-semibold text-eyebrow-light">
+                <span className="rounded-none bg-blue/25 px-3 py-1 text-xs font-semibold text-eyebrow-light">
                   {activeLightbox.tag}
                 </span>
                 <span className="text-xs text-white/65">
@@ -631,7 +644,7 @@ export default function CaseStudyPage() {
                         )
                       }
                       aria-label="Previous image"
-                      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-white/10 px-4 text-xs font-semibold text-white hover:bg-white/20"
+                      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-none bg-white/10 px-4 text-xs font-semibold text-white hover:bg-white/20"
                     >
                       Previous
                     </button>
@@ -641,7 +654,7 @@ export default function CaseStudyPage() {
                         setLightboxIndex((prev) => (prev === null ? 0 : (prev + 1) % lightboxPhotos.length))
                       }
                       aria-label="Next image"
-                      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-white/10 px-4 text-xs font-semibold text-white hover:bg-white/20"
+                      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-none bg-white/10 px-4 text-xs font-semibold text-white hover:bg-white/20"
                     >
                       Next
                     </button>
@@ -652,14 +665,14 @@ export default function CaseStudyPage() {
                   type="button"
                   onClick={closeLightbox}
                   aria-label="Close lightbox"
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-blue px-4 text-xs font-semibold text-white hover:bg-blue-hover"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-none bg-blue px-4 text-xs font-semibold text-white hover:bg-blue-hover"
                 >
                   Close
                 </button>
               </div>
             </div>
 
-            <div className="overflow-hidden rounded-2xl bg-navy">
+            <div className="overflow-hidden rounded-none bg-navy">
               <img
                 src={resolveMediaUrl(activeLightbox.url)}
                 alt={activeLightbox.caption || activeLightbox.title}

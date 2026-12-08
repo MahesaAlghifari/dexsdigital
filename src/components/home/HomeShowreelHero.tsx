@@ -1,50 +1,231 @@
-import type { HomeData } from '@/types'
-import { resolveMediaUrl } from '@/utils/mediaUrl'
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { HomeHeroBumper, type MontageBeatIndex } from '@/components/home/HomeHeroBumper'
+import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 
-export function HomeShowreelHero({ data }: { data: HomeData['hero'] }) {
-  const scrollLabel = data.scrollNote?.trim() || 'SCROLL TO EXPLORE'
+const BEAT_DURATIONS_MS: readonly number[] = [1800, 2200, 2200, 2200, 2100] // Total = 10500ms (10.5s)
+const BEAT_LABELS = ['01', '02', '03', '04', '05'] as const
+
+export function HomeShowreelHero() {
+  const reducedMotion = usePrefersReducedMotion()
+
+  const [activeBeat, setActiveBeat] = useState<MontageBeatIndex>(() => (reducedMotion ? 1 : 0))
+  const [beatRunId, setBeatRunId] = useState(1)
+  const [hasCut, setHasCut] = useState(false)
+  const [isUserPaused, setIsUserPaused] = useState(false)
+  const [isDocHidden, setIsDocHidden] = useState(() =>
+    typeof document !== 'undefined' ? document.hidden : false,
+  )
+
+  const isPaused = reducedMotion || isUserPaused || isDocHidden
+
+  const elapsedRef = useRef(0)
+  const lastStartRef = useRef<number | null>(null)
+  const parallaxHostRef = useRef<HTMLDivElement | null>(null)
+  const pointerStateRef = useRef({
+    curX: 0,
+    curY: 0,
+    targetX: 0,
+    targetY: 0,
+    rafId: 0,
+    canHover: false,
+  })
+
+  useEffect(() => {
+    if (reducedMotion) {
+      setActiveBeat(1)
+    }
+  }, [reducedMotion])
+
+  useEffect(() => {
+    const onVisibility = () => setIsDocHidden(document.hidden)
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
+  }, [])
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const mq = window.matchMedia('(hover: hover) and (pointer: fine)')
+    const syncPointerCap = () => {
+      pointerStateRef.current.canHover = mq.matches
+      if (!mq.matches && parallaxHostRef.current) {
+        parallaxHostRef.current.style.setProperty('--hero-mx', '0')
+        parallaxHostRef.current.style.setProperty('--hero-my', '0')
+      }
+    }
+    syncPointerCap()
+    mq.addEventListener('change', syncPointerCap)
+    return () => {
+      mq.removeEventListener('change', syncPointerCap)
+      if (pointerStateRef.current.rafId) {
+        cancelAnimationFrame(pointerStateRef.current.rafId)
+      }
+    }
+  }, [])
+
+  const cutToBeat = useCallback((nextBeat: MontageBeatIndex) => {
+    elapsedRef.current = 0
+    lastStartRef.current = null
+    setActiveBeat(nextBeat)
+    setBeatRunId((prev) => prev + 1)
+    setHasCut(true)
+  }, [])
+
+  useEffect(() => {
+    if (isPaused) return
+
+    const beatDuration = BEAT_DURATIONS_MS[activeBeat] ?? 2100
+    const remaining = Math.max(16, beatDuration - elapsedRef.current)
+    lastStartRef.current = performance.now()
+
+    const timer = window.setTimeout(() => {
+      const next = ((activeBeat + 1) % 5) as MontageBeatIndex
+      cutToBeat(next)
+    }, remaining)
+
+    return () => {
+      window.clearTimeout(timer)
+      if (lastStartRef.current !== null) {
+        elapsedRef.current = Math.min(beatDuration, elapsedRef.current + (performance.now() - lastStartRef.current))
+        lastStartRef.current = null
+      }
+    }
+  }, [activeBeat, beatRunId, cutToBeat, isPaused])
+
+  const scheduleParallaxFrame = useCallback(() => {
+    const state = pointerStateRef.current
+    if (state.rafId) return
+
+    const step = () => {
+      state.curX += (state.targetX - state.curX) * 0.14
+      state.curY += (state.targetY - state.curY) * 0.14
+
+      if (parallaxHostRef.current) {
+        parallaxHostRef.current.style.setProperty('--hero-mx', state.curX.toFixed(4))
+        parallaxHostRef.current.style.setProperty('--hero-my', state.curY.toFixed(4))
+      }
+
+      const settled =
+        Math.abs(state.targetX - state.curX) < 0.001 && Math.abs(state.targetY - state.curY) < 0.001
+
+      if (settled) {
+        state.curX = state.targetX
+        state.curY = state.targetY
+        if (parallaxHostRef.current) {
+          parallaxHostRef.current.style.setProperty('--hero-mx', state.curX.toFixed(4))
+          parallaxHostRef.current.style.setProperty('--hero-my', state.curY.toFixed(4))
+        }
+        state.rafId = 0
+        return
+      }
+
+      state.rafId = requestAnimationFrame(step)
+    }
+
+    state.rafId = requestAnimationFrame(step)
+  }, [])
+
+  const handlePointerMove = useCallback(
+    (event: React.PointerEvent<HTMLElement>) => {
+      if (reducedMotion || !pointerStateRef.current.canHover) return
+      const rect = event.currentTarget.getBoundingClientRect()
+      if (!rect.width || !rect.height) return
+      const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1
+      const ny = ((event.clientY - rect.top) / rect.height) * 2 - 1
+      pointerStateRef.current.targetX = Math.max(-1, Math.min(1, nx))
+      pointerStateRef.current.targetY = Math.max(-1, Math.min(1, ny))
+      scheduleParallaxFrame()
+    },
+    [reducedMotion, scheduleParallaxFrame],
+  )
+
+  const handlePointerLeave = useCallback(() => {
+    if (!pointerStateRef.current.canHover) return
+    pointerStateRef.current.targetX = 0
+    pointerStateRef.current.targetY = 0
+    scheduleParallaxFrame()
+  }, [scheduleParallaxFrame])
 
   return (
-    <section className="surface-dark relative flex min-h-[480px] scroll-mt-20 flex-col justify-between overflow-hidden bg-navy text-white sm:min-h-[540px] lg:min-h-[calc(100svh-80px)] lg:max-h-none lg:snap-start">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <img
-          src={resolveMediaUrl('/media/studio/studio-workspace.webp')}
-          alt=""
-          className="h-full w-full object-cover object-center opacity-40"
-          loading="eager"
-          fetchPriority="high"
+    <section
+      aria-label="Dexs Digital Showreel"
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      className="surface-dark relative flex h-[calc(100svh-80px)] min-h-[520px] max-h-[860px] scroll-mt-20 flex-col overflow-hidden bg-[#060911] text-white sm:min-h-[560px] lg:snap-start"
+    >
+      {/* Row 1: Pure Full-Bleed Montage Stage (Zero Floating Controls Inside) */}
+      <div className="relative min-h-0 flex-1 overflow-hidden">
+        <HomeHeroBumper
+          activeBeat={activeBeat}
+          beatRunId={beatRunId}
+          hasCut={hasCut}
+          isPaused={isPaused}
+          parallaxHostRef={parallaxHostRef}
         />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(ellipse 60% 50% at 78% 30%, rgba(36, 91, 219, 0.28), transparent 70%), linear-gradient(180deg, rgba(17, 24, 39, 0.78) 0%, rgba(17, 24, 39, 0.62) 52%, rgba(17, 24, 39, 0.92) 100%)',
-          }}
-        />
       </div>
 
-      <div className="shell relative z-10 flex flex-1 flex-col justify-center py-12 sm:py-16 lg:py-20">
-        <span className="inline-block w-fit rounded-none bg-blue px-4 py-1.5 font-display text-xs font-extrabold tracking-[0.14em] text-white uppercase">
-          {data.tag}
-        </span>
+      {/* Row 2: Dedicated Non-Overlapping Control Bar */}
+      <div className="relative z-20 shrink-0 border-t border-white/15 bg-[#060911] py-2.5">
+        <div className="shell">
+          <div className="flex flex-wrap items-center justify-start gap-2">
+            <div className="pointer-events-auto flex items-center gap-1.5">
+              <div
+                role="tablist"
+                aria-label="Showreel beats"
+                className="inline-flex border border-white/25 bg-[#0b1120]"
+              >
+                {BEAT_LABELS.map((label, idx) => {
+                  const beatIndex = idx as MontageBeatIndex
+                  const isSelected = activeBeat === beatIndex
+                  const beatMs = BEAT_DURATIONS_MS[beatIndex] ?? 2100
+                  return (
+                    <button
+                      key={label}
+                      type="button"
+                      role="tab"
+                      aria-selected={isSelected}
+                      aria-label={`Showreel beat ${label}`}
+                      onClick={() => cutToBeat(beatIndex)}
+                      className={`relative flex min-h-11 min-w-9 items-center justify-center border-r border-white/15 px-2 font-mono text-[11px] font-bold tracking-[0.12em] transition-colors last:border-r-0 sm:min-w-10 sm:px-2.5 ${
+                        isSelected ? 'bg-[#111827] text-white' : 'text-white/60 hover:bg-white/10 hover:text-white'
+                      }`}
+                    >
+                      <span>{label}</span>
+                      {isSelected && (
+                        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] bg-white/20">
+                          {reducedMotion ? (
+                            <span className="block h-full w-full bg-blue" />
+                          ) : (
+                            <span
+                              key={`beat-prog-${activeBeat}-${beatRunId}`}
+                              className={`dexs-beat-progress block h-full w-full bg-blue ${
+                                isPaused ? 'is-paused' : ''
+                              }`}
+                              style={{ '--beat-ms': `${beatMs}ms` } as CSSProperties}
+                            />
+                          )}
+                        </span>
+                      )}
+                    </button>
+                  )
+                })}
+              </div>
 
-        <h1 className="mt-6 max-w-5xl font-display text-[clamp(38px,7vw,84px)] leading-[0.98] font-extrabold tracking-[-0.03em] text-white uppercase">
-          <span className="block">{data.titlePrefix}</span>
-          <span className="mt-1 block text-eyebrow-navy">{data.titleEmphasis}</span>
-        </h1>
+              {!reducedMotion && (
+                <button
+                  type="button"
+                  onClick={() => setIsUserPaused((prev) => !prev)}
+                  aria-pressed={isUserPaused}
+                  className="inline-flex min-h-11 items-center justify-center rounded-none border border-white/25 bg-[#0b1120] px-3 font-mono text-[11px] font-bold tracking-[0.12em] text-white uppercase transition-colors hover:border-blue hover:bg-blue"
+                >
+                  {isUserPaused ? 'PLAY' : 'PAUSE'}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div className="shell relative z-10 pb-8 sm:pb-10">
-        <a
-          href="#home-statement"
-          className="inline-flex min-h-11 items-center gap-3 font-display text-xs font-bold tracking-[0.16em] text-white/80 uppercase transition-colors hover:text-eyebrow-navy"
-        >
-          <span>{scrollLabel}</span>
-          <span aria-hidden="true" className="inline-block h-px w-8 bg-eyebrow-navy" />
-        </a>
-      </div>
-
-      <div aria-hidden="true" className="relative z-10 h-2 w-full shrink-0 bg-blue" />
+      <div aria-hidden="true" className="relative z-20 h-1.5 w-full shrink-0 bg-blue" />
     </section>
   )
 }

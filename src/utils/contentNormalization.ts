@@ -1,0 +1,62 @@
+import type { HomePillarItem } from '@/types'
+
+export const OFFICIAL_FOUNDER_ROLE = 'Founder & CEO Dexs Digital'
+export const OFFICIAL_CONTACT_EMAIL = 'dexsinfo@dexsdigital.com'
+export const OFFICIAL_WHATSAPP_NUMBER = '6285117625951'
+
+const LEGACY_FOUNDER_ROLES = new Set([
+  'ceo founder dexs digital',
+  'ceo & founder, dexs digital',
+  'ceo & founder dexs digital',
+  'web platform & custom cms engagement',
+])
+
+const OFFICIAL_PILLAR_IDS = new Set([
+  'meta-ads',
+  'google-ads',
+  'commercial-paid',
+  'web-development',
+  'seo-geo',
+  'ads-creative',
+])
+
+const LEGACY_ABOUT_CAPABILITIES = new Set([
+  'digital strategy',
+  'experience design',
+  'conversion optimization',
+  'analytics & insight',
+  'brand & market audit',
+  'web development & cro',
+  'creative content & short-form video',
+  'meta & google performance ads',
+  'funnel & retargeting optimization',
+  'transparent analytics & reporting',
+])
+
+/** Normalize legacy Founder role variants into the official studio title. */
+export function normalizeFounderRole(role?: string | null): string {
+  const clean = (role ?? '').trim()
+  if (!clean) return OFFICIAL_FOUNDER_ROLE
+  return LEGACY_FOUNDER_ROLES.has(clean.toLowerCase()) ? OFFICIAL_FOUNDER_ROLE : clean
+}
+
+/** Normalize homepage pillars when Supabase JSONB still holds deprecated capability IDs. */
+export function normalizeHomePillars(
+  pillars: HomePillarItem[] | undefined | null,
+  fallback: HomePillarItem[],
+): HomePillarItem[] {
+  if (!Array.isArray(pillars) || pillars.length === 0) return fallback
+  const hasAllOfficial =
+    pillars.length === fallback.length && pillars.every((item) => OFFICIAL_PILLAR_IDS.has(item.id))
+  return hasAllOfficial ? pillars : fallback
+}
+
+/** Normalize About capabilities array when Supabase JSONB still holds deprecated labels. */
+export function normalizeAboutCapabilities(
+  capabilities: string[] | undefined | null,
+  fallback: string[],
+): string[] {
+  if (!Array.isArray(capabilities) || capabilities.length === 0) return fallback
+  const hasLegacy = capabilities.some((item) => LEGACY_ABOUT_CAPABILITIES.has(item.trim().toLowerCase()))
+  return hasLegacy ? fallback : capabilities
+}

@@ -3,6 +3,7 @@ import { useLoaderData, useNavigation, useSearchParams } from 'react-router'
 import { useAutoIntroScroll } from '@/hooks/useAutoIntroScroll'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import type { InsightArticle } from '@/types'
+import { MarqueeTicker } from '@/components/home/MarqueeTicker'
 import { InsightArticleCard } from '@/components/insights/InsightArticleCard'
 import { CtaSection } from '@/components/ui/CtaSection'
 import { SubpageHero } from '@/components/ui/SubpageHero'
@@ -52,14 +53,18 @@ export default function InsightsPage() {
         eyebrow="INSIGHTS"
         title="Perspectives on digital growth."
         text="Clear thinking on websites, advertising, conversion, and the systems that connect them."
+        showBottomNotch={false}
       />
 
       <section
         id="insights-mvp"
         ref={resultsRef}
-        className="scroll-mt-20 bg-white pt-10 pb-16 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col lg:justify-center lg:py-16"
+        className="scroll-mt-20 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col"
       >
-        <div className="shell">
+        <MarqueeTicker leadText="IDEAS & PLAYBOOKS" accentText="OUR INSIGHTS" />
+
+        <div className="bg-white pt-10 pb-16 lg:flex lg:flex-1 lg:flex-col lg:justify-center lg:py-16">
+          <div className="shell">
           <div className="mb-12 flex flex-wrap justify-center gap-2.5" role="group" aria-label="Filter insights by category">
             {categories.map((category) => {
               const isActive = category === activeCategory
@@ -99,6 +104,7 @@ export default function InsightsPage() {
               ))}
             </div>
           )}
+          </div>
         </div>
       </section>
 

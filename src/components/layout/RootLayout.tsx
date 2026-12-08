@@ -8,6 +8,7 @@ import { Header } from './Header'
 import { SkipLink } from './SkipLink'
 import { ScrollToTopButton } from '@/components/ui/ScrollToTopButton'
 import { WhatsAppButton } from '@/components/ui/WhatsAppButton'
+import { CustomCursor } from '@/components/ui/CustomCursor'
 
 export function RootLayout() {
   const settings = (useLoaderData() as SiteSettings | undefined) ?? SITE_SETTINGS
@@ -21,6 +22,7 @@ export function RootLayout() {
 
   return (
     <>
+      <CustomCursor />
       <SkipLink />
       <Header settings={settings} menuOpen={menuOpen} setMenuOpen={setMenuOpen} toggleButtonRef={toggleButtonRef} />
       <main id="main-content" tabIndex={-1} key={pathname} className="page-enter" inert={menuOpen}>

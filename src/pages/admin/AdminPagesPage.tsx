@@ -313,7 +313,7 @@ function ReadOnlyServicesDetail({ data }: { data: ServicesOverviewData }) {
         </div>
       </DetailSectionCard>
 
-      <DetailSectionCard badge="04 · How We Deliver" title="Process Milestones & Visual Showcase">
+      <DetailSectionCard badge="04 · How We Deliver" title="Process Milestones">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {steps.map((step) => (
             <div key={step.number} className="space-y-2 rounded-xl bg-ice/70 p-4">
@@ -322,20 +322,11 @@ function ReadOnlyServicesDetail({ data }: { data: ServicesOverviewData }) {
                   Step {step.number}
                 </span>
                 <span className="text-[11px] font-medium text-slate">
-                  {step.imageUrl ? 'Custom Image Set' : 'Project/Gradient Fallback'}
+                  {step.tags.slice(0, 2).join(' · ')}
                 </span>
               </div>
               <h3 className="font-display text-sm font-bold text-navy">{step.title}</h3>
               <p className="text-xs text-slate">{step.description}</p>
-              <p className="text-xs font-semibold text-navy">{step.showcaseHeadline}</p>
-              {step.imageUrl && (
-                <img
-                  src={step.imageUrl}
-                  alt={step.title}
-                  className="mt-2 aspect-video w-full rounded-lg object-cover"
-                  loading="lazy"
-                />
-              )}
             </div>
           ))}
         </div>
@@ -384,7 +375,6 @@ function ReadOnlyPageDetail({ slug, data }: { slug: PageContentSlug; data: Recor
             <DetailField label="Kicker Tag" value={d.hero.tag} />
             <DetailField label="Headline" value={`${d.hero.titlePrefix} ${d.hero.titleEmphasis}`} />
             <DetailField label="Statement CTA Target" value={`${d.hero.primaryCta.label} (${d.hero.primaryCta.to})`} />
-            <DetailField label="Scroll Cue Note" value={d.hero.scrollNote} />
           </div>
         </DetailSectionCard>
 
@@ -409,21 +399,19 @@ function ReadOnlyPageDetail({ slug, data }: { slug: PageContentSlug; data: Recor
           </div>
         </DetailSectionCard>
 
-        <DetailSectionCard badge="04 · Testimonials Banner" title={`${testimonials.length} Testimonial Slides`}>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {testimonials.map((item, idx) => (
-              <div key={`${item.author}-${idx}`} className="space-y-2 rounded-xl bg-ice/70 p-4">
-                <span className="inline-flex rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-blue">
-                  {item.eyebrow}
-                </span>
-                <h3 className="font-display text-sm font-bold text-navy">{item.heading}</h3>
-                <p className="text-xs leading-relaxed text-slate">{item.quote}</p>
-                <p className="text-[11px] font-semibold text-navy">
-                  {item.author} · <span className="font-normal text-slate">{item.role}</span>
-                </p>
-              </div>
-            ))}
-          </div>
+        <DetailSectionCard badge="04 · Founder Say Banner" title="Single Founder Perspective Block">
+          {testimonials[0] && (
+            <div className="space-y-2 rounded-xl bg-ice/70 p-4">
+              <span className="inline-flex rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-blue">
+                {testimonials[0].eyebrow}
+              </span>
+              <h3 className="font-display text-sm font-bold text-navy">{testimonials[0].heading}</h3>
+              <p className="text-xs leading-relaxed text-slate">{testimonials[0].quote}</p>
+              <p className="text-[11px] font-semibold text-navy">
+                {testimonials[0].author} · <span className="font-normal text-slate">{testimonials[0].role}</span>
+              </p>
+            </div>
+          )}
         </DetailSectionCard>
 
         <DetailSectionCard badge="05 · Digital Brief" title={brief.heading}>
@@ -730,7 +718,7 @@ function ServicesEditorSection({
           <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">
             04 · How We Deliver ({cat === 'web' ? 'Web Development' : 'Performance Marketing'})
           </span>
-          <h2 className="mt-3 font-display text-lg font-bold text-navy">Delivery Steps &amp; Visual Showcase</h2>
+          <h2 className="mt-3 font-display text-lg font-bold text-navy">Delivery Steps</h2>
         </div>
         <div className="space-y-5">
           {activeSteps.map((step, sIdx) => (
@@ -738,49 +726,24 @@ function ServicesEditorSection({
               <span className="inline-flex rounded-full bg-white px-2.5 py-0.5 font-display text-xs font-bold text-blue">
                 Step {step.number}
               </span>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <FieldInput
-                  id={`svc-step-t-${cat}-${sIdx}`}
-                  label="Step Title"
-                  value={step.title}
-                  onChange={(title) => updateStep(sIdx, { title })}
-                />
-                <FieldInput
-                  id={`svc-step-hl-${cat}-${sIdx}`}
-                  label="Showcase Headline"
-                  value={step.showcaseHeadline}
-                  onChange={(showcaseHeadline) => updateStep(sIdx, { showcaseHeadline })}
-                />
-              </div>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <FieldInput
-                  id={`svc-step-d-${cat}-${sIdx}`}
-                  label="Circle Step Description"
-                  value={step.description}
-                  onChange={(description) => updateStep(sIdx, { description })}
-                  multiline
-                />
-                <FieldInput
-                  id={`svc-step-sd-${cat}-${sIdx}`}
-                  label="Showcase Detail"
-                  value={step.showcaseDetail}
-                  onChange={(showcaseDetail) => updateStep(sIdx, { showcaseDetail })}
-                  multiline
-                />
-              </div>
+              <FieldInput
+                id={`svc-step-t-${cat}-${sIdx}`}
+                label="Step Title"
+                value={step.title}
+                onChange={(title) => updateStep(sIdx, { title })}
+              />
+              <FieldInput
+                id={`svc-step-d-${cat}-${sIdx}`}
+                label="Step Description"
+                value={step.description}
+                onChange={(description) => updateStep(sIdx, { description })}
+                multiline
+              />
               <LinesEditor
                 id={`svc-step-tags-${cat}-${sIdx}`}
                 label="Pill Tags"
                 items={step.tags}
                 onChange={(tags) => updateStep(sIdx, { tags })}
-              />
-              <AdminImageField
-                id={`svc-step-img-${cat}-${sIdx}`}
-                label={`Step ${step.number} Showcase Image (Optional)`}
-                value={step.imageUrl ?? null}
-                folder="pages"
-                defaultAspect="16:9"
-                onChange={(url) => updateStep(sIdx, { imageUrl: url })}
               />
             </div>
           ))}
@@ -1215,12 +1178,6 @@ export default function AdminPagesPage() {
                         onChange={(tag) => updateDraft({ ...d, hero: { ...d.hero, tag } })}
                       />
                       <FieldInput
-                        id="h-scroll"
-                        label="Scroll Cue Text"
-                        value={d.hero.scrollNote}
-                        onChange={(scrollNote) => updateDraft({ ...d, hero: { ...d.hero, scrollNote } })}
-                      />
-                      <FieldInput
                         id="h-tp"
                         label="Headline Prefix"
                         value={d.hero.titlePrefix}
@@ -1340,118 +1297,63 @@ export default function AdminPagesPage() {
                   </section>
 
                   <section className={`${ADMIN_CARD_CLASS} space-y-5 p-6 sm:p-8`}>
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div>
-                        <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">04 · Testimonials</span>
-                        <h2 className="mt-3 font-display text-lg font-bold text-navy">Testimonials Banner Slides</h2>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          updateDraft({
-                            ...d,
-                            testimonials: [
-                              ...testimonials,
-                              {
-                                eyebrow: 'PARTNERS SAY',
-                                heading: 'NEW HIGHLIGHT',
-                                quote: 'Add client feedback or project outcome quote.',
-                                author: 'CLIENT ROLE',
-                                role: 'Engagement Scope',
-                              },
-                            ],
-                          })
-                        }
-                        className={ADMIN_PILL_BTN_SECONDARY}
-                      >
-                        + Add Slide
-                      </button>
+                    <div>
+                      <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">04 · Founder Say</span>
+                      <h2 className="mt-3 font-display text-lg font-bold text-navy">Founder Perspective Banner</h2>
                     </div>
-                    <div className="space-y-4">
-                      {testimonials.map((item, idx) => (
-                        <div key={`h-testi-${idx}`} className="space-y-3 rounded-xl border border-line/50 bg-ice/60 p-5">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="inline-flex rounded-full bg-white px-2.5 py-0.5 font-display text-xs font-bold text-blue">
-                              Slide 0{idx + 1}
-                            </span>
-                            {testimonials.length > 1 && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  updateDraft({
-                                    ...d,
-                                    testimonials: testimonials.filter((_, i) => i !== idx),
-                                  })
-                                }
-                                className="text-xs font-semibold text-danger hover:underline"
-                              >
-                                Remove Slide
-                              </button>
-                            )}
-                          </div>
+                    {(() => {
+                      const founderBlock = testimonials[0] ?? {
+                        eyebrow: 'FOUNDER SAY',
+                        heading: 'DEXS DIGITAL',
+                        quote: '',
+                        author: 'AFRIZAR KUMAR',
+                        role: 'Founder & CEO Dexs Digital',
+                      }
+                      const updateFounder = (patch: Partial<typeof founderBlock>) =>
+                        updateDraft({
+                          ...d,
+                          testimonials: [{ ...founderBlock, ...patch }],
+                        })
+                      return (
+                        <div className="space-y-3 rounded-xl border border-line/50 bg-ice/60 p-5">
                           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <FieldInput
-                              id={`h-tst-eye-${idx}`}
+                              id="h-tst-eye-0"
                               label="Eyebrow"
-                              value={item.eyebrow}
-                              onChange={(eyebrow) =>
-                                updateDraft({
-                                  ...d,
-                                  testimonials: testimonials.map((t, i) => (i === idx ? { ...t, eyebrow } : t)),
-                                })
-                              }
+                              value={founderBlock.eyebrow}
+                              onChange={(eyebrow) => updateFounder({ eyebrow })}
                             />
                             <FieldInput
-                              id={`h-tst-hd-${idx}`}
+                              id="h-tst-hd-0"
                               label="Heading"
-                              value={item.heading}
-                              onChange={(heading) =>
-                                updateDraft({
-                                  ...d,
-                                  testimonials: testimonials.map((t, i) => (i === idx ? { ...t, heading } : t)),
-                                })
-                              }
+                              value={founderBlock.heading}
+                              onChange={(heading) => updateFounder({ heading })}
                             />
                           </div>
                           <FieldInput
-                            id={`h-tst-q-${idx}`}
+                            id="h-tst-q-0"
                             label="Quote"
-                            value={item.quote}
-                            onChange={(quote) =>
-                              updateDraft({
-                                ...d,
-                                testimonials: testimonials.map((t, i) => (i === idx ? { ...t, quote } : t)),
-                              })
-                            }
+                            value={founderBlock.quote}
+                            onChange={(quote) => updateFounder({ quote })}
                             multiline
                           />
                           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <FieldInput
-                              id={`h-tst-au-${idx}`}
+                              id="h-tst-au-0"
                               label="Author Strip"
-                              value={item.author}
-                              onChange={(author) =>
-                                updateDraft({
-                                  ...d,
-                                  testimonials: testimonials.map((t, i) => (i === idx ? { ...t, author } : t)),
-                                })
-                              }
+                              value={founderBlock.author}
+                              onChange={(author) => updateFounder({ author })}
                             />
                             <FieldInput
-                              id={`h-tst-ro-${idx}`}
-                              label="Role / Engagement Strip"
-                              value={item.role}
-                              onChange={(role) =>
-                                updateDraft({
-                                  ...d,
-                                  testimonials: testimonials.map((t, i) => (i === idx ? { ...t, role } : t)),
-                                })
-                              }
+                              id="h-tst-ro-0"
+                              label="Role / Title Strip"
+                              value={founderBlock.role}
+                              onChange={(role) => updateFounder({ role })}
                             />
                           </div>
                         </div>
-                      ))}
-                    </div>
+                      )
+                    })()}
                   </section>
 
                   <section className={`${ADMIN_CARD_CLASS} space-y-5 p-6 sm:p-8`}>
@@ -1672,6 +1574,7 @@ export default function AdminPagesPage() {
                             value={member.imageUrl || null}
                             folder="pages"
                             defaultAspect="free"
+                            enableMockupPicker={false}
                             showUrlInput
                             onChange={(nextUrl) =>
                               updateDraft({

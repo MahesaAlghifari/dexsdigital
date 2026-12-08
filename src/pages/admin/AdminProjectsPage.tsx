@@ -66,6 +66,7 @@ export default function AdminProjectsPage() {
   const [notice, setNotice] = useState<NoticeState>(null)
   const [fieldErrors, setFieldErrors] = useState<ProjectFormErrors>({})
   const [errorSummary, setErrorSummary] = useState<string[]>([])
+  const [validationAttempt, setValidationAttempt] = useState(0)
   const [pendingSave, setPendingSave] = useState<PendingSaveState | null>(null)
 
   const projectsCountRef = useRef(0)
@@ -183,6 +184,7 @@ export default function AdminProjectsPage() {
   function clearValidationState() {
     setFieldErrors({})
     setErrorSummary([])
+    setValidationAttempt(0)
   }
 
   function clearFieldError(key: string) {
@@ -263,13 +265,13 @@ export default function AdminProjectsPage() {
     if (!result.pendingSave) {
       setFieldErrors(result.errors)
       setErrorSummary(result.summary)
+      setValidationAttempt((n) => n + 1)
       setNotice({
         type: 'error',
         message: `Cannot save yet: ${result.summary.length} validation ${
           result.summary.length === 1 ? 'issue needs' : 'issues need'
         } attention below.`,
       })
-      if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' })
       return
     }
     clearValidationState()
@@ -438,6 +440,7 @@ export default function AdminProjectsPage() {
       setSections={setSections}
       fieldErrors={fieldErrors}
       errorSummary={errorSummary}
+      validationAttempt={validationAttempt}
       clearFieldError={clearFieldError}
       clearErrorPrefix={clearErrorPrefix}
       notice={notice}

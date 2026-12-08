@@ -50,11 +50,11 @@ export function MarqueeTicker({ leadText, accentText, accentStyle = 'text' }: Ma
     <div
       role="region"
       aria-label={`${leadText} ${accentText}`}
-      className="surface-dark flex h-[60px] w-full items-center overflow-hidden border-y border-white/10 bg-navy text-white select-none sm:h-[76px]"
+      className="surface-dark flex h-[60px] w-full items-center overflow-hidden border-y border-white/10 bg-navy text-white sm:h-[76px]"
     >
       <div className="dexs-marquee-track">
         <MarqueeChunk leadText={leadText} accentText={accentText} accentStyle={accentStyle} />
-        <div aria-hidden="true" className="flex shrink-0 items-center">
+        <div aria-hidden="true" className="flex shrink-0 items-center select-none">
           <MarqueeChunk leadText={leadText} accentText={accentText} accentStyle={accentStyle} />
         </div>
       </div>

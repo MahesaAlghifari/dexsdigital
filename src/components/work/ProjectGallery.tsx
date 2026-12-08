@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ProjectGalleryImage } from '@/types'
 import { resolveMediaUrl } from '@/utils/mediaUrl'
+import { ProjectMockupFrame } from './ProjectMockupFrame'
 
 export function ProjectGallery({
   images,
@@ -86,15 +87,25 @@ export function ProjectGallery({
                   isMarketing ? 'bg-navy/5' : 'bg-ice'
                 } ${spanFull ? 'aspect-[16/9]' : 'aspect-[16/10]'}`}
               >
-                <img
-                  src={resolveMediaUrl(img.url)}
-                  alt={img.caption || `${projectName} gallery view ${i + 1}`}
-                  className="cover-zoom-img h-full w-full object-cover"
-                  loading="lazy"
-                />
+                {img.mockupStyle && img.mockupStyle !== 'none' ? (
+                  <ProjectMockupFrame
+                    imageUrl={img.url}
+                    alt={img.caption || `${projectName} gallery view ${i + 1}`}
+                    style={img.mockupStyle}
+                    projectName={projectName}
+                    variant="hero"
+                  />
+                ) : (
+                  <img
+                    src={resolveMediaUrl(img.url)}
+                    alt={img.caption || `${projectName} gallery view ${i + 1}`}
+                    className="cover-zoom-img h-full w-full object-cover"
+                    loading="lazy"
+                  />
+                )}
                 <span
                   aria-hidden="true"
-                  className="absolute top-4 left-4 inline-flex rounded-full bg-white/95 px-2.5 py-1 font-display text-[11px] font-bold tracking-[0.1em] text-navy shadow-xs"
+                  className="absolute top-4 left-4 z-20 inline-flex rounded-none bg-white/95 px-2.5 py-1 font-display text-[11px] font-bold tracking-[0.1em] text-navy shadow-xs"
                 >
                   {String(i + 1).padStart(2, '0')}
                 </span>
@@ -116,7 +127,7 @@ export function ProjectGallery({
           className="surface-dark fixed inset-0 z-50 flex flex-col justify-between bg-navy/95 p-4 text-white sm:p-8"
         >
           <div className="flex items-center justify-between gap-4">
-            <span className="inline-flex min-h-11 items-center rounded-full border border-white/25 px-4 text-xs font-semibold tracking-[0.1em] text-white/90">
+            <span className="inline-flex min-h-11 items-center rounded-none border border-white/25 px-4 text-xs font-semibold tracking-[0.1em] text-white/90">
               {activeIndex + 1} / {images.length}
             </span>
 
@@ -125,7 +136,7 @@ export function ProjectGallery({
               type="button"
               onClick={closeModal}
               aria-label="Close image preview"
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-white px-5 text-xs font-semibold text-navy transition hover:bg-soft"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-none bg-white px-5 text-xs font-semibold text-navy transition hover:bg-soft"
             >
               Close
             </button>
@@ -155,7 +166,7 @@ export function ProjectGallery({
                   type="button"
                   onClick={() => setActiveIndex((prev) => (prev === null ? 0 : (prev - 1 + images.length) % images.length))}
                   aria-label="Previous image"
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-white/40 bg-white/10 px-5 text-xs font-semibold text-white transition hover:bg-white hover:text-navy"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-none border border-white/40 bg-white/10 px-5 text-xs font-semibold text-white transition hover:bg-white hover:text-navy"
                 >
                   ← Prev
                 </button>
@@ -163,7 +174,7 @@ export function ProjectGallery({
                   type="button"
                   onClick={() => setActiveIndex((prev) => (prev === null ? 0 : (prev + 1) % images.length))}
                   aria-label="Next image"
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-white/40 bg-white/10 px-5 text-xs font-semibold text-white transition hover:bg-white hover:text-navy"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-none border border-white/40 bg-white/10 px-5 text-xs font-semibold text-white transition hover:bg-white hover:text-navy"
                 >
                   Next →
                 </button>

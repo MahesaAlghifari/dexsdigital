@@ -17,9 +17,13 @@ export function buildWhatsAppUrl(number?: string | null, message?: string | null
   return cleanMessage ? `${base}?text=${encodeURIComponent(cleanMessage)}` : base
 }
 
-/** Format normalized WhatsApp number for readable UI labels (e.g. +6281200000000). */
+/** Format normalized WhatsApp number for readable UI labels (e.g. +62 851 1762 5951). */
 export function formatWhatsAppDisplay(number?: string | null): string {
   const normalized = normalizeWhatsAppNumber(number)
   if (!normalized) return ''
+  if (normalized.startsWith('62') && normalized.length >= 11 && normalized.length <= 14) {
+    const local = normalized.slice(2)
+    return `+62 ${local.slice(0, 3)} ${local.slice(3, 7)} ${local.slice(7)}`
+  }
   return `+${normalized}`
 }

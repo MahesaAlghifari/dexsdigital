@@ -28,7 +28,7 @@ export function Button({
   disabled = false,
   onClick,
 }: ButtonProps) {
-  const classes = `inline-flex items-center justify-center rounded-full border text-sm font-semibold active:translate-y-0 active:shadow-none disabled:opacity-60 disabled:cursor-not-allowed ${VARIANT_CLASSES[variant]} ${className}`
+  const classes = `inline-flex items-center justify-center rounded-none border text-sm font-semibold active:translate-y-0 active:shadow-none disabled:opacity-60 disabled:cursor-not-allowed ${VARIANT_CLASSES[variant]} ${className}`
 
   if (to) {
     return (

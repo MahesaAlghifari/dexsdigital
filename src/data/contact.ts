@@ -10,7 +10,7 @@ export const CONTACT_DATA: ContactData = {
     heading: 'Start a conversation.',
     description: 'Share a little context and we’ll respond with relevant next steps.',
     inquiriesLabel: 'GENERAL INQUIRIES',
-    email: 'hello@dexsdigital.com',
+    email: 'dexsinfo@dexsdigital.com',
     responseLabel: 'RESPONSE TIME',
     responseTime: 'Within 1x24 hours.',
   },

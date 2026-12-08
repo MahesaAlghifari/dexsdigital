@@ -50,7 +50,7 @@ Restart `pnpm dev`. Saat form `/contact` disubmit, lead baru akan tersimpan ke t
    ```
 2. Set secrets di Supabase Dashboard / CLI:
    ```bash
-   supabase secrets set RESEND_API_KEY=re_xxx LEAD_NOTIFY_TO=hello@dexsdigital.com LEAD_NOTIFY_FROM="Dexs Digital <noreply@yourdomain.com>" WEBHOOK_SECRET=your-secret
+   supabase secrets set RESEND_API_KEY=re_xxx LEAD_NOTIFY_TO=dexsinfo@dexsdigital.com LEAD_NOTIFY_FROM="Dexs Digital <noreply@yourdomain.com>" WEBHOOK_SECRET=your-secret
    ```
 3. Buka **Database → Webhooks → Create a new hook**:
    - Table: `public.leads`

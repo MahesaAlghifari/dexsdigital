@@ -1,11 +1,13 @@
 import { type FormEvent, useState } from 'react'
 import { HOME_BRIEF_DEFAULT } from '@/data/services'
+import { useSectionInView } from '@/hooks/useSectionInView'
 import { submitLead } from '@/services/leadsService'
 import type { HomeBriefSectionCopy } from '@/types'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export function HomeBriefSection({ copy }: { copy?: HomeBriefSectionCopy }) {
+  const { ref, inView } = useSectionInView<HTMLElement>({ threshold: 0.1 })
   const c = copy?.heading ? copy : HOME_BRIEF_DEFAULT
   const [email, setEmail] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -41,10 +43,13 @@ export function HomeBriefSection({ copy }: { copy?: HomeBriefSectionCopy }) {
     }
   }
 
+  const inViewClass = inView ? 'is-inview' : ''
+
   return (
     <section
+      ref={ref}
       aria-label={c.heading}
-      className="scroll-mt-20 border-t border-line/60 bg-ice py-12 text-navy sm:py-16 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col lg:justify-center lg:py-16 lg:snap-start"
+      className="scroll-mt-20 overflow-hidden border-t border-line/60 bg-ice py-12 text-navy sm:py-16 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col lg:justify-center lg:py-16 lg:snap-start"
     >
       <div className="shell">
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
@@ -52,9 +57,11 @@ export function HomeBriefSection({ copy }: { copy?: HomeBriefSectionCopy }) {
             <div className="relative w-full max-w-[280px] sm:max-w-[340px]">
               <div
                 aria-hidden="true"
-                className="absolute -right-2 -bottom-2 h-full w-full rounded-none border-2 border-navy bg-blue/15"
+                className={`dexs-brief-shadow-box absolute -right-2 -bottom-2 h-full w-full rounded-none border-2 border-navy bg-blue/15 ${inViewClass}`}
               />
-              <div className="relative rounded-none border-2 border-navy bg-white p-5 shadow-[8px_8px_0_0_#111827] sm:p-7 sm:shadow-[10px_10px_0_0_#111827]">
+              <div
+                className={`dexs-brief-card relative rounded-none border-2 border-navy bg-white p-5 shadow-[8px_8px_0_0_#111827] sm:p-7 sm:shadow-[10px_10px_0_0_#111827] ${inViewClass}`}
+              >
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-block rounded-none bg-blue px-2.5 py-1 font-display text-[10px] font-bold tracking-[0.16em] text-white uppercase">
                     ISSUE 01
@@ -73,15 +80,24 @@ export function HomeBriefSection({ copy }: { copy?: HomeBriefSectionCopy }) {
                 </span>
 
                 <div className="mt-4 grid grid-cols-3 gap-2 border-y border-navy/15 py-2.5 sm:mt-5 sm:py-3">
-                  <div>
+                  <div
+                    className={`dexs-brief-metric ${inViewClass}`}
+                    style={{ transitionDelay: inView ? '180ms' : '0ms' }}
+                  >
                     <p className="font-display text-xs font-extrabold text-blue sm:text-sm">98</p>
                     <p className="font-display text-[9px] font-bold tracking-[0.08em] text-slate uppercase">SCORE</p>
                   </div>
-                  <div>
+                  <div
+                    className={`dexs-brief-metric ${inViewClass}`}
+                    style={{ transitionDelay: inView ? '250ms' : '0ms' }}
+                  >
                     <p className="font-display text-xs font-extrabold text-navy sm:text-sm">+3.4×</p>
                     <p className="font-display text-[9px] font-bold tracking-[0.08em] text-slate uppercase">ROAS</p>
                   </div>
-                  <div>
+                  <div
+                    className={`dexs-brief-metric ${inViewClass}`}
+                    style={{ transitionDelay: inView ? '320ms' : '0ms' }}
+                  >
                     <p className="font-display text-xs font-extrabold text-navy sm:text-sm">&lt;0.8s</p>
                     <p className="font-display text-[9px] font-bold tracking-[0.08em] text-slate uppercase">LCP</p>
                   </div>
@@ -94,19 +110,65 @@ export function HomeBriefSection({ copy }: { copy?: HomeBriefSectionCopy }) {
                     fill="none"
                     className="h-auto w-full"
                   >
-                    <rect x="2" y="2" width="256" height="78" stroke="#111827" strokeWidth="2" />
-                    <rect x="14" y="14" width="82" height="54" fill="#245BDB" />
-                    <path d="M28 32H82M28 42H70M28 52H56" stroke="#FFFFFF" strokeWidth="3.5" />
-                    <rect x="110" y="14" width="134" height="16" fill="#111827" />
-                    <rect x="110" y="38" width="96" height="9" fill="#DCE7FF" />
-                    <rect x="110" y="54" width="134" height="8" fill="#111827" fillOpacity="0.16" />
+                    <rect
+                      x="2"
+                      y="2"
+                      width="256"
+                      height="78"
+                      stroke="#111827"
+                      strokeWidth="2"
+                      className={`dexs-brief-svg-frame ${inViewClass}`}
+                    />
+                    <rect
+                      x="14"
+                      y="14"
+                      width="82"
+                      height="54"
+                      fill="#245BDB"
+                      className={`dexs-brief-svg-block ${inViewClass}`}
+                      style={{ transitionDelay: inView ? '180ms' : '0ms' }}
+                    />
+                    <path
+                      d="M28 32H82M28 42H70M28 52H56"
+                      stroke="#FFFFFF"
+                      strokeWidth="3.5"
+                      className={`dexs-brief-svg-lines ${inViewClass}`}
+                    />
+                    <rect
+                      x="110"
+                      y="14"
+                      width="134"
+                      height="16"
+                      fill="#111827"
+                      className={`dexs-brief-svg-block ${inViewClass}`}
+                      style={{ transitionDelay: inView ? '220ms' : '0ms' }}
+                    />
+                    <rect
+                      x="110"
+                      y="38"
+                      width="96"
+                      height="9"
+                      fill="#DCE7FF"
+                      className={`dexs-brief-svg-block ${inViewClass}`}
+                      style={{ transitionDelay: inView ? '280ms' : '0ms' }}
+                    />
+                    <rect
+                      x="110"
+                      y="54"
+                      width="134"
+                      height="8"
+                      fill="#111827"
+                      fillOpacity="0.16"
+                      className={`dexs-brief-svg-block ${inViewClass}`}
+                      style={{ transitionDelay: inView ? '340ms' : '0ms' }}
+                    />
                   </svg>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="space-y-4 lg:col-span-7">
+          <div className={`dexs-brief-form-panel space-y-4 lg:col-span-7 ${inViewClass}`}>
             <div>
               <p className="font-display text-xs font-semibold tracking-[0.16em] text-navy uppercase">
                 {c.eyebrow}

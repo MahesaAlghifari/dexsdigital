@@ -1,6 +1,7 @@
 import { type DragEvent, type ReactNode, useEffect, useRef, useState } from 'react'
 import { listMediaFiles, uploadMediaImage } from '@/services/adminMediaService'
-import type { AdminMediaFolder, AdminMediaItem } from '@/types'
+import type { AdminMediaFolder, AdminMediaItem, ProjectMockupStyle } from '@/types'
+import { ProjectMockupFrame } from '@/components/work/ProjectMockupFrame'
 import {
   formatFileSize,
   type ImageAspectPreset,
@@ -8,7 +9,7 @@ import {
   validateRawImageFile,
 } from '@/utils/imageProcessor'
 import { resolveMediaUrl } from '@/utils/mediaUrl'
-import { AdminImageEditorModal } from './AdminImageEditorModal'
+import { AdminImageEditorModal, MOCKUP_STYLE_CHOICES } from './AdminImageEditorModal'
 
 export const ADMIN_CARD_CLASS =
   'rounded-2xl bg-white shadow-[0_4px_24px_rgba(17,24,39,0.04)] border border-line/60'
@@ -416,6 +417,9 @@ export function AdminImageField({
   onChange,
   showUrlInput = true,
   defaultAspect = 'free',
+  enableMockupPicker = true,
+  mockupStyle,
+  onMockupStyleChange,
 }: {
   id: string
   label: string
@@ -424,12 +428,19 @@ export function AdminImageField({
   onChange: (nextUrl: string | null) => void
   showUrlInput?: boolean
   defaultAspect?: ImageAspectPreset
+  enableMockupPicker?: boolean
+  mockupStyle?: ProjectMockupStyle
+  onMockupStyleChange?: (next: ProjectMockupStyle) => void
 }) {
+  const effectiveMockupStyle: ProjectMockupStyle = enableMockupPicker
+    ? (mockupStyle ?? (onMockupStyleChange ? 'slate-macbook' : 'none'))
+    : 'none'
   const fileRef = useRef<HTMLInputElement>(null)
   const [dragging, setDragging] = useState(false)
   const [uploadError, setUploadError] = useState<string | null>(null)
   const [pendingFile, setPendingFile] = useState<File | null>(null)
   const [lastStats, setLastStats] = useState<ProcessedImageStats | null>(null)
+  const [switchedFromNone, setSwitchedFromNone] = useState(false)
   const [libraryOpen, setLibraryOpen] = useState(false)
   const [libraryItems, setLibraryItems] = useState<AdminMediaItem[]>([])
   const [libraryLoading, setLibraryLoading] = useState(false)
@@ -497,6 +508,7 @@ export function AdminImageField({
   function handleRemove() {
     setLastStats(null)
     setUploadError(null)
+    setSwitchedFromNone(false)
     onChange(null)
   }
 
@@ -515,14 +527,62 @@ export function AdminImageField({
 
       {value ? (
         <div className="flex flex-col gap-3 rounded-2xl border border-line/75 bg-white p-4">
-          <div className="w-full max-w-md overflow-hidden rounded-2xl bg-ice">
-            <img
-              src={resolveMediaUrl(value)}
-              alt={`${label} preview`}
-              className="aspect-[16/10] w-full object-cover"
-              loading="lazy"
-            />
+          <div className="aspect-[16/10] w-full max-w-md overflow-hidden rounded-2xl bg-ice">
+            {enableMockupPicker && onMockupStyleChange && effectiveMockupStyle !== 'none' ? (
+              <ProjectMockupFrame
+                imageUrl={resolveMediaUrl(value)}
+                alt={`${label} preview`}
+                style={effectiveMockupStyle}
+                projectName="Preview"
+                variant="overview"
+              />
+            ) : (
+              <img
+                src={resolveMediaUrl(value)}
+                alt={`${label} preview`}
+                className={`h-full w-full ${
+                  enableMockupPicker || defaultAspect === 'free' ? 'object-contain' : 'object-cover'
+                }`}
+                loading="lazy"
+              />
+            )}
           </div>
+
+          {enableMockupPicker && onMockupStyleChange && (
+            <div className="space-y-1.5">
+              <div
+                className="grid grid-cols-2 gap-1.5 sm:grid-cols-3"
+                role="group"
+                aria-label={`${label} mockup style`}
+              >
+                {MOCKUP_STYLE_CHOICES.map((opt) => {
+                  const active = effectiveMockupStyle === opt.value
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => {
+                        setSwitchedFromNone(effectiveMockupStyle === 'none' && opt.value !== 'none')
+                        onMockupStyleChange(opt.value)
+                      }}
+                      className={`inline-flex min-h-9 items-center justify-center rounded-xl px-2.5 text-[11px] font-semibold transition ${
+                        active ? 'bg-blue text-white shadow-xs' : 'bg-ice text-slate hover:bg-soft/60 hover:text-navy'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  )
+                })}
+              </div>
+              {switchedFromNone && effectiveMockupStyle !== 'none' && (
+                <p className="text-[11px] text-slate">
+                  Bingkai diganti dari file eksisting. Jika file lama terlanjur ter-crop sebelumnya, klik Remove Image lalu upload ulang aset penuh.
+                </p>
+              )}
+            </div>
+          )}
+
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-soft px-3 py-1 text-xs font-semibold text-blue">
               {lastStats
@@ -612,6 +672,16 @@ export function AdminImageField({
       <AdminImageEditorModal
         file={pendingFile}
         defaultAspect={defaultAspect}
+        enableMockupPicker={enableMockupPicker}
+        mockupStyle={effectiveMockupStyle}
+        onMockupStyleChange={
+          onMockupStyleChange
+            ? (next) => {
+                setSwitchedFromNone(false)
+                onMockupStyleChange(next)
+              }
+            : undefined
+        }
         onCancel={() => setPendingFile(null)}
         onConfirm={handleConfirmEditor}
       />

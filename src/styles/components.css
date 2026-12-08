@@ -32,23 +32,20 @@
     position: relative;
   }
 
-  @media (min-width: 64rem) {
-    .nav-link::after {
-      content: '';
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: -1px;
-      height: 2px;
-      background: var(--color-blue);
-      transform: scaleX(0);
-      transform-origin: right;
-      transition: transform 0.22s ease;
+  @media (hover: hover) and (pointer: fine) {
+    html.has-custom-cursor,
+    html.has-custom-cursor * {
+      cursor: none !important;
     }
 
-    .nav-link.active::after {
-      transform: scaleX(1);
-      transform-origin: left;
+    html.has-custom-cursor input,
+    html.has-custom-cursor textarea,
+    html.has-custom-cursor [contenteditable='true'] {
+      cursor: text !important;
+    }
+
+    html.has-custom-cursor select {
+      cursor: pointer !important;
     }
   }
 
@@ -128,7 +125,7 @@
     position: relative;
     min-height: clamp(380px, 58vh, 620px);
     background: var(--color-ice);
-    border-radius: 1.5rem;
+    border-radius: 0;
     overflow: hidden;
   }
 
@@ -136,7 +133,7 @@
     position: absolute;
     inset: 16px;
     background: #edf2f8;
-    border-radius: 1rem;
+    border-radius: 0;
     overflow: hidden;
   }
 
@@ -168,7 +165,7 @@
     height: 360px;
     overflow: hidden;
     padding: 25px;
-    border-radius: 1rem;
+    border-radius: 0;
     background: #e9eff9;
     transition:
       transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
@@ -179,7 +176,7 @@
     .project-visual {
       height: 440px;
       padding: 55px;
-      border-radius: 1.5rem;
+      border-radius: 0;
     }
 
     .project-visual.large {
@@ -213,7 +210,7 @@
     position: absolute;
     inset: 15% 12%;
     z-index: 2;
-    border-radius: 0.75rem;
+    border-radius: 0;
     background: #fff;
     box-shadow: 0 30px 70px rgba(16, 29, 54, 0.17);
     transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
@@ -227,7 +224,7 @@
     display: inline-block;
     width: 5px;
     height: 5px;
-    border-radius: 50%;
+    border-radius: 0;
     background: #cbd2de;
     margin: 13px 0 0 6px;
   }
@@ -311,15 +308,6 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .nav-link:hover {
-      color: var(--color-blue);
-    }
-
-    .nav-link:hover::after {
-      transform: scaleX(1);
-      transform-origin: left;
-    }
-
     .btn-lift:hover {
       transform: translateY(-2px);
       box-shadow: 0 10px 24px rgba(36, 91, 219, 0.18);
@@ -386,9 +374,900 @@
     }
   }
 
+  /* ========================================================================
+     Home Hero 10.5s Rapid-Cut Full-Bleed Montage (5 Beats: 1.8s–2.2s Cuts)
+     GPU-only properties: transform, opacity, stroke-dashoffset
+     ======================================================================== */
+
+  .dexs-montage-perspective {
+    perspective: 1200px;
+    perspective-origin: 50% 50%;
+  }
+
+  .dexs-montage-parallax {
+    transform-style: preserve-3d;
+    transform: rotateY(calc(var(--hero-mx, 0) * 3.5deg))
+      rotateX(calc(var(--hero-my, 0) * -2.8deg))
+      translate3d(calc(var(--hero-mx, 0) * 10px), calc(var(--hero-my, 0) * 7px), 0);
+    will-change: transform;
+  }
+
+  /* Hard-cut horizontal whip slash (< 200ms) */
+  @keyframes dexsMontageWhip {
+    0% {
+      opacity: 0.92;
+      transform: translate3d(-110%, 0, 0) skewX(-16deg);
+    }
+    45% {
+      opacity: 0.78;
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(135%, 0, 0) skewX(-16deg);
+    }
+  }
+
+  .dexs-montage-whip {
+    animation: dexsMontageWhip 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+    will-change: transform, opacity;
+  }
+
+  /* Grid rush */
+  @keyframes dexsMontageGridRush {
+    from {
+      transform: translate3d(0, -48px, 0);
+    }
+    to {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .dexs-montage-grid-rush {
+    animation: dexsMontageGridRush 0.55s linear infinite;
+    will-change: transform;
+  }
+
+  /* Beat 1: Full-Bleed Kinetic Smash Intro (0.0s – 1.8s) */
+  @keyframes dexsSmashSlam {
+    0% {
+      opacity: 0;
+      transform: scale3d(1.24, 1.24, 1) translate3d(0, 14px, 0);
+    }
+    18% {
+      opacity: 1;
+      transform: scale3d(1, 1, 1) translate3d(0, 0, 0);
+    }
+    100% {
+      opacity: 1;
+      transform: scale3d(1.06, 1.06, 1) translate3d(0, -6px, 0);
+    }
+  }
+
+  @keyframes dexsSmashSlash {
+    0% {
+      opacity: 0;
+      transform: translate3d(-80%, 0, 0) skewX(-24deg);
+    }
+    35% {
+      opacity: 0.9;
+    }
+    100% {
+      opacity: 0.18;
+      transform: translate3d(12%, 0, 0) skewX(-24deg);
+    }
+  }
+
+  @keyframes dexsKineticStripLeft {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-28%, 0, 0);
+    }
+  }
+
+  @keyframes dexsKineticStripRight {
+    from {
+      transform: translate3d(-28%, 0, 0);
+    }
+    to {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .dexs-smash-slam {
+    animation: dexsSmashSlam 1800ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    will-change: transform, opacity;
+  }
+
+  .dexs-smash-slash {
+    animation: dexsSmashSlash 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    will-change: transform, opacity;
+  }
+
+  .dexs-kinetic-strip-left {
+    animation: dexsKineticStripLeft 1800ms linear both;
+    will-change: transform;
+  }
+
+  .dexs-kinetic-strip-right {
+    animation: dexsKineticStripRight 1800ms linear both;
+    will-change: transform;
+  }
+
+  /* Beat 2: 4-Column Vertical Split Collage (1.8s – 4.0s) */
+  @keyframes dexsSplitUpFast {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(0, -50%, 0);
+    }
+  }
+
+  @keyframes dexsSplitDownFast {
+    from {
+      transform: translate3d(0, -50%, 0);
+    }
+    to {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes dexsSplitZoomPunch {
+    0% {
+      transform: scale3d(1.02, 1.02, 1) translate3d(0, 2%, 0);
+    }
+    100% {
+      transform: scale3d(1.2, 1.2, 1) translate3d(-2%, -3%, 0);
+    }
+  }
+
+  .dexs-split-up-fast {
+    animation: dexsSplitUpFast 2200ms linear infinite;
+    will-change: transform;
+  }
+
+  .dexs-split-down-fast {
+    animation: dexsSplitDownFast 2200ms linear infinite;
+    will-change: transform;
+  }
+
+  .dexs-split-zoom-punch {
+    animation: dexsSplitZoomPunch 2200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    will-change: transform;
+  }
+
+  /* Beat 3: Full-Bleed Dramatic 3D Code & Speed Stage (4.0s – 6.2s) */
+  @keyframes dexsStage3DPush {
+    0% {
+      opacity: 0.7;
+      transform: rotateX(13deg) rotateY(-19deg) rotateZ(-1.5deg) translate3d(4%, 2%, -40px) scale3d(0.92, 0.92, 1);
+    }
+    25% {
+      opacity: 1;
+      transform: rotateX(7deg) rotateY(-10deg) rotateZ(-0.5deg) translate3d(0, 0, 10px) scale3d(1, 1, 1);
+    }
+    100% {
+      opacity: 1;
+      transform: rotateX(3deg) rotateY(-4deg) rotateZ(0.4deg) translate3d(-2%, -1%, 48px) scale3d(1.06, 1.06, 1);
+    }
+  }
+
+  @keyframes dexsFastScan {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, -20%, 0);
+    }
+    20% {
+      opacity: 0.85;
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(0, 460%, 0);
+    }
+  }
+
+  @keyframes dexsFastCodeReveal {
+    from {
+      opacity: 0;
+      transform: translate3d(-16px, 0, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .dexs-stage-3d-push {
+    animation: dexsStage3DPush 2200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    will-change: transform, opacity;
+  }
+
+  .dexs-fast-scan {
+    animation: dexsFastScan 1200ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
+    will-change: transform, opacity;
+  }
+
+  .dexs-fast-line-2 {
+    animation: dexsFastCodeReveal 0.24s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+  }
+  .dexs-fast-line-3 {
+    animation: dexsFastCodeReveal 0.24s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both;
+  }
+  .dexs-fast-line-4 {
+    animation: dexsFastCodeReveal 0.24s cubic-bezier(0.16, 1, 0.3, 1) 0.34s both;
+  }
+  .dexs-fast-line-5 {
+    animation: dexsFastCodeReveal 0.24s cubic-bezier(0.16, 1, 0.3, 1) 0.46s both;
+  }
+  .dexs-fast-line-6 {
+    animation: dexsFastCodeReveal 0.24s cubic-bezier(0.16, 1, 0.3, 1) 0.58s both;
+  }
+
+  @keyframes dexsBumperCursor {
+    0%,
+    49%,
+    100% {
+      opacity: 1;
+    }
+    50%,
+    99% {
+      opacity: 0.15;
+    }
+  }
+
+  .dexs-bumper-cursor {
+    animation: dexsBumperCursor 0.7s steps(2, start) infinite;
+  }
+
+  /* Beat 4: 3-Panel Split Client Mockups (6.2s – 8.4s) */
+  @keyframes dexsMockupPanA {
+    0% {
+      transform: scale3d(1.06, 1.06, 1) translate3d(0, 3%, 0);
+    }
+    100% {
+      transform: scale3d(1.24, 1.24, 1) translate3d(-2%, -3%, 0);
+    }
+  }
+
+  @keyframes dexsMockupPanB {
+    0% {
+      transform: scale3d(1.24, 1.24, 1) translate3d(0, -3%, 0);
+    }
+    100% {
+      transform: scale3d(1.05, 1.05, 1) translate3d(0, 3%, 0);
+    }
+  }
+
+  @keyframes dexsMockupPanC {
+    0% {
+      transform: scale3d(1.06, 1.06, 1) translate3d(-3%, 1%, 0);
+    }
+    100% {
+      transform: scale3d(1.24, 1.24, 1) translate3d(2%, -3%, 0);
+    }
+  }
+
+  @keyframes dexsCaptionSlam {
+    0% {
+      opacity: 0.92;
+      transform: translate3d(0, 16px, 0) scale3d(1.07, 1.07, 1);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+    }
+  }
+
+  .dexs-mockup-pan-a {
+    animation: dexsMockupPanA 2200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    will-change: transform;
+  }
+  .dexs-mockup-pan-b {
+    animation: dexsMockupPanB 2200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    will-change: transform;
+  }
+  .dexs-mockup-pan-c {
+    animation: dexsMockupPanC 2200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    will-change: transform;
+  }
+
+  .dexs-caption-slam-1 {
+    animation: dexsCaptionSlam 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .dexs-caption-slam-2 {
+    animation: dexsCaptionSlam 0.3s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both;
+  }
+  .dexs-caption-slam-3 {
+    animation: dexsCaptionSlam 0.3s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+  }
+
+  /* Beat 5: Full-Bleed Ads Growth Explosion (8.4s – 10.5s) */
+  @keyframes dexsExplosionCurve {
+    from {
+      opacity: 0.3;
+      stroke-dashoffset: 1100;
+    }
+    to {
+      opacity: 1;
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes dexsExplosionBar {
+    from {
+      opacity: 0.2;
+      transform: scaleY(0.08);
+    }
+    to {
+      opacity: 0.95;
+      transform: scaleY(1);
+    }
+  }
+
+  @keyframes dexsWordFlashFirst {
+    0% {
+      opacity: 0;
+      transform: scale3d(1.18, 1.18, 1);
+    }
+    14%,
+    44% {
+      opacity: 1;
+      transform: scale3d(1, 1, 1);
+    }
+    52%,
+    100% {
+      opacity: 0;
+      transform: translate3d(-40px, 0, 0) scale3d(0.95, 0.95, 1);
+    }
+  }
+
+  @keyframes dexsWordFlashSecond {
+    0%,
+    48% {
+      opacity: 0;
+      transform: translate3d(40px, 0, 0) scale3d(1.15, 1.15, 1);
+    }
+    60%,
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+    }
+  }
+
+  .dexs-explosion-curve {
+    stroke-dasharray: 1100;
+    stroke-dashoffset: 1100;
+    animation: dexsExplosionCurve 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+    will-change: stroke-dashoffset, opacity;
+  }
+
+  .dexs-exp-bar-1 {
+    transform-origin: bottom;
+    animation: dexsExplosionBar 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
+  }
+  .dexs-exp-bar-2 {
+    transform-origin: bottom;
+    animation: dexsExplosionBar 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+  }
+  .dexs-exp-bar-3 {
+    transform-origin: bottom;
+    animation: dexsExplosionBar 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.19s both;
+  }
+  .dexs-exp-bar-4 {
+    transform-origin: bottom;
+    animation: dexsExplosionBar 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.26s both;
+  }
+  .dexs-exp-bar-5 {
+    transform-origin: bottom;
+    animation: dexsExplosionBar 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.33s both;
+  }
+  .dexs-exp-bar-6 {
+    transform-origin: bottom;
+    animation: dexsExplosionBar 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both;
+  }
+  .dexs-exp-bar-7 {
+    transform-origin: bottom;
+    animation: dexsExplosionBar 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.47s both;
+  }
+
+  .dexs-word-flash-1 {
+    animation: dexsWordFlashFirst 2100ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    will-change: transform, opacity;
+  }
+
+  .dexs-word-flash-2 {
+    animation: dexsWordFlashSecond 2100ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    will-change: transform, opacity;
+  }
+
+  @keyframes dexsBeatBarFill {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  .dexs-beat-progress {
+    transform-origin: left;
+    animation: dexsBeatBarFill var(--beat-ms, 2000ms) linear forwards;
+    will-change: transform;
+  }
+
+  .dexs-montage-paused * {
+    animation-play-state: paused !important;
+  }
+
+  /* ========================================================================
+     Home 6-Section Scroll Choreography & Micro-Interactions
+     GPU-only: transform, opacity, clip-path, stroke-dashoffset
+     ======================================================================== */
+
+  /* 1. DIGITAL GROWTH PARTNER (HomeStatementBanner) */
+  @keyframes dexsStmtGridDrift {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      transform: translate3d(-14px, -10px, 0);
+    }
+  }
+
+  @keyframes dexsStmtWatermarkPulse {
+    0%,
+    100% {
+      opacity: 0.045;
+      transform: translate3d(-50%, -50%, 0) scale3d(1, 1, 1);
+    }
+    50% {
+      opacity: 0.075;
+      transform: translate3d(-50%, -50%, 0) scale3d(1.03, 1.03, 1);
+    }
+  }
+
+  .dexs-stmt-ambient-grid {
+    animation: dexsStmtGridDrift 18s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  .dexs-stmt-watermark {
+    animation: dexsStmtWatermarkPulse 10s ease-in-out infinite;
+    will-change: transform, opacity;
+  }
+
+  .dexs-stmt-frame {
+    opacity: 0;
+    transform: scale3d(0.96, 0.96, 1);
+    transition:
+      transform 0.56s cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 0.45s ease;
+    will-change: transform, opacity;
+  }
+
+  .dexs-stmt-frame.is-inview {
+    opacity: 1;
+    transform: scale3d(1, 1, 1);
+  }
+
+  .dexs-stmt-line {
+    transform: scaleX(0);
+    transition: transform 0.52s cubic-bezier(0.16, 1, 0.3, 1) 0.14s;
+    will-change: transform;
+  }
+
+  .dexs-stmt-line.is-inview {
+    transform: scaleX(1);
+  }
+
+  .dexs-stmt-reveal {
+    opacity: 0;
+    clip-path: inset(100% 0 0 0);
+    transform: translate3d(0, 18px, 0);
+    transition:
+      clip-path 0.58s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.58s cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 0.42s ease;
+    will-change: clip-path, transform, opacity;
+  }
+
+  .dexs-stmt-reveal.is-inview {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    transform: translate3d(0, 0, 0);
+  }
+
+  /* 2. OUR CAPABILITIES (HomePillarsAccordion) */
+  @keyframes dexsPillarStripIn {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 26px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .dexs-pillar-strip {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+    transition: flex-grow 0.5s ease-out;
+    will-change: transform, opacity;
+  }
+
+  .dexs-pillar-strip.is-inview {
+    animation: dexsPillarStripIn 0.56s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .dexs-pillar-photo-settle {
+    transform: scale3d(1.08, 1.08, 1);
+    transition: transform 0.72s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform;
+  }
+
+  .dexs-pillar-photo-settle.is-inview {
+    transform: scale3d(1, 1, 1);
+  }
+
+  @keyframes dexsPillarBadgeIn {
+    from {
+      opacity: 0;
+      transform: translate3d(-18px, 0, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes dexsPillarTitleMask {
+    from {
+      opacity: 0;
+      clip-path: inset(100% 0 0 0);
+      transform: translate3d(0, 16px, 0);
+    }
+    to {
+      opacity: 1;
+      clip-path: inset(0 0 0 0);
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes dexsPillarFadeUp {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 14px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .dexs-pillar-badge-in {
+    animation: dexsPillarBadgeIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+    will-change: transform, opacity;
+  }
+
+  .dexs-pillar-title-in {
+    animation: dexsPillarTitleMask 0.48s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both;
+    will-change: clip-path, transform, opacity;
+  }
+
+  .dexs-pillar-body-in {
+    animation: dexsPillarFadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+    will-change: transform, opacity;
+  }
+
+  .dexs-pillar-cta-in {
+    animation: dexsPillarFadeUp 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both;
+    will-change: transform, opacity;
+  }
+
+  /* 3. OUR CLIENTS (HomeLogosGrid) */
+  .dexs-logo-wave {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale3d(0.94, 0.94, 1);
+    transition:
+      opacity 0.44s ease,
+      transform 0.48s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform, opacity;
+  }
+
+  .dexs-logo-wave.is-inview {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+
+  /* 4. SELECTED CASE STUDIES (HomeWorkShowcaseGrid) */
+  .dexs-work-header {
+    opacity: 0;
+    transform: translate3d(-24px, 0, 0);
+    transition:
+      opacity 0.48s ease,
+      transform 0.56s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform, opacity;
+  }
+
+  .dexs-work-header.is-inview {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .dexs-work-card {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+    transition:
+      opacity 0.48s ease,
+      transform 0.56s cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 0.22s ease;
+    will-change: transform, opacity;
+  }
+
+  .dexs-work-card.is-inview {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .dexs-work-curtain {
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 0.66s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: clip-path;
+  }
+
+  .dexs-work-curtain.is-inview {
+    clip-path: inset(0 0 0 0);
+  }
+
+  .dexs-work-media-scale {
+    transform: scale3d(1.06, 1.06, 1);
+    transition: transform 0.68s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform;
+  }
+
+  .dexs-work-media-scale.is-inview {
+    transform: scale3d(1, 1, 1);
+  }
+
+  /* 5. FOUNDER SAY (HomeTestimonialBanner) */
+  .dexs-quote-head {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+    transition:
+      opacity 0.45s ease,
+      transform 0.52s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform, opacity;
+  }
+
+  .dexs-quote-head.is-inview {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .dexs-quote-card {
+    opacity: 0;
+    transform: translate3d(-24px, 0, 0);
+    transition:
+      opacity 0.48s ease 0.08s,
+      transform 0.56s cubic-bezier(0.16, 1, 0.3, 1) 0.08s;
+    will-change: transform, opacity;
+  }
+
+  .dexs-quote-card.is-inview {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .dexs-quote-offset {
+    opacity: 0;
+    transform: translate3d(-14px, -14px, 0);
+    transition:
+      opacity 0.48s ease 0.19s,
+      transform 0.56s cubic-bezier(0.16, 1, 0.3, 1) 0.19s;
+    will-change: transform, opacity;
+  }
+
+  .dexs-quote-offset.is-inview {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .dexs-founder-frame {
+    opacity: 0;
+    transform: translate3d(24px, 0, 0);
+    transition:
+      opacity 0.48s ease 0.06s,
+      transform 0.56s cubic-bezier(0.16, 1, 0.3, 1) 0.06s;
+    will-change: transform, opacity;
+  }
+
+  .dexs-founder-frame.is-inview {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .dexs-founder-portrait {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+    transition:
+      opacity 0.5s ease 0.2s,
+      transform 0.58s cubic-bezier(0.16, 1, 0.3, 1) 0.2s;
+    will-change: transform, opacity;
+  }
+
+  .dexs-founder-portrait.is-inview {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  /* 6. DIGITAL BRIEF (HomeBriefSection) */
+  .dexs-brief-card {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale3d(0.97, 0.97, 1);
+    transition:
+      opacity 0.48s ease,
+      transform 0.54s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform, opacity;
+  }
+
+  .dexs-brief-card.is-inview {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+
+  .dexs-brief-shadow-box {
+    opacity: 0;
+    transform: translate3d(-8px, -8px, 0);
+    transition:
+      opacity 0.48s ease 0.14s,
+      transform 0.56s cubic-bezier(0.16, 1, 0.3, 1) 0.14s;
+    will-change: transform, opacity;
+  }
+
+  .dexs-brief-shadow-box.is-inview {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .dexs-brief-metric {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+    transition:
+      opacity 0.42s ease,
+      transform 0.46s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform, opacity;
+  }
+
+  .dexs-brief-metric.is-inview {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .dexs-brief-svg-frame {
+    stroke-dasharray: 680;
+    stroke-dashoffset: 680;
+    transition: stroke-dashoffset 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.16s;
+  }
+
+  .dexs-brief-svg-frame.is-inview {
+    stroke-dashoffset: 0;
+  }
+
+  .dexs-brief-svg-lines {
+    stroke-dasharray: 160;
+    stroke-dashoffset: 160;
+    transition: stroke-dashoffset 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.28s;
+  }
+
+  .dexs-brief-svg-lines.is-inview {
+    stroke-dashoffset: 0;
+  }
+
+  .dexs-brief-svg-block {
+    transform-box: fill-box;
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform 0.48s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .dexs-brief-svg-block.is-inview {
+    transform: scaleX(1);
+  }
+
+  .dexs-brief-form-panel {
+    opacity: 0;
+    transform: translate3d(20px, 0, 0);
+    transition:
+      opacity 0.48s ease 0.1s,
+      transform 0.56s cubic-bezier(0.16, 1, 0.3, 1) 0.1s;
+    will-change: transform, opacity;
+  }
+
+  .dexs-brief-form-panel.is-inview {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .dexs-marquee-track {
+    .dexs-marquee-track,
+    .dexs-montage-whip,
+    .dexs-montage-grid-rush,
+    .dexs-smash-slam,
+    .dexs-smash-slash,
+    .dexs-kinetic-strip-left,
+    .dexs-kinetic-strip-right,
+    .dexs-split-up-fast,
+    .dexs-split-down-fast,
+    .dexs-split-zoom-punch,
+    .dexs-stage-3d-push,
+    .dexs-fast-scan,
+    .dexs-fast-line-2,
+    .dexs-fast-line-3,
+    .dexs-fast-line-4,
+    .dexs-fast-line-5,
+    .dexs-fast-line-6,
+    .dexs-bumper-cursor,
+    .dexs-mockup-pan-a,
+    .dexs-mockup-pan-b,
+    .dexs-mockup-pan-c,
+    .dexs-caption-slam-1,
+    .dexs-caption-slam-2,
+    .dexs-caption-slam-3,
+    .dexs-explosion-curve,
+    .dexs-exp-bar-1,
+    .dexs-exp-bar-2,
+    .dexs-exp-bar-3,
+    .dexs-exp-bar-4,
+    .dexs-exp-bar-5,
+    .dexs-exp-bar-6,
+    .dexs-exp-bar-7,
+    .dexs-word-flash-1,
+    .dexs-word-flash-2,
+    .dexs-beat-progress,
+    .dexs-stmt-ambient-grid,
+    .dexs-stmt-watermark,
+    .dexs-pillar-badge-in,
+    .dexs-pillar-title-in,
+    .dexs-pillar-body-in,
+    .dexs-pillar-cta-in {
       animation: none;
+    }
+
+    .dexs-montage-parallax {
+      transform: none;
+    }
+
+    .dexs-stmt-frame,
+    .dexs-stmt-line,
+    .dexs-stmt-reveal,
+    .dexs-pillar-strip,
+    .dexs-pillar-photo-settle,
+    .dexs-logo-wave,
+    .dexs-work-header,
+    .dexs-work-card,
+    .dexs-work-curtain,
+    .dexs-work-media-scale,
+    .dexs-quote-head,
+    .dexs-quote-card,
+    .dexs-quote-offset,
+    .dexs-founder-frame,
+    .dexs-founder-portrait,
+    .dexs-brief-card,
+    .dexs-brief-shadow-box,
+    .dexs-brief-metric,
+    .dexs-brief-svg-frame,
+    .dexs-brief-svg-lines,
+    .dexs-brief-svg-block,
+    .dexs-brief-form-panel {
+      opacity: 1;
+      transform: none;
+      clip-path: none;
+      stroke-dashoffset: 0;
+      transition: none;
     }
 
     html.home-snap-active {

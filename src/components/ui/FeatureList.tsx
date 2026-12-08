@@ -4,12 +4,12 @@ export function FeatureList({ items, dark = false, columns = 1 }: { items: strin
       {items.map((item, i) => (
         <div
           key={item}
-          className={`flex items-center gap-4 rounded-2xl px-5 py-4 text-[15px] leading-snug ${
+          className={`flex items-center gap-4 rounded-none px-5 py-4 text-[15px] leading-snug ${
             dark ? 'bg-white/10 text-white' : 'bg-ice/75 text-navy'
           }`}
         >
           <span
-            className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+            className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-none text-xs font-bold ${
               dark ? 'bg-white/15 text-white' : 'bg-soft text-blue'
             }`}
           >

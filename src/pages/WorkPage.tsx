@@ -4,6 +4,7 @@ import { WORK_FILTERS } from '@/data/projects'
 import { useAutoIntroScroll } from '@/hooks/useAutoIntroScroll'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import type { Project } from '@/types'
+import { MarqueeTicker } from '@/components/home/MarqueeTicker'
 import { CtaSection } from '@/components/ui/CtaSection'
 import { SubpageHero } from '@/components/ui/SubpageHero'
 import { ProjectCard } from '@/components/work/ProjectCard'
@@ -59,14 +60,18 @@ export default function WorkPage() {
         eyebrow="OUR WORK"
         title="All our project work. Built for real results."
         text="Focused websites and performance campaigns engineered for measurable results."
+        showBottomNotch={false}
       />
 
       <section
         id="work-mvp"
         ref={resultsRef}
-        className="scroll-mt-20 bg-white pt-10 pb-16 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col lg:justify-center lg:py-16"
+        className="scroll-mt-20 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col"
       >
-        <div className="shell">
+        <MarqueeTicker leadText="SELECTED" accentText="OUR WORK" accentStyle="pill" />
+
+        <div className="bg-white pt-10 pb-16 lg:flex lg:flex-1 lg:flex-col lg:justify-center lg:py-16">
+          <div className="shell">
           {projects.length === 0 ? (
             <div className="rounded-none border-2 border-navy bg-ice p-10 text-center sm:p-14">
               <p className="font-display text-xs font-bold tracking-[0.18em] text-blue uppercase">PORTFOLIO IN PROGRESS</p>
@@ -133,7 +138,7 @@ export default function WorkPage() {
                       <Link
                         to={`/work/${project.slug}`}
                         aria-label={`View ${project.name} case study`}
-                        className="group block overflow-hidden rounded-none [&_.project-visual]:!rounded-none"
+                        className="group block overflow-hidden rounded-none"
                       >
                         <ProjectVisual project={project} large />
                       </Link>
@@ -178,7 +183,7 @@ export default function WorkPage() {
                         {project.stackKeys.length > 0 && (
                           <div className="flex flex-wrap gap-2">
                             {project.stackKeys.slice(0, 4).map((key) => (
-                              <StackLogoBadge key={key} stackKey={key} variant="pill" className="!rounded-none" />
+                              <StackLogoBadge key={key} stackKey={key} variant="pill" />
                             ))}
                           </div>
                         )}
@@ -204,6 +209,7 @@ export default function WorkPage() {
               )}
             </>
           )}
+          </div>
         </div>
       </section>
 

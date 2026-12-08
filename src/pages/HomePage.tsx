@@ -27,8 +27,8 @@ export default function HomePage() {
 
   return (
     <>
-      <HomeShowreelHero data={home.hero} />
-      <HomeStatementBanner intro={home.intro} primaryCta={home.hero.primaryCta} />
+      <HomeShowreelHero />
+      <HomeStatementBanner hero={home.hero} intro={home.intro} primaryCta={home.hero.primaryCta} />
 
       <section
         aria-label="Our Capabilities"
@@ -49,9 +49,8 @@ export default function HomePage() {
       {selected.length > 0 && (
         <section
           aria-label="Featured Work"
-          className="scroll-mt-20 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col lg:snap-start"
+          className="scroll-mt-20 border-t border-line/60 bg-white lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col lg:snap-start"
         >
-          <MarqueeTicker leadText="OUR" accentText="WORK" accentStyle="pill" />
           <HomeWorkShowcaseGrid projects={selected} />
         </section>
       )}
