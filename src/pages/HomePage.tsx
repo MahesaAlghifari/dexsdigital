@@ -39,10 +39,10 @@ export default function HomePage() {
       </section>
 
       <section
-        aria-label="Powered by the Best Stack"
+        aria-label="Trusted by Our Clients"
         className="scroll-mt-20 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col lg:snap-start"
       >
-        <MarqueeTicker leadText="POWERED BY" accentText="THE BEST STACK" />
+        <MarqueeTicker leadText="TRUSTED BY" accentText="OUR CLIENTS" />
         <HomeLogosGrid />
       </section>
 

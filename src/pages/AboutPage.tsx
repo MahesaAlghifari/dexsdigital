@@ -225,11 +225,11 @@ export default function AboutPage() {
                     key={`${member.name}-${idx}`}
                     className={idx % 2 === 1 ? 'sm:translate-y-16 lg:translate-y-24' : ''}
                   >
-                    <div className="aspect-[3/4] w-full overflow-hidden rounded-2xl bg-ice">
+                    <div className="aspect-[5/6] w-full overflow-hidden rounded-2xl bg-gradient-to-b from-ice to-soft/60 px-2 pt-3">
                       <img
                         src={resolveMediaUrl(member.imageUrl)}
                         alt={`${member.name} — ${member.role}`}
-                        className="h-full w-full object-cover object-top"
+                        className="h-full w-full object-contain object-bottom"
                         loading="lazy"
                       />
                     </div>
