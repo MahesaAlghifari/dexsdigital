@@ -7,7 +7,7 @@ import { useAutoIntroScroll } from '@/hooks/useAutoIntroScroll'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { submitLead } from '@/services/leadsService'
 import type { AboutData, SiteSettings } from '@/types'
-import { normalizeAboutCapabilities, normalizeFounderRole } from '@/utils/contentNormalization'
+import { normalizeAboutCapabilities, normalizeAboutTeamMembers } from '@/utils/contentNormalization'
 import { resolveMediaUrl } from '@/utils/mediaUrl'
 import { buildWhatsAppUrl, formatWhatsAppDisplay } from '@/utils/whatsapp'
 import { MarqueeTicker } from '@/components/home/MarqueeTicker'
@@ -29,8 +29,7 @@ export default function AboutPage() {
     : { eyebrow: 'OUR CAPABILITIES', title: 'Strategy through execution.' }
   const customShowcaseUrl = data.showcaseImageUrl?.trim() ? resolveMediaUrl(data.showcaseImageUrl) : null
   const capabilities = normalizeAboutCapabilities(data.capabilities, ABOUT_DATA.capabilities)
-  const rawTeam = data.teamMembers && data.teamMembers.length > 0 ? data.teamMembers : ABOUT_TEAM_DEFAULT
-  const teamMembers = rawTeam.map((member) => ({ ...member, role: normalizeFounderRole(member.role) }))
+  const teamMembers = normalizeAboutTeamMembers(data.teamMembers, ABOUT_TEAM_DEFAULT)
 
   const [service, setService] = useState('')
   const [name, setName] = useState('')

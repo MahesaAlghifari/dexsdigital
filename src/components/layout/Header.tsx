@@ -11,9 +11,65 @@ interface HeaderProps {
   toggleButtonRef: RefObject<HTMLButtonElement | null>
 }
 
+type SiteLang = 'ENG' | 'IN'
+const LANG_STORAGE_KEY = 'dexs_lang'
+
+function LanguageSwitchToggle({
+  lang,
+  onSelect,
+  className = '',
+}: {
+  lang: SiteLang
+  onSelect: (next: SiteLang) => void
+  className?: string
+}) {
+  return (
+    <div
+      role="group"
+      aria-label="Language switch"
+      className={`inline-flex min-h-11 items-stretch divide-x-2 divide-navy rounded-none border-2 border-navy bg-white ${className}`}
+    >
+      {(['IN', 'ENG'] as const).map((code) => {
+        const isActive = lang === code
+        return (
+          <button
+            key={code}
+            type="button"
+            onClick={() => onSelect(code)}
+            aria-pressed={isActive}
+            title={code === 'IN' ? 'Bahasa Indonesia (coming soon)' : 'English'}
+            className={`px-3 font-display text-xs font-bold tracking-[0.1em] uppercase transition-colors ${
+              isActive ? 'bg-navy text-white' : 'bg-white text-navy hover:bg-soft hover:text-blue'
+            }`}
+          >
+            {code}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
 export function Header({ settings, menuOpen, setMenuOpen, toggleButtonRef }: HeaderProps) {
   const { pathname } = useLocation()
   const [scrolled, setScrolled] = useState(false)
+  const [lang, setLang] = useState<SiteLang>(() => {
+    if (typeof window === 'undefined') return 'ENG'
+    try {
+      return window.localStorage.getItem(LANG_STORAGE_KEY) === 'IN' ? 'IN' : 'ENG'
+    } catch {
+      return 'ENG'
+    }
+  })
+
+  function handleSelectLang(next: SiteLang) {
+    setLang(next)
+    try {
+      window.localStorage.setItem(LANG_STORAGE_KEY, next)
+    } catch {
+      // Ignore storage failures in private browsing modes
+    }
+  }
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 16)
@@ -92,24 +148,37 @@ export function Header({ settings, menuOpen, setMenuOpen, toggleButtonRef }: Hea
               {item.label}
             </NavLink>
           ))}
+          <div className="mt-8 flex flex-col gap-3 lg:hidden">
+            <div className="flex items-center justify-between gap-3">
+              <LanguageSwitchToggle lang={lang} onSelect={handleSelectLang} />
+              {lang === 'IN' && (
+                <span className="text-[11px] font-medium text-slate" aria-live="polite">
+                  ID translation coming soon
+                </span>
+              )}
+            </div>
+            <Link
+              to="/contact"
+              className="inline-flex min-h-[54px] items-center justify-between gap-2.5 rounded-none bg-blue px-6 py-3 font-display text-xs font-bold tracking-[0.12em] text-white uppercase transition-colors hover:bg-navy"
+              onClick={() => setMenuOpen(false)}
+            >
+              <span>Let's Talk</span>
+              <ArrowIcon />
+            </Link>
+          </div>
+        </nav>
+
+        <div className="hidden items-center gap-2.5 lg:inline-flex lg:justify-self-end">
+          <LanguageSwitchToggle lang={lang} onSelect={handleSelectLang} />
           <Link
             to="/contact"
-            className="mt-8 inline-flex min-h-[54px] items-center justify-between gap-2.5 rounded-none bg-blue px-6 py-3 font-display text-xs font-bold tracking-[0.12em] text-white uppercase transition-colors hover:bg-navy lg:hidden"
+            className="inline-flex min-h-11 items-center justify-center gap-2.5 rounded-none bg-blue px-6 py-3 font-display text-xs font-bold tracking-[0.12em] text-white uppercase transition-colors hover:bg-navy"
             onClick={() => setMenuOpen(false)}
           >
             <span>Let's Talk</span>
             <ArrowIcon />
           </Link>
-        </nav>
-
-        <Link
-          to="/contact"
-          className="hidden min-h-11 items-center justify-center gap-2.5 rounded-none bg-blue px-6 py-3 font-display text-xs font-bold tracking-[0.12em] text-white uppercase transition-colors hover:bg-navy lg:inline-flex lg:justify-self-end"
-          onClick={() => setMenuOpen(false)}
-        >
-          <span>Let's Talk</span>
-          <ArrowIcon />
-        </Link>
+        </div>
 
         <button
           ref={toggleButtonRef}

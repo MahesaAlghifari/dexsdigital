@@ -1,4 +1,4 @@
-import type { HomePillarItem } from '@/types'
+import type { AboutTeamMember, HomePillarItem } from '@/types'
 
 export const OFFICIAL_FOUNDER_ROLE = 'Founder & CEO Dexs Digital'
 export const OFFICIAL_CONTACT_EMAIL = 'dexsinfo@dexsdigital.com'
@@ -59,4 +59,45 @@ export function normalizeAboutCapabilities(
   if (!Array.isArray(capabilities) || capabilities.length === 0) return fallback
   const hasLegacy = capabilities.some((item) => LEGACY_ABOUT_CAPABILITIES.has(item.trim().toLowerCase()))
   return hasLegacy ? fallback : capabilities
+}
+
+const TEAM_IMAGE_REMAP: Record<string, string> = {
+  '/media/team/falva-putra.webp': '/media/team/falva-fidellilah.webp',
+  '/media/team/aditya-putra.webp': '/media/team/aditya-maulana.webp',
+}
+
+/** Normalize About team members (legacy Founder role + updated Falva & Aditya names/assets). */
+export function normalizeAboutTeamMembers(
+  members: AboutTeamMember[] | undefined | null,
+  fallback: AboutTeamMember[],
+): AboutTeamMember[] {
+  const source = Array.isArray(members) && members.length > 0 ? members : fallback
+  return source.map((member) => {
+    const cleanName = member.name.trim()
+    const upperName = cleanName.toUpperCase()
+    const mappedName =
+      upperName === 'FALVA PUTRA'
+        ? 'FALVA FIDELLILAH'
+        : upperName === 'ADITYA PUTRA'
+          ? 'ADITYA MAULANA'
+          : member.name
+    const rawImg = (member.imageUrl ?? '').trim()
+    const mappedImageUrl =
+      TEAM_IMAGE_REMAP[rawImg] ??
+      (upperName === 'FALVA PUTRA' || upperName === 'FALVA FIDELLILAH'
+        ? rawImg === '/media/team/falva-putra.webp' || !rawImg
+          ? '/media/team/falva-fidellilah.webp'
+          : rawImg
+        : upperName === 'ADITYA PUTRA' || upperName === 'ADITYA MAULANA'
+          ? rawImg === '/media/team/aditya-putra.webp' || !rawImg
+            ? '/media/team/aditya-maulana.webp'
+            : rawImg
+          : rawImg)
+    return {
+      ...member,
+      name: mappedName,
+      role: normalizeFounderRole(member.role),
+      imageUrl: mappedImageUrl,
+    }
+  })
 }

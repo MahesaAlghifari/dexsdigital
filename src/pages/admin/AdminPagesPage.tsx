@@ -16,6 +16,7 @@ import {
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard'
 import { listPageContents, savePageContent } from '@/services/adminService'
+import { normalizeAboutTeamMembers } from '@/utils/contentNormalization'
 import type {
   AboutData,
   AboutTeamMember,
@@ -439,7 +440,7 @@ function ReadOnlyPageDetail({ slug, data }: { slug: PageContentSlug; data: Recor
     const capHeading = d.capabilitiesHeading?.title
       ? d.capabilitiesHeading
       : { eyebrow: 'OUR CAPABILITIES', title: 'Strategy through execution.' }
-    const teamMembers = d.teamMembers && d.teamMembers.length > 0 ? d.teamMembers : ABOUT_TEAM_DEFAULT
+    const teamMembers = normalizeAboutTeamMembers(d.teamMembers, ABOUT_TEAM_DEFAULT)
 
     return (
       <div className="space-y-6">
@@ -1427,8 +1428,7 @@ export default function AdminPagesPage() {
                 eyebrow: 'OUR CAPABILITIES',
                 title: 'Strategy through execution.',
               }
-              const teamMembers: AboutTeamMember[] =
-                d.teamMembers && d.teamMembers.length > 0 ? d.teamMembers : ABOUT_TEAM_DEFAULT
+              const teamMembers: AboutTeamMember[] = normalizeAboutTeamMembers(d.teamMembers, ABOUT_TEAM_DEFAULT)
               return (
                 <>
                   <StandardHeroCard prefix="ab" hero={d.hero} onChange={(hero) => updateDraft({ ...d, hero })} />

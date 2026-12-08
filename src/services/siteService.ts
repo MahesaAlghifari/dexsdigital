@@ -14,7 +14,7 @@ import type {
 } from '@/types'
 import {
   normalizeAboutCapabilities,
-  normalizeFounderRole,
+  normalizeAboutTeamMembers,
   normalizeHomePillars,
   OFFICIAL_CONTACT_EMAIL,
   OFFICIAL_WHATSAPP_NUMBER,
@@ -95,12 +95,7 @@ export async function getAboutData(): Promise<AboutData> {
   return {
     ...data,
     capabilities: normalizeAboutCapabilities(data.capabilities, ABOUT_DATA.capabilities),
-    teamMembers: (data.teamMembers && data.teamMembers.length > 0 ? data.teamMembers : ABOUT_DATA.teamMembers)?.map(
-      (member) => ({
-        ...member,
-        role: normalizeFounderRole(member.role),
-      }),
-    ),
+    teamMembers: normalizeAboutTeamMembers(data.teamMembers, ABOUT_DATA.teamMembers ?? []),
   }
 }
 

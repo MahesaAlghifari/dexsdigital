@@ -328,6 +328,13 @@ VALUES
       "Web Development",
       "SEO/GEO",
       "Ads Creative"
+    ],
+    "teamMembers": [
+      { "name": "AFRIZAR KUMAR", "role": "Founder & CEO Dexs Digital", "imageUrl": "/media/team/afrizar-kumar.webp" },
+      { "name": "MAHESA ALGHIFARI", "role": "Web Developer & Designer", "imageUrl": "/media/team/mahesa-alghifari.webp" },
+      { "name": "FALVA FIDELLILAH", "role": "Digital Marketing Strategist", "imageUrl": "/media/team/falva-fidellilah.webp" },
+      { "name": "ADITYA MAULANA", "role": "Content Writer", "imageUrl": "/media/team/aditya-maulana.webp" },
+      { "name": "ABDUL LATIEF", "role": "Customer Service", "imageUrl": "/media/team/abdul-latief.webp" }
     ]
   }'::jsonb
 ),

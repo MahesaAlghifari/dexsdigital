@@ -3,8 +3,8 @@ import type { AboutData, AboutTeamMember } from '@/types'
 export const ABOUT_TEAM_DEFAULT: AboutTeamMember[] = [
   { name: 'AFRIZAR KUMAR', role: 'Founder & CEO Dexs Digital', imageUrl: '/media/team/afrizar-kumar.webp' },
   { name: 'MAHESA ALGHIFARI', role: 'Web Developer & Designer', imageUrl: '/media/team/mahesa-alghifari.webp' },
-  { name: 'FALVA PUTRA', role: 'Digital Marketing Strategist', imageUrl: '/media/team/falva-putra.webp' },
-  { name: 'ADITYA PUTRA', role: 'Content Writer', imageUrl: '/media/team/aditya-putra.webp' },
+  { name: 'FALVA FIDELLILAH', role: 'Digital Marketing Strategist', imageUrl: '/media/team/falva-fidellilah.webp' },
+  { name: 'ADITYA MAULANA', role: 'Content Writer', imageUrl: '/media/team/aditya-maulana.webp' },
   { name: 'ABDUL LATIEF', role: 'Customer Service', imageUrl: '/media/team/abdul-latief.webp' },
 ]
 
