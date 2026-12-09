@@ -8,6 +8,8 @@ export type ProjectMockupStyle =
   | 'neon-tablet'
   | 'graphite-laptop'
 
+export type MockupFitMode = 'fill' | 'fit' | 'crop'
+
 export type ProjectCategory = 'Web Development' | 'Performance Marketing' | 'Digital Experience'
 
 export type ProjectStackKey =
@@ -87,6 +89,10 @@ export interface ProjectGalleryImage {
   url: string
   caption?: string
   mockupStyle?: ProjectMockupStyle
+  mockupFit?: MockupFitMode
+  backdropText?: string
+  backdropMetaLeft?: string
+  backdropMetaRight?: string
 }
 
 export interface ProjectMetric {
@@ -121,6 +127,10 @@ export interface Project {
   overview: string
   tone: ProjectTone
   mockupStyle?: ProjectMockupStyle
+  mockupFit?: MockupFitMode | null
+  backdropText?: string | null
+  backdropMetaLeft?: string | null
+  backdropMetaRight?: string | null
   coverImageUrl?: string | null
   scopeLabel?: string | null
   overviewTitle?: string | null
@@ -426,6 +436,10 @@ export interface AdminProject {
   overview: string
   tone: ProjectTone
   mockupStyle?: ProjectMockupStyle
+  mockupFit?: MockupFitMode | null
+  backdropText?: string | null
+  backdropMetaLeft?: string | null
+  backdropMetaRight?: string | null
   coverImageUrl: string | null
   scopeLabel?: string | null
   overviewTitle?: string | null
@@ -455,6 +469,10 @@ export interface AdminProjectInput {
   overview: string
   tone: ProjectTone
   mockupStyle?: ProjectMockupStyle
+  mockupFit?: MockupFitMode | null
+  backdropText?: string | null
+  backdropMetaLeft?: string | null
+  backdropMetaRight?: string | null
   coverImageUrl: string | null
   scopeLabel?: string | null
   overviewTitle?: string | null

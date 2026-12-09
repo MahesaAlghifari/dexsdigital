@@ -1,18 +1,13 @@
-import { type DragEvent, useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useCopyFeedback } from '@/hooks/useCopyFeedback'
 import { usePageMeta } from '@/hooks/usePageMeta'
-import {
-  deleteMediaByPath,
-  listMediaFiles,
-  MEDIA_FOLDERS,
-  uploadMediaImage,
-} from '@/services/adminMediaService'
+import { deleteMediaByPath, listMediaFiles, MEDIA_FOLDERS } from '@/services/adminMediaService'
 import type { AdminMediaFolder, AdminMediaItem } from '@/types'
-import { formatFileSize, type ProcessedImageStats, validateRawImageFile } from '@/utils/imageProcessor'
-import { AdminImageEditorModal } from '@/components/admin/AdminImageEditorModal'
+import { formatFileSize, type ProcessedImageStats } from '@/utils/imageProcessor'
 import {
   ADMIN_CARD_CLASS,
   AdminIcon,
+  AdminImageField,
   AdminNotice,
   TwoStepDeleteButton,
 } from '@/components/admin/AdminUi'
@@ -98,15 +93,11 @@ function MediaAssetCard({
 export default function AdminMediaPage() {
   usePageMeta('Media Library | Admin | Dexs Digital', undefined, { noIndex: true })
 
-  const fileInputRef = useRef<HTMLInputElement>(null)
   const [items, setItems] = useState<AdminMediaItem[]>([])
   const [uploadFolder, setUploadFolder] = useState<AdminMediaFolder>('projects')
   const [folderFilter, setFolderFilter] = useState<'all' | AdminMediaFolder>('all')
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
-  const [uploading, setUploading] = useState(false)
-  const [dragging, setDragging] = useState(false)
-  const [pendingFile, setPendingFile] = useState<File | null>(null)
   const [previewItem, setPreviewItem] = useState<AdminMediaItem | null>(null)
   const [notice, setNotice] = useState<{ type: 'success' | 'error' | 'info'; message: string } | null>(null)
 
@@ -137,47 +128,12 @@ export default function AdminMediaPage() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [previewItem])
 
-  function handleFilePicked(file: File | undefined, extraNotice?: string) {
-    if (!file) return
-    setNotice(extraNotice ? { type: 'info', message: extraNotice } : null)
-    const validationError = validateRawImageFile(file)
-    if (validationError) {
-      setNotice({ type: 'error', message: validationError })
-      if (fileInputRef.current) fileInputRef.current.value = ''
-      return
-    }
-    setPendingFile(file)
-    if (fileInputRef.current) fileInputRef.current.value = ''
-  }
-
-  async function handleConfirmEditorUpload(processedFile: File, stats: ProcessedImageStats) {
-    setNotice(null)
-    setUploading(true)
-    try {
-      await uploadMediaImage(processedFile, uploadFolder)
-      await refreshMedia()
-      setPendingFile(null)
-      setNotice({
-        type: 'success',
-        message: `Uploaded "${processedFile.name}" (${formatFileSize(stats.compressedBytes)}) to ${uploadFolder}/.`,
-      })
-    } finally {
-      setUploading(false)
-    }
-  }
-
-  function handleDrop(event: DragEvent<HTMLDivElement>) {
-    event.preventDefault()
-    setDragging(false)
-    const files = event.dataTransfer.files
-    const dropped = files?.[0]
-    if (dropped) {
-      const multiNote =
-        files.length > 1
-          ? `${files.length} files dropped — Media Library uploads one asset per action. Opening "${dropped.name}" in the editor.`
-          : undefined
-      handleFilePicked(dropped, multiNote)
-    }
+  async function handleLibraryUploadComplete(_url: string, processedFile: File, stats: ProcessedImageStats) {
+    await refreshMedia()
+    setNotice({
+      type: 'success',
+      message: `Uploaded "${processedFile.name}" (${formatFileSize(stats.compressedBytes)}) to ${uploadFolder}/.`,
+    })
   }
 
   async function handleDelete(item: AdminMediaItem) {
@@ -228,44 +184,18 @@ export default function AdminMediaPage() {
           </div>
         </div>
 
-        <div
-          onDragOver={(e) => {
-            e.preventDefault()
-            setDragging(true)
-          }}
-          onDragLeave={() => setDragging(false)}
-          onDrop={handleDrop}
-          className={`flex flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed p-7 text-center transition ${
-            dragging ? 'border-blue bg-soft/35' : 'border-line bg-ice/60 hover:border-blue/50'
-          }`}
-        >
-          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-blue shadow-sm">
-            <AdminIcon name="upload" className="h-5 w-5" />
-          </div>
-          <div>
-            <p className="text-xs font-medium text-navy">
-              Drag &amp; drop an image into <code className="font-mono text-blue">{uploadFolder}/</code> or browse from device
-            </p>
-            <p className="mt-1 text-[11px] text-slate">
-              JPEG, PNG, WebP, AVIF · raw up to 15 MB · Optimized WebP/JPEG
-            </p>
-          </div>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/jpeg,image/png,image/webp,image/avif"
-            className="sr-only"
-            onChange={(e) => handleFilePicked(e.target.files?.[0])}
-          />
-          <button
-            type="button"
-            disabled={uploading}
-            onClick={() => fileInputRef.current?.click()}
-            className="inline-flex min-h-11 items-center rounded-full bg-navy px-6 text-xs font-semibold text-white transition hover:bg-blue disabled:opacity-50"
-          >
-            {uploading ? 'Uploading...' : 'Browse File'}
-          </button>
-        </div>
+        <AdminImageField
+          id="media-library-upload"
+          label={`Upload Image to ${uploadFolder}/`}
+          value={null}
+          folder={uploadFolder}
+          showUrlInput={false}
+          showLibraryPicker={false}
+          persistPreview={false}
+          defaultMockupStyle="none"
+          onChange={() => {}}
+          onUploadComplete={handleLibraryUploadComplete}
+        />
       </section>
 
       {notice && <AdminNotice type={notice.type} message={notice.message} onDismiss={() => setNotice(null)} />}
@@ -329,12 +259,6 @@ export default function AdminMediaPage() {
           ))}
         </div>
       )}
-      <AdminImageEditorModal
-        file={pendingFile}
-        defaultAspect="free"
-        onCancel={() => setPendingFile(null)}
-        onConfirm={handleConfirmEditorUpload}
-      />
 
       {previewItem && (
         <div

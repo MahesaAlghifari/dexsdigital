@@ -11,20 +11,24 @@ function getClient() {
 export async function verifyAdminUser(userId: string): Promise<AdminSession | null> {
   if (!hasSupabase() || !supabase) return null
 
-  const { data, error } = await supabase
-    .from('admin_users')
-    .select('user_id, email, role')
-    .eq('user_id', userId)
-    .maybeSingle()
+  try {
+    const { data, error } = await supabase
+      .from('admin_users')
+      .select('user_id, email, role')
+      .eq('user_id', userId)
+      .maybeSingle()
 
-  if (error || !data) {
+    if (error || !data) {
+      return null
+    }
+
+    return {
+      userId: data.user_id,
+      email: data.email,
+      role: data.role,
+    }
+  } catch {
     return null
-  }
-
-  return {
-    userId: data.user_id,
-    email: data.email,
-    role: data.role,
   }
 }
 
@@ -56,21 +60,25 @@ export async function signInAdmin(email: string, password: string): Promise<Admi
 export async function getVerifiedAdminSession(): Promise<AdminSession | null> {
   if (!hasSupabase() || !supabase) return null
 
-  const { data, error } = await supabase.auth.getSession()
-  if (error || !data.session?.user?.id) {
+  try {
+    const { data, error } = await supabase.auth.getSession()
+    if (error || !data.session?.user?.id) {
+      return null
+    }
+
+    const verified = await verifyAdminUser(data.session.user.id)
+    if (!verified) {
+      await supabase.auth.signOut().catch(() => {})
+      return null
+    }
+
+    return verified
+  } catch {
     return null
   }
-
-  const verified = await verifyAdminUser(data.session.user.id)
-  if (!verified) {
-    await supabase.auth.signOut()
-    return null
-  }
-
-  return verified
 }
 
 export async function signOutAdmin(): Promise<void> {
   if (!hasSupabase() || !supabase) return
-  await supabase.auth.signOut()
+  await supabase.auth.signOut().catch(() => {})
 }

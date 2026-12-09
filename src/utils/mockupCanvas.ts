@@ -3,15 +3,21 @@ import neonTabletHandsMask from '@/assets/mockups/neon-tablet-hands.webp'
 import neonTabletBg from '@/assets/mockups/neon-tablet.webp'
 import slateMacbookBg from '@/assets/mockups/slate-macbook.webp'
 import volcanicLaptopBg from '@/assets/mockups/volcanic-laptop.webp'
-import type { ProjectMockupStyle } from '@/types'
+import volcanicLaptopFg from '@/assets/mockups/volcanic-laptop-fg.webp'
+import type { MockupFitMode, ProjectMockupStyle } from '@/types'
 import {
   computeHomography3x3,
+  DEFAULT_MOCKUP_FIT,
+  getPerspectiveSourceSize,
+  getVolcanicBackdropFontPx,
+  getVolcanicBackdropMetaFontPx,
   invert3x3,
-  MOCKUP_SRC_HEIGHT,
-  MOCKUP_SRC_WIDTH,
   PERSPECTIVE_MOCKUP_SPECS,
   type PerspectiveMockupKey,
   type Quad2D,
+  sanitizeBackdropMeta,
+  sanitizeBackdropText,
+  sanitizeMockupFit,
   SLATE_MACBOOK_SCREEN_RECT,
 } from './homography'
 import {
@@ -26,7 +32,7 @@ const OUT_WIDTH = 1600
 const OUT_HEIGHT = 900
 
 const PERSPECTIVE_BG_ASSETS: Record<PerspectiveMockupKey, { bg: string; mask?: string }> = {
-  'volcanic-laptop': { bg: volcanicLaptopBg },
+  'volcanic-laptop': { bg: volcanicLaptopBg, mask: volcanicLaptopFg },
   'neon-tablet': { bg: neonTabletBg, mask: neonTabletHandsMask },
   'graphite-laptop': { bg: graphiteLaptopBg },
 }
@@ -92,8 +98,67 @@ function computeCoverPlacement(srcW: number, srcH: number, dstW: number, dstH: n
   return { scale, drawW, drawH, offsetX, offsetY }
 }
 
+function drawScreenContentToCanvas(
+  ctx: CanvasRenderingContext2D,
+  shotCanvas: HTMLCanvasElement,
+  boxX: number,
+  boxY: number,
+  boxW: number,
+  boxH: number,
+  fitMode: MockupFitMode,
+) {
+  ctx.imageSmoothingEnabled = true
+  ctx.imageSmoothingQuality = 'high'
+
+  if (fitMode === 'fit') {
+    const { drawW, drawH, offsetX, offsetY } = computeCoverPlacement(shotCanvas.width, shotCanvas.height, boxW, boxH)
+    const bleedW = drawW * 1.1
+    const bleedH = drawH * 1.1
+    const bleedX = boxX + offsetX - (bleedW - drawW) / 2
+    const bleedY = boxY + offsetY - (bleedH - drawH) / 2
+    ctx.save()
+    if ('filter' in ctx) {
+      ctx.filter = 'blur(18px) brightness(0.72) saturate(1.1)'
+    }
+    ctx.drawImage(shotCanvas, bleedX, bleedY, bleedW, bleedH)
+    ctx.restore()
+
+    ctx.fillStyle = 'rgba(5, 6, 8, 0.16)'
+    ctx.fillRect(boxX, boxY, boxW, boxH)
+
+    const pad = Math.round(Math.min(boxW, boxH) * 0.04)
+    ctx.save()
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.45)'
+    ctx.shadowBlur = 24
+    ctx.shadowOffsetY = 12
+    drawContainedScreenshot(
+      ctx,
+      shotCanvas,
+      shotCanvas.width,
+      shotCanvas.height,
+      boxX + pad,
+      boxY + pad,
+      Math.max(10, boxW - pad * 2),
+      Math.max(10, boxH - pad * 2),
+    )
+    ctx.restore()
+    return
+  }
+
+  if (fitMode === 'crop') {
+    const { drawW, drawH, offsetX } = computeCoverPlacement(shotCanvas.width, shotCanvas.height, boxW, boxH)
+    ctx.drawImage(shotCanvas, boxX + offsetX, boxY, drawW, drawH)
+    return
+  }
+
+  // 'fill': stretch 100% corner-to-corner across the mockup screen bounds without cropping
+  ctx.drawImage(shotCanvas, boxX, boxY, boxW, boxH)
+}
+
 function buildSourceScreenCanvas(
   shotCanvas: HTMLCanvasElement,
+  srcWidth: number,
+  srcHeight: number,
   bgColor: string,
   rTop: number,
   rBottom: number,
@@ -101,42 +166,34 @@ function buildSourceScreenCanvas(
   notchLeftRatio = 0.5,
   notchWidthRatio = 0.115,
   notchHeightRatio = 0.036,
+  fitMode: MockupFitMode = DEFAULT_MOCKUP_FIT,
 ): HTMLCanvasElement {
   const srcCanvas = document.createElement('canvas')
-  srcCanvas.width = MOCKUP_SRC_WIDTH
-  srcCanvas.height = MOCKUP_SRC_HEIGHT
+  srcCanvas.width = srcWidth
+  srcCanvas.height = srcHeight
   const ctx = srcCanvas.getContext('2d')
   if (!ctx) throw new Error('Canvas 2D context is not available.')
 
   ctx.save()
-  drawRoundedRectPath(ctx, 0, 0, MOCKUP_SRC_WIDTH, MOCKUP_SRC_HEIGHT, rTop, rBottom)
+  drawRoundedRectPath(ctx, 0, 0, srcWidth, srcHeight, rTop, rBottom)
   ctx.clip()
 
   ctx.fillStyle = bgColor
-  ctx.fillRect(0, 0, MOCKUP_SRC_WIDTH, MOCKUP_SRC_HEIGHT)
+  ctx.fillRect(0, 0, srcWidth, srcHeight)
 
-  drawContainedScreenshot(
-    ctx,
-    shotCanvas,
-    shotCanvas.width,
-    shotCanvas.height,
-    0,
-    0,
-    MOCKUP_SRC_WIDTH,
-    MOCKUP_SRC_HEIGHT,
-  )
+  drawScreenContentToCanvas(ctx, shotCanvas, 0, 0, srcWidth, srcHeight, fitMode)
 
-  const sheen = ctx.createLinearGradient(0, 0, MOCKUP_SRC_WIDTH * 0.72, MOCKUP_SRC_HEIGHT * 0.55)
+  const sheen = ctx.createLinearGradient(0, 0, srcWidth * 0.72, srcHeight * 0.55)
   sheen.addColorStop(0, 'rgba(255,255,255,0.11)')
   sheen.addColorStop(0.42, 'rgba(255,255,255,0.025)')
   sheen.addColorStop(0.43, 'rgba(255,255,255,0)')
   ctx.fillStyle = sheen
-  ctx.fillRect(0, 0, MOCKUP_SRC_WIDTH, MOCKUP_SRC_HEIGHT)
+  ctx.fillRect(0, 0, srcWidth, srcHeight)
 
   if (hasNotch) {
-    const notchW = MOCKUP_SRC_WIDTH * notchWidthRatio
-    const notchH = MOCKUP_SRC_HEIGHT * notchHeightRatio
-    const nx = MOCKUP_SRC_WIDTH * notchLeftRatio - notchW / 2
+    const notchW = srcWidth * notchWidthRatio
+    const notchH = srcHeight * notchHeightRatio
+    const nx = srcWidth * notchLeftRatio - notchW / 2
     ctx.fillStyle = '#040507'
     drawRoundedRectPath(ctx, nx, -1, notchW, notchH + 1, 0, 7)
     ctx.fill()
@@ -215,7 +272,11 @@ function warpSourceOntoCanvas(
   dstCtx.putImageData(dstImageData, 0, 0)
 }
 
-function drawStudioGlassToCanvas(ctx: CanvasRenderingContext2D, shotCanvas: HTMLCanvasElement) {
+function drawStudioGlassToCanvas(
+  ctx: CanvasRenderingContext2D,
+  shotCanvas: HTMLCanvasElement,
+  fitMode: MockupFitMode,
+) {
   const baseGrad = ctx.createLinearGradient(0, 0, 0, OUT_HEIGHT)
   baseGrad.addColorStop(0, '#060c1d')
   baseGrad.addColorStop(1, '#0f1c3f')
@@ -284,8 +345,19 @@ function drawStudioGlassToCanvas(ctx: CanvasRenderingContext2D, shotCanvas: HTML
   ctx.clip()
   ctx.fillStyle = '#070d1d'
   ctx.fillRect(sx, sy, screenW, screenH)
-  drawContainedScreenshot(ctx, shotCanvas, shotCanvas.width, shotCanvas.height, sx, sy, screenW, screenH)
+  drawScreenContentToCanvas(ctx, shotCanvas, sx, sy, screenW, screenH, fitMode)
   ctx.restore()
+}
+
+export interface BakeMockupOptions {
+  aspectRatio?: number | null
+  zoom?: number
+  panX?: number
+  panY?: number
+  fitMode?: MockupFitMode | null
+  backdropText?: string | null
+  backdropMetaLeft?: string | null
+  backdropMetaRight?: string | null
 }
 
 /**
@@ -296,17 +368,25 @@ export async function bakeMockupToFile(
   rawFile: File,
   rotationDeg: number,
   mockupStyle: Exclude<ProjectMockupStyle, 'none'>,
+  options?: BakeMockupOptions,
 ): Promise<{ file: File; stats: ProcessedImageStats }> {
   const validationError = validateRawImageFile(rawFile)
   if (validationError) throw new Error(validationError)
 
+  const cleanFit = sanitizeMockupFit(options?.fitMode)
   const loaded = await loadImageElement(rawFile)
   try {
     const shotCanvas = renderTransformedCanvas(
       loaded.img,
       loaded.width,
       loaded.height,
-      { aspectRatio: null, zoom: 1, panX: 0, panY: 0, rotationDeg },
+      {
+        aspectRatio: options?.aspectRatio ?? null,
+        zoom: options?.zoom ?? 1,
+        panX: options?.panX ?? 0,
+        panY: options?.panY ?? 0,
+        rotationDeg,
+      },
       1920,
     )
 
@@ -317,7 +397,7 @@ export async function bakeMockupToFile(
     if (!outCtx) throw new Error('Canvas 2D context is not available.')
 
     if (mockupStyle === 'studio-glass') {
-      drawStudioGlassToCanvas(outCtx, shotCanvas)
+      drawStudioGlassToCanvas(outCtx, shotCanvas, cleanFit)
     } else if (mockupStyle === 'slate-macbook') {
       const bgImg = await loadStaticImage(slateMacbookBg)
       const bgW = bgImg.naturalWidth || SLATE_MACBOOK_SCREEN_RECT.width
@@ -344,7 +424,7 @@ export async function bakeMockupToFile(
       outCtx.clip()
       outCtx.fillStyle = SLATE_MACBOOK_SCREEN_RECT.screenBgColor
       outCtx.fillRect(sx, sy, sw, sh)
-      drawContainedScreenshot(outCtx, shotCanvas, shotCanvas.width, shotCanvas.height, sx, sy, sw, sh)
+      drawScreenContentToCanvas(outCtx, shotCanvas, sx, sy, sw, sh, cleanFit)
       outCtx.fillStyle = SLATE_MACBOOK_SCREEN_RECT.screenBgColor
       const nw = sw * 0.12
       const nh = sh * 0.042
@@ -365,9 +445,76 @@ export async function bakeMockupToFile(
       outCtx.fillRect(0, 0, OUT_WIDTH, OUT_HEIGHT)
       outCtx.drawImage(bgImg, offsetX, offsetY, drawW, drawH)
 
+      const isVolcanic = mockupStyle === 'volcanic-laptop'
+      const cleanBackdropText = isVolcanic ? sanitizeBackdropText(options?.backdropText) : ''
+      const cleanMetaLeft = isVolcanic ? sanitizeBackdropMeta(options?.backdropMetaLeft) : ''
+      const cleanMetaRight = isVolcanic ? sanitizeBackdropMeta(options?.backdropMetaRight) : ''
+
+      if (isVolcanic && (cleanBackdropText || cleanMetaLeft || cleanMetaRight)) {
+        if (typeof document !== 'undefined' && document.fonts?.load) {
+          await Promise.all([
+            document.fonts.load('500 20px "Manrope"').catch(() => undefined),
+            document.fonts.load('800 48px "Manrope"').catch(() => undefined),
+          ])
+        }
+
+        if (cleanMetaLeft || cleanMetaRight) {
+          const metaFontPx = getVolcanicBackdropMetaFontPx(spec.width) * scale
+          const metaTop = offsetY + drawH * 0.036
+          outCtx.save()
+          if ('letterSpacing' in outCtx) {
+            ;(outCtx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${(metaFontPx * 0.01).toFixed(2)}px`
+          }
+          outCtx.font = `500 ${metaFontPx}px "Manrope", system-ui, sans-serif`
+          outCtx.fillStyle = 'rgba(255, 255, 255, 0.80)'
+          outCtx.textBaseline = 'top'
+          if (cleanMetaLeft) {
+            outCtx.textAlign = 'left'
+            outCtx.fillText(cleanMetaLeft, offsetX + drawW * 0.078, metaTop, drawW * 0.4)
+          }
+          if (cleanMetaRight) {
+            outCtx.textAlign = 'right'
+            outCtx.fillText(cleanMetaRight, offsetX + drawW * 0.922, metaTop, drawW * 0.4)
+          }
+          outCtx.restore()
+        }
+
+        if (cleanBackdropText) {
+          let fontPx = getVolcanicBackdropFontPx(cleanBackdropText.length, spec.width) * scale
+          const maxTextWidth = drawW * 0.9
+          outCtx.save()
+          const applyFont = (px: number) => {
+            if ('letterSpacing' in outCtx) {
+              ;(outCtx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${(px * 0.04).toFixed(2)}px`
+            }
+            outCtx.font = `800 ${px}px "Manrope", system-ui, sans-serif`
+          }
+          applyFont(fontPx)
+          const measured = outCtx.measureText(cleanBackdropText).width
+          if (measured > maxTextWidth && measured > 0) {
+            fontPx = fontPx * (maxTextWidth / measured)
+            applyFont(fontPx)
+          }
+          const textTop = offsetY + drawH * 0.07
+          const textHeight = fontPx * 0.92
+          const grad = outCtx.createLinearGradient(0, textTop, 0, textTop + textHeight)
+          grad.addColorStop(0, 'rgba(255, 255, 255, 0.46)')
+          grad.addColorStop(0.58, 'rgba(255, 255, 255, 0.20)')
+          grad.addColorStop(1, 'rgba(255, 255, 255, 0.03)')
+          outCtx.fillStyle = grad
+          outCtx.textAlign = 'center'
+          outCtx.textBaseline = 'top'
+          outCtx.fillText(cleanBackdropText, offsetX + drawW / 2, textTop)
+          outCtx.restore()
+        }
+      }
+
+      const { width: srcWidth, height: srcHeight } = getPerspectiveSourceSize(spec)
       const scaledQuad = spec.quad.map(([x, y]) => [x * scale + offsetX, y * scale + offsetY]) as Quad2D
       const srcCanvas = buildSourceScreenCanvas(
         shotCanvas,
+        srcWidth,
+        srcHeight,
         spec.screenBgColor,
         spec.cornerRadiusPx,
         spec.bottomCornerRadiusPx,
@@ -375,6 +522,7 @@ export async function bakeMockupToFile(
         spec.notchLeftRatio,
         spec.notchWidthRatio,
         spec.notchHeightRatio,
+        cleanFit,
       )
       warpSourceOntoCanvas(outCtx, srcCanvas, scaledQuad)
 

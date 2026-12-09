@@ -1,6 +1,13 @@
 import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from 'react'
-import type { ProjectMockupStyle } from '@/types'
+import type { MockupFitMode, ProjectMockupStyle } from '@/types'
 import { ProjectMockupFrame } from '@/components/work/ProjectMockupFrame'
+import {
+  MOCKUP_FIT_CHOICES,
+  MOCKUP_SIZE_GUIDES,
+  sanitizeBackdropMeta,
+  sanitizeBackdropText,
+  sanitizeMockupFit,
+} from '@/utils/homography'
 import {
   formatFileSize,
   getPresetAspectNumber,
@@ -12,12 +19,18 @@ import {
   validateRawImageFile,
 } from '@/utils/imageProcessor'
 import { bakeMockupToFile } from '@/utils/mockupCanvas'
-import { ADMIN_CARD_CLASS, ADMIN_PILL_BTN_PRIMARY, ADMIN_PILL_BTN_SECONDARY, AdminNotice } from './AdminUi'
+import {
+  ADMIN_CARD_CLASS,
+  ADMIN_INPUT_CLASS,
+  ADMIN_PILL_BTN_PRIMARY,
+  ADMIN_PILL_BTN_SECONDARY,
+  AdminNotice,
+} from './AdminUi'
 
 export const MOCKUP_STYLE_CHOICES: Array<{ value: ProjectMockupStyle; label: string; description: string }> = [
   { value: 'slate-macbook', label: 'Slate MacBook', description: 'Laptop 16:10 · Rasio utuh' },
   { value: 'studio-glass', label: 'Studio Glass', description: 'Glass Float · Rasio utuh' },
-  { value: 'volcanic-laptop', label: 'Volcanic Laptop', description: 'Warm 3D · Rasio utuh' },
+  { value: 'volcanic-laptop', label: 'Volcanic Laptop', description: 'Warm 3D · Backdrop teks' },
   { value: 'neon-tablet', label: 'Neon Tablet', description: 'Tablet + Hand · Rasio utuh' },
   { value: 'graphite-laptop', label: 'Graphite Laptop', description: 'Close-Up Kanan' },
   { value: 'none', label: 'Tanpa Mockup', description: 'Banner · Aspect Ratio' },
@@ -41,6 +54,14 @@ export function AdminImageEditorModal({
   enableMockupPicker = true,
   mockupStyle,
   onMockupStyleChange,
+  mockupFit,
+  onMockupFitChange,
+  backdropText,
+  onBackdropTextChange,
+  backdropMetaLeft,
+  onBackdropMetaLeftChange,
+  backdropMetaRight,
+  onBackdropMetaRightChange,
   onCancel,
   onConfirm,
 }: {
@@ -49,38 +70,83 @@ export function AdminImageEditorModal({
   enableMockupPicker?: boolean
   mockupStyle?: ProjectMockupStyle
   onMockupStyleChange?: (next: ProjectMockupStyle) => void
+  mockupFit?: MockupFitMode | null
+  onMockupFitChange?: (next: MockupFitMode) => void
+  backdropText?: string | null
+  onBackdropTextChange?: (next: string) => void
+  backdropMetaLeft?: string | null
+  onBackdropMetaLeftChange?: (next: string) => void
+  backdropMetaRight?: string | null
+  onBackdropMetaRightChange?: (next: string) => void
   onCancel: () => void
   onConfirm: (processedFile: File, stats: ProcessedImageStats) => Promise<void> | void
 }) {
   const resolvedInitialMockup: ProjectMockupStyle = enableMockupPicker
     ? (mockupStyle ?? (onMockupStyleChange ? 'slate-macbook' : 'none'))
     : 'none'
+  const resolvedInitialFit = sanitizeMockupFit(mockupFit)
+  const resolvedInitialBackdrop = sanitizeBackdropText(backdropText)
+  const resolvedInitialMetaLeft = sanitizeBackdropMeta(backdropMetaLeft)
+  const resolvedInitialMetaRight = sanitizeBackdropMeta(backdropMetaRight)
+
   const previewCanvasRef = useRef<HTMLCanvasElement>(null)
   const loadedRef = useRef<{ img: HTMLImageElement; width: number; height: number; revoke: () => void } | null>(null)
   const dragStateRef = useRef<{ pointerId: number; startX: number; startY: number; startPanX: number; startPanY: number } | null>(null)
-  const initialConfigRef = useRef({ defaultAspect, enableMockupPicker, mockupStyle: resolvedInitialMockup })
-  initialConfigRef.current = { defaultAspect, enableMockupPicker, mockupStyle: resolvedInitialMockup }
+  const initialConfigRef = useRef({
+    defaultAspect,
+    enableMockupPicker,
+    mockupStyle: resolvedInitialMockup,
+    mockupFit: resolvedInitialFit,
+    backdropText: resolvedInitialBackdrop,
+    backdropMetaLeft: resolvedInitialMetaLeft,
+    backdropMetaRight: resolvedInitialMetaRight,
+  })
+  initialConfigRef.current = {
+    defaultAspect,
+    enableMockupPicker,
+    mockupStyle: resolvedInitialMockup,
+    mockupFit: resolvedInitialFit,
+    backdropText: resolvedInitialBackdrop,
+    backdropMetaLeft: resolvedInitialMetaLeft,
+    backdropMetaRight: resolvedInitialMetaRight,
+  }
 
   const [localMockupStyle, setLocalMockupStyle] = useState<ProjectMockupStyle>(resolvedInitialMockup)
+  const [localMockupFit, setLocalMockupFit] = useState<MockupFitMode>(resolvedInitialFit)
+  const [localBackdropText, setLocalBackdropText] = useState<string>(resolvedInitialBackdrop)
+  const [localMetaLeft, setLocalMetaLeft] = useState<string>(resolvedInitialMetaLeft)
+  const [localMetaRight, setLocalMetaRight] = useState<string>(resolvedInitialMetaRight)
+  const [previewMode, setPreviewMode] = useState<'mockup' | 'crop'>('mockup')
   const [aspectPreset, setAspectPreset] = useState<ImageAspectPreset>(
     enableMockupPicker && resolvedInitialMockup !== 'none' ? 'free' : defaultAspect,
   )
   const [zoom, setZoom] = useState(1)
   const [panX, setPanX] = useState(0)
   const [panY, setPanY] = useState(0)
-  const [rotationDeg, setRotationDeg] = useState(0)
+  const [coarseRotationDeg, setCoarseRotationDeg] = useState(0)
+  const [fineTiltDeg, setFineTiltDeg] = useState(0)
   const [naturalSize, setNaturalSize] = useState<{ width: number; height: number } | null>(null)
   const [rawObjectUrl, setRawObjectUrl] = useState<string | null>(null)
-  const [rotatedPreviewDataUrl, setRotatedPreviewDataUrl] = useState<string | null>(null)
+  const [transformedPreviewUrl, setTransformedPreviewUrl] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
   const isUsingMockup = enableMockupPicker && localMockupStyle !== 'none'
+  const sizeGuide = MOCKUP_SIZE_GUIDES[localMockupStyle]
+  // Mockup mode never crops via aspect preset — only 'none' exposes Aspect Ratio presets
+  const resolvedAspectRatio = isUsingMockup ? null : getPresetAspectNumber(aspectPreset)
+  const totalRotationDeg = coarseRotationDeg + fineTiltDeg
+  const hasImageTransform =
+    resolvedAspectRatio !== null ||
+    zoom > 1.001 ||
+    Math.abs(panX) > 0.001 ||
+    Math.abs(panY) > 0.001 ||
+    Math.abs(totalRotationDeg) > 0.001
 
   useEffect(() => {
     if (!file) {
       setRawObjectUrl(null)
-      setRotatedPreviewDataUrl(null)
+      setTransformedPreviewUrl(null)
       return
     }
 
@@ -88,12 +154,18 @@ export function AdminImageEditorModal({
     const initialMockup: ProjectMockupStyle = cfg.enableMockupPicker ? cfg.mockupStyle : 'none'
     const initialUsingMockup = cfg.enableMockupPicker && initialMockup !== 'none'
     setLocalMockupStyle(initialMockup)
+    setLocalMockupFit(cfg.mockupFit)
+    setLocalBackdropText(cfg.backdropText)
+    setLocalMetaLeft(cfg.backdropMetaLeft)
+    setLocalMetaRight(cfg.backdropMetaRight)
+    setPreviewMode('mockup')
     setAspectPreset(initialUsingMockup ? 'free' : cfg.defaultAspect)
     setZoom(1)
     setPanX(0)
     setPanY(0)
-    setRotationDeg(0)
-    setRotatedPreviewDataUrl(null)
+    setCoarseRotationDeg(0)
+    setFineTiltDeg(0)
+    setTransformedPreviewUrl(null)
     setError(null)
 
     const validationError = validateRawImageFile(file)
@@ -148,26 +220,30 @@ export function AdminImageEditorModal({
     const loaded = loadedRef.current
     if (!loaded || !naturalSize) return
 
-    if (isUsingMockup) {
-      if (rotationDeg === 0) {
-        setRotatedPreviewDataUrl(null)
+    if (isUsingMockup && previewMode === 'mockup') {
+      if (!hasImageTransform) {
+        setTransformedPreviewUrl(null)
         return
       }
-      const rendered = renderTransformedCanvas(
-        loaded.img,
-        loaded.width,
-        loaded.height,
-        {
-          aspectRatio: null,
-          zoom: 1,
-          panX: 0,
-          panY: 0,
-          rotationDeg,
-        },
-        1080,
-      )
-      setRotatedPreviewDataUrl(rendered.toDataURL('image/webp', 0.85))
-      return
+      const timer = window.setTimeout(() => {
+        const currentLoaded = loadedRef.current
+        if (!currentLoaded) return
+        const rendered = renderTransformedCanvas(
+          currentLoaded.img,
+          currentLoaded.width,
+          currentLoaded.height,
+          {
+            aspectRatio: null,
+            zoom,
+            panX,
+            panY,
+            rotationDeg: totalRotationDeg,
+          },
+          1080,
+        )
+        setTransformedPreviewUrl(rendered.toDataURL('image/webp', 0.85))
+      }, 40)
+      return () => window.clearTimeout(timer)
     }
 
     const canvas = previewCanvasRef.current
@@ -178,11 +254,11 @@ export function AdminImageEditorModal({
       loaded.width,
       loaded.height,
       {
-        aspectRatio: getPresetAspectNumber(aspectPreset),
+        aspectRatio: resolvedAspectRatio,
         zoom,
         panX,
         panY,
-        rotationDeg,
+        rotationDeg: totalRotationDeg,
       },
       720,
     )
@@ -194,7 +270,7 @@ export function AdminImageEditorModal({
       ctx.clearRect(0, 0, canvas.width, canvas.height)
       ctx.drawImage(rendered, 0, 0)
     }
-  }, [aspectPreset, zoom, panX, panY, rotationDeg, naturalSize, isUsingMockup])
+  }, [resolvedAspectRatio, zoom, panX, panY, totalRotationDeg, naturalSize, isUsingMockup, previewMode, hasImageTransform])
 
   if (!file) return null
 
@@ -234,10 +310,12 @@ export function AdminImageEditorModal({
     if (busy) return
     setLocalMockupStyle(next)
     if (next === 'none') {
+      setPreviewMode('crop')
       setAspectPreset(defaultAspect)
       setPanX(0)
       setPanY(0)
     } else {
+      setPreviewMode('mockup')
       setAspectPreset('free')
       setZoom(1)
       setPanX(0)
@@ -250,7 +328,8 @@ export function AdminImageEditorModal({
     setZoom(1)
     setPanX(0)
     setPanY(0)
-    setRotationDeg(0)
+    setCoarseRotationDeg(0)
+    setFineTiltDeg(0)
   }
 
   const shouldBakeMockup = isUsingMockup && !onMockupStyleChange
@@ -261,28 +340,34 @@ export function AdminImageEditorModal({
     setError(null)
     try {
       const { file: processedFile, stats } = shouldBakeMockup
-        ? await bakeMockupToFile(file, rotationDeg, localMockupStyle as Exclude<ProjectMockupStyle, 'none'>)
-        : await processImageForUpload(
-            file,
-            isUsingMockup
-              ? {
-                  aspectRatio: null,
-                  zoom: 1,
-                  panX: 0,
-                  panY: 0,
-                  rotationDeg,
-                }
-              : {
-                  aspectRatio: getPresetAspectNumber(aspectPreset),
-                  zoom,
-                  panX,
-                  panY,
-                  rotationDeg,
-                },
-          )
+        ? await bakeMockupToFile(file, totalRotationDeg, localMockupStyle as Exclude<ProjectMockupStyle, 'none'>, {
+            aspectRatio: null,
+            zoom,
+            panX,
+            panY,
+            fitMode: localMockupFit,
+            backdropText: localBackdropText,
+            backdropMetaLeft: localMetaLeft,
+            backdropMetaRight: localMetaRight,
+          })
+        : await processImageForUpload(file, {
+            aspectRatio: resolvedAspectRatio,
+            zoom,
+            panX,
+            panY,
+            rotationDeg: totalRotationDeg,
+          })
       await onConfirm(processedFile, stats)
       if (enableMockupPicker && onMockupStyleChange) {
         onMockupStyleChange(localMockupStyle)
+      }
+      if (enableMockupPicker && onMockupFitChange) {
+        onMockupFitChange(localMockupFit)
+      }
+      if (enableMockupPicker && localMockupStyle === 'volcanic-laptop') {
+        onBackdropTextChange?.(sanitizeBackdropText(localBackdropText))
+        onBackdropMetaLeftChange?.(sanitizeBackdropMeta(localMetaLeft))
+        onBackdropMetaRightChange?.(sanitizeBackdropMeta(localMetaRight))
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to compress and upload image.')
@@ -291,7 +376,7 @@ export function AdminImageEditorModal({
     }
   }
 
-  const mockupPreviewSrc = rotationDeg === 0 ? rawObjectUrl : rotatedPreviewDataUrl ?? rawObjectUrl
+  const mockupPreviewSrc = hasImageTransform ? transformedPreviewUrl ?? rawObjectUrl : rawObjectUrl
 
   return (
     <div
@@ -304,7 +389,7 @@ export function AdminImageEditorModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="image-editor-title"
-        className={`${ADMIN_CARD_CLASS} flex max-h-[92vh] w-full max-w-2xl flex-col overflow-y-auto shadow-2xl`}
+        className={`${ADMIN_CARD_CLASS} flex max-h-[92vh] w-full max-w-2xl flex-col overflow-y-auto text-navy shadow-2xl`}
       >
         <div className="flex items-start justify-between gap-3 border-b border-line/70 px-4 py-4 sm:px-6">
           <div>
@@ -313,7 +398,7 @@ export function AdminImageEditorModal({
             </h2>
             <p className="mt-0.5 text-xs text-slate">
               {isUsingMockup
-                ? 'Gambar dipertahankan 100% sesuai rasio asli agar tidak terpotong di dalam frame mockup.'
+                ? 'Pilih frame mockup di atas, pantau preview di tengah, lalu sesuaikan Fit / Zoom / Kemiringan di bawah.'
                 : 'Drag inside the frame to adjust position, set aspect ratio, then upload as lightweight WebP.'}
             </p>
           </div>
@@ -331,8 +416,9 @@ export function AdminImageEditorModal({
         <div className="space-y-5 p-4 sm:p-6">
           {error && <AdminNotice type="error" message={error} onDismiss={() => setError(null)} />}
 
+          {/* 1. Mockup Style + Size Guide */}
           {enableMockupPicker && (
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               <span className="block text-xs font-semibold text-navy">Mockup Style</span>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="Mockup style selector">
                 {MOCKUP_STYLE_CHOICES.map((opt) => {
@@ -356,25 +442,54 @@ export function AdminImageEditorModal({
                   )
                 })}
               </div>
-              <p className="text-[11px] text-slate">
-                {shouldBakeMockup
-                  ? 'Mode Baked Canvas: bingkai mockup dirender langsung menjadi gambar WebP 1600×900 siap pakai.'
-                  : localMockupStyle === 'graphite-laptop'
-                    ? 'Graphite Laptop merupakan frame close-up (~18% tepi kanan UI terpotong bingkai secara artistik).'
-                    : 'Screenshot disimpan penuh tanpa crop; bingkai mockup dirender dinamis dan dapat diganti kapan saja.'}
-              </p>
+
+              <div className="rounded-xl border border-blue/15 bg-soft/35 px-3 py-2 text-[11px] text-navy">
+                <span className="font-semibold">{sizeGuide.recommended}</span>
+                <span className="block text-[10px] text-slate">{sizeGuide.compatible}</span>
+              </div>
             </div>
           )}
 
-          {/* Preview Viewport: Live Mockup Frame OR Dark Crop Canvas */}
+          {/* 2. Preview Viewport: Live Mockup Frame OR Zoom/Position Canvas */}
           <div className="flex flex-col items-center justify-center rounded-2xl bg-navy p-4 sm:p-5">
-            {isUsingMockup && mockupPreviewSrc ? (
+            {isUsingMockup && (
+              <div className="mb-3 flex flex-wrap items-center justify-center gap-1.5 rounded-full bg-white/10 p-1" role="tablist">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={previewMode === 'mockup'}
+                  onClick={() => setPreviewMode('mockup')}
+                  className={`rounded-full px-3.5 py-1 text-[11px] font-semibold transition ${
+                    previewMode === 'mockup' ? 'bg-blue text-white' : 'text-white/75 hover:text-white'
+                  }`}
+                >
+                  Live Mockup Preview
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={previewMode === 'crop'}
+                  onClick={() => setPreviewMode('crop')}
+                  className={`rounded-full px-3.5 py-1 text-[11px] font-semibold transition ${
+                    previewMode === 'crop' ? 'bg-blue text-white' : 'text-white/75 hover:text-white'
+                  }`}
+                >
+                  Atur Zoom, Posisi &amp; Kemiringan
+                </button>
+              </div>
+            )}
+
+            {isUsingMockup && previewMode === 'mockup' && mockupPreviewSrc ? (
               <div className="aspect-[16/9] w-full max-w-xl overflow-hidden rounded-xl border border-white/15 bg-[#060c1d]">
                 <ProjectMockupFrame
                   imageUrl={mockupPreviewSrc}
                   alt="Live mockup preview"
                   style={localMockupStyle}
                   projectName="Live Preview"
+                  mockupFit={localMockupFit}
+                  backdropText={localBackdropText}
+                  backdropMetaLeft={localMetaLeft}
+                  backdropMetaRight={localMetaRight}
                   variant="overview"
                 />
               </div>
@@ -384,18 +499,11 @@ export function AdminImageEditorModal({
                 onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerUp}
                 onPointerCancel={handlePointerUp}
-                title="Drag to reposition crop"
+                title="Drag to reposition image"
                 className="relative flex max-h-[42vh] max-w-full cursor-grab items-center justify-center overflow-hidden rounded-xl border border-white/25 bg-black/30 select-none active:cursor-grabbing touch-none"
               >
-                <canvas
-                  ref={previewCanvasRef}
-                  className="block max-h-[42vh] max-w-full object-contain"
-                />
-                {/* Subtle rule-of-thirds guides */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3"
-                >
+                <canvas ref={previewCanvasRef} className="block max-h-[42vh] max-w-full object-contain" />
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3">
                   <span className="border-r border-b border-white/15" />
                   <span className="border-r border-b border-white/15" />
                   <span className="border-b border-white/15" />
@@ -414,39 +522,107 @@ export function AdminImageEditorModal({
             </p>
           </div>
 
-          {isUsingMockup ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line/65 bg-ice/45 p-4">
-              <span className="inline-flex items-center rounded-full bg-soft px-3 py-1 text-xs font-semibold text-blue">
-                Original Ratio Active · Gambar utuh tanpa pemotongan
-              </span>
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => setRotationDeg((deg) => (deg - 90 + 360) % 360)}
-                  className={ADMIN_PILL_BTN_SECONDARY}
-                >
-                  -90°
-                </button>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => setRotationDeg((deg) => (deg + 90) % 360)}
-                  className={ADMIN_PILL_BTN_SECONDARY}
-                >
-                  +90°
-                </button>
-                {rotationDeg !== 0 && (
-                  <button type="button" disabled={busy} onClick={resetAll} className={ADMIN_PILL_BTN_SECONDARY}>
-                    Reset
-                  </button>
-                )}
+          {/* 3. BELOW Preview: Tampilan Layar (Fill | Fit | Crop) */}
+          {isUsingMockup && (
+            <div className="space-y-2 rounded-2xl border border-line/70 bg-ice/45 p-4">
+              <span className="block text-xs font-semibold text-navy">Tampilan Layar (Screen Fit)</span>
+              <div className="grid grid-cols-3 gap-2" role="group" aria-label="Modal screen fit mode">
+                {MOCKUP_FIT_CHOICES.map((opt) => {
+                  const active = localMockupFit === opt.value
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      disabled={busy}
+                      aria-pressed={active}
+                      onClick={() => setLocalMockupFit(opt.value)}
+                      className={`flex min-h-11 flex-col items-center justify-center rounded-xl px-2.5 py-2 text-center transition ${
+                        active ? 'bg-navy text-white shadow-xs' : 'bg-white text-slate hover:text-navy'
+                      }`}
+                    >
+                      <span className="text-xs font-bold">{opt.label}</span>
+                      <span className={`mt-0.5 text-[10px] leading-tight ${active ? 'text-white/80' : 'text-slate'}`}>
+                        {opt.description}
+                      </span>
+                    </button>
+                  )
+                })}
               </div>
             </div>
-          ) : (
-            <>
-              {/* Aspect Ratio Presets */}
-              <div className="space-y-2">
+          )}
+
+          {/* 4. BELOW Preview: Volcanic Laptop Backdrop Text & Corner Labels */}
+          {enableMockupPicker && localMockupStyle === 'volcanic-laptop' && (
+            <div className="space-y-3 rounded-2xl border border-line/70 bg-ice/55 p-4">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                  <label htmlFor="modal-backdrop-text" className="text-xs font-semibold text-navy">
+                    Tulisan Belakang Laptop (Backdrop Text)
+                  </label>
+                  <span className="font-mono text-[10px] font-semibold text-slate">
+                    {localBackdropText.length}/12
+                  </span>
+                </div>
+                <input
+                  id="modal-backdrop-text"
+                  type="text"
+                  maxLength={12}
+                  disabled={busy}
+                  value={localBackdropText}
+                  onChange={(e) => setLocalBackdropText(e.target.value.toUpperCase().slice(0, 12))}
+                  placeholder="Misal: FLUXOR (kosong = tanpa teks)"
+                  className={`${ADMIN_INPUT_CLASS} uppercase tracking-[0.06em]`}
+                />
+                <p className="text-[10px] text-slate">
+                  Optimal 4–8 huruf · Maks 12 karakter (1 baris). Kosongkan bila ingin latar oranye bersih.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-2.5 border-t border-line/50 pt-2.5 sm:grid-cols-2">
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between gap-1">
+                    <label htmlFor="modal-meta-left" className="text-[11px] font-semibold text-navy">
+                      Label Kiri Atas
+                    </label>
+                    <span className="font-mono text-[10px] text-slate">{localMetaLeft.length}/32</span>
+                  </div>
+                  <input
+                    id="modal-meta-left"
+                    type="text"
+                    maxLength={32}
+                    disabled={busy}
+                    value={localMetaLeft}
+                    onChange={(e) => setLocalMetaLeft(e.target.value.slice(0, 32))}
+                    placeholder="Landing Page + Mobile App"
+                    className={ADMIN_INPUT_CLASS}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between gap-1">
+                    <label htmlFor="modal-meta-right" className="text-[11px] font-semibold text-navy">
+                      Label Kanan Atas
+                    </label>
+                    <span className="font-mono text-[10px] text-slate">{localMetaRight.length}/32</span>
+                  </div>
+                  <input
+                    id="modal-meta-right"
+                    type="text"
+                    maxLength={32}
+                    disabled={busy}
+                    value={localMetaRight}
+                    onChange={(e) => setLocalMetaRight(e.target.value.slice(0, 32))}
+                    placeholder="UX / UI Design"
+                    className={ADMIN_INPUT_CLASS}
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 5. Transform Controls: Aspect Ratio ONLY when !isUsingMockup; Zoom, Pan X/Y & Kemiringan always active */}
+          <div className="space-y-4 rounded-2xl border border-line/65 bg-ice/45 p-4">
+            {!isUsingMockup && (
+              <div className="space-y-2 border-b border-line/60 pb-3">
                 <span className="block text-xs font-semibold text-navy">Aspect Ratio</span>
                 <div className="flex flex-wrap gap-2" role="group" aria-label="Crop aspect ratio presets">
                   {ASPECT_OPTIONS.map((opt) => {
@@ -462,8 +638,8 @@ export function AdminImageEditorModal({
                           setPanX(0)
                           setPanY(0)
                         }}
-                        className={`inline-flex min-h-11 items-center rounded-full px-4 text-xs font-semibold transition ${
-                          active ? 'bg-blue text-white shadow-xs' : 'bg-ice text-slate hover:bg-soft/60 hover:text-navy'
+                        className={`inline-flex min-h-10 items-center rounded-full px-3.5 text-xs font-semibold transition ${
+                          active ? 'bg-blue text-white shadow-xs' : 'bg-white text-slate hover:bg-soft/60 hover:text-navy'
                         }`}
                       >
                         {opt.label}
@@ -472,23 +648,84 @@ export function AdminImageEditorModal({
                   })}
                 </div>
               </div>
+            )}
 
-              {/* Zoom & Rotate Controls */}
-              <div className="grid grid-cols-1 gap-4 rounded-2xl border border-line/65 bg-ice/45 p-4 sm:grid-cols-[1fr_auto] sm:items-center">
-                <div className="space-y-2">
+            <div className="space-y-3">
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-xs font-semibold text-navy">
+                  <label htmlFor="editor-zoom">Zoom</label>
+                  <span className="text-blue">{zoom.toFixed(2)}x</span>
+                </div>
+                <input
+                  id="editor-zoom"
+                  type="range"
+                  min={1}
+                  max={3}
+                  step={0.05}
+                  disabled={busy}
+                  value={zoom}
+                  onChange={(e) => setZoom(Number(e.target.value))}
+                  className="h-2 w-full cursor-pointer accent-blue"
+                />
+              </div>
+
+              {(zoom > 1.001 || Math.abs(totalRotationDeg) > 0.001 || (!isUsingMockup && resolvedAspectRatio !== null)) && (
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between text-[11px] font-semibold text-navy">
+                      <label htmlFor="editor-pan-x">Geser X</label>
+                      <span className="font-mono text-[10px] text-slate">{Math.round(panX * 100)}%</span>
+                    </div>
+                    <input
+                      id="editor-pan-x"
+                      type="range"
+                      min={-1}
+                      max={1}
+                      step={0.05}
+                      disabled={busy}
+                      value={panX}
+                      onChange={(e) => setPanX(Number(e.target.value))}
+                      className="h-1.5 w-full cursor-pointer accent-blue"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between text-[11px] font-semibold text-navy">
+                      <label htmlFor="editor-pan-y">Geser Y</label>
+                      <span className="font-mono text-[10px] text-slate">{Math.round(panY * 100)}%</span>
+                    </div>
+                    <input
+                      id="editor-pan-y"
+                      type="range"
+                      min={-1}
+                      max={1}
+                      step={0.05}
+                      disabled={busy}
+                      value={panY}
+                      onChange={(e) => setPanY(Number(e.target.value))}
+                      className="h-1.5 w-full cursor-pointer accent-blue"
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 gap-3 border-t border-line/60 pt-3 sm:grid-cols-[1fr_auto] sm:items-center">
+                <div className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs font-semibold text-navy">
-                    <label htmlFor="editor-zoom">Zoom</label>
-                    <span className="text-blue">{zoom.toFixed(2)}x</span>
+                    <label htmlFor="editor-tilt">Kemiringan Halus (Rotate)</label>
+                    <span className="font-mono text-[11px] text-blue">
+                      {fineTiltDeg > 0 ? `+${fineTiltDeg.toFixed(1)}°` : `${fineTiltDeg.toFixed(1)}°`}
+                      {coarseRotationDeg !== 0 ? ` (${coarseRotationDeg}°)` : ''}
+                    </span>
                   </div>
                   <input
-                    id="editor-zoom"
+                    id="editor-tilt"
                     type="range"
-                    min={1}
-                    max={3}
-                    step={0.05}
+                    min={-15}
+                    max={15}
+                    step={0.5}
                     disabled={busy}
-                    value={zoom}
-                    onChange={(e) => setZoom(Number(e.target.value))}
+                    value={fineTiltDeg}
+                    onChange={(e) => setFineTiltDeg(Number(e.target.value))}
                     className="h-2 w-full cursor-pointer accent-blue"
                   />
                 </div>
@@ -497,7 +734,7 @@ export function AdminImageEditorModal({
                   <button
                     type="button"
                     disabled={busy}
-                    onClick={() => setRotationDeg((deg) => (deg - 90 + 360) % 360)}
+                    onClick={() => setCoarseRotationDeg((deg) => (deg - 90 + 360) % 360)}
                     className={ADMIN_PILL_BTN_SECONDARY}
                   >
                     -90°
@@ -505,7 +742,7 @@ export function AdminImageEditorModal({
                   <button
                     type="button"
                     disabled={busy}
-                    onClick={() => setRotationDeg((deg) => (deg + 90) % 360)}
+                    onClick={() => setCoarseRotationDeg((deg) => (deg + 90) % 360)}
                     className={ADMIN_PILL_BTN_SECONDARY}
                   >
                     +90°
@@ -521,18 +758,13 @@ export function AdminImageEditorModal({
                   >
                     Center
                   </button>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={resetAll}
-                    className={ADMIN_PILL_BTN_SECONDARY}
-                  >
+                  <button type="button" disabled={busy} onClick={resetAll} className={ADMIN_PILL_BTN_SECONDARY}>
                     Reset
                   </button>
                 </div>
               </div>
-            </>
-          )}
+            </div>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line/70 px-4 py-4 sm:px-6">

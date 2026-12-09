@@ -116,6 +116,10 @@ export interface Database {
             | 'volcanic-laptop'
             | 'neon-tablet'
             | 'graphite-laptop'
+          mockup_backdrop_text?: string | null
+          mockup_backdrop_left?: string | null
+          mockup_backdrop_right?: string | null
+          mockup_fit?: string | null
           cover_image_url: string | null
           scope_label: string | null
           overview_title: string | null
@@ -150,6 +154,10 @@ export interface Database {
             | 'volcanic-laptop'
             | 'neon-tablet'
             | 'graphite-laptop'
+          mockup_backdrop_text?: string | null
+          mockup_backdrop_left?: string | null
+          mockup_backdrop_right?: string | null
+          mockup_fit?: string | null
           cover_image_url?: string | null
           scope_label?: string | null
           overview_title?: string | null
@@ -184,6 +192,10 @@ export interface Database {
             | 'volcanic-laptop'
             | 'neon-tablet'
             | 'graphite-laptop'
+          mockup_backdrop_text?: string | null
+          mockup_backdrop_left?: string | null
+          mockup_backdrop_right?: string | null
+          mockup_fit?: string | null
           cover_image_url?: string | null
           scope_label?: string | null
           overview_title?: string | null

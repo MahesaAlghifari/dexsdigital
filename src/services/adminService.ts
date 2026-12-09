@@ -18,6 +18,7 @@ import type {
   SiteSettings,
   SocialLink,
 } from '@/types'
+import { DEFAULT_MOCKUP_FIT, sanitizeBackdropMeta, sanitizeBackdropText, sanitizeMockupFit } from '@/utils/homography'
 import type { Database, Json } from '@/types/database'
 import { parseDeliverables, parseGalleryImages, parseMetrics, parseStackKeys } from '@/utils/projectParsers'
 import { normalizeWhatsAppNumber } from '@/utils/whatsapp'
@@ -64,6 +65,10 @@ function mapProject(row: ProjectRow): AdminProject {
     overview: row.overview,
     tone: row.tone,
     mockupStyle: row.mockup_style ?? 'none',
+    mockupFit: sanitizeMockupFit(row.mockup_fit),
+    backdropText: row.mockup_backdrop_text ? sanitizeBackdropText(row.mockup_backdrop_text) : null,
+    backdropMetaLeft: row.mockup_backdrop_left ? sanitizeBackdropMeta(row.mockup_backdrop_left) : null,
+    backdropMetaRight: row.mockup_backdrop_right ? sanitizeBackdropMeta(row.mockup_backdrop_right) : null,
     coverImageUrl: row.cover_image_url,
     scopeLabel: row.scope_label,
     overviewTitle: row.overview_title,
@@ -278,6 +283,11 @@ export async function saveProject(
     normalizedKeys.add(key)
   }
 
+  const cleanBackdropText = sanitizeBackdropText(input.backdropText)
+  const cleanMetaLeft = sanitizeBackdropMeta(input.backdropMetaLeft)
+  const cleanMetaRight = sanitizeBackdropMeta(input.backdropMetaRight)
+  const cleanFit = sanitizeMockupFit(input.mockupFit)
+
   const payload = {
     slug: input.slug.trim(),
     name: input.name.trim(),
@@ -287,6 +297,10 @@ export async function saveProject(
     overview: input.overview.trim(),
     tone: input.tone,
     mockup_style: input.mockupStyle ?? 'none',
+    mockup_fit: input.mockupStyle && input.mockupStyle !== 'none' && cleanFit !== DEFAULT_MOCKUP_FIT ? cleanFit : null,
+    mockup_backdrop_text: input.mockupStyle === 'volcanic-laptop' && cleanBackdropText ? cleanBackdropText : null,
+    mockup_backdrop_left: input.mockupStyle === 'volcanic-laptop' && cleanMetaLeft ? cleanMetaLeft : null,
+    mockup_backdrop_right: input.mockupStyle === 'volcanic-laptop' && cleanMetaRight ? cleanMetaRight : null,
     cover_image_url: input.coverImageUrl?.trim() || null,
     scope_label: input.scopeLabel?.trim() || null,
     overview_title: input.overviewTitle?.trim() || null,
@@ -304,16 +318,30 @@ export async function saveProject(
     sort_order: input.sortOrder,
   }
 
-  let savedRow: ProjectRow
-  if (input.id) {
-    const { data, error } = await client.from('projects').update(payload).eq('id', input.id).select('*').single()
-    if (error) throw new Error(error.message)
-    savedRow = data
-  } else {
-    const { data, error } = await client.from('projects').insert(payload).select('*').single()
-    if (error) throw new Error(error.message)
-    savedRow = data
+  const persistProjectRow = async (record: typeof payload) => {
+    if (input.id) {
+      return client.from('projects').update(record).eq('id', input.id).select('*').single()
+    }
+    return client.from('projects').insert(record).select('*').single()
   }
+
+  let { data: savedRowData, error: saveError } = await persistProjectRow(payload)
+  if (saveError && /mockup_backdrop_|mockup_fit/i.test(saveError.message)) {
+    const {
+      mockup_backdrop_text: _omittedText,
+      mockup_backdrop_left: _omittedLeft,
+      mockup_backdrop_right: _omittedRight,
+      mockup_fit: _omittedFit,
+      ...fallbackPayload
+    } = payload
+    const retryResult = await persistProjectRow(fallbackPayload as typeof payload)
+    savedRowData = retryResult.data
+    saveError = retryResult.error
+  }
+  if (saveError || !savedRowData) {
+    throw new Error(saveError?.message ?? 'Failed to save project.')
+  }
+  const savedRow = savedRowData
 
   const { error: delSecErr } = await client.from('case_study_sections').delete().eq('project_id', savedRow.id)
   if (delSecErr) throw new Error(delSecErr.message)
@@ -364,6 +392,10 @@ export async function duplicateProject(id: string): Promise<AdminProject> {
       overview: project.overview,
       tone: project.tone,
       mockupStyle: project.mockupStyle ?? 'none',
+      mockupFit: sanitizeMockupFit(project.mockupFit),
+      backdropText: project.backdropText ?? null,
+      backdropMetaLeft: project.backdropMetaLeft ?? null,
+      backdropMetaRight: project.backdropMetaRight ?? null,
       coverImageUrl: project.coverImageUrl,
       scopeLabel: project.scopeLabel ?? null,
       overviewTitle: project.overviewTitle ?? null,

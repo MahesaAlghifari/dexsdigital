@@ -90,24 +90,33 @@ export function computeCropGeometry(
   const rotH = Math.max(1, sourceWidth * absSin + sourceHeight * absCos)
 
   const targetAspect = transform.aspectRatio ?? rotW / rotH
-  const rotAspect = rotW / rotH
+  const isRightAngle = absSin < 1e-4 || absCos < 1e-4
 
-  let baseCropW = rotW
-  let baseCropH = rotH
-  if (targetAspect > rotAspect) {
-    baseCropW = rotW
-    baseCropH = rotW / targetAspect
+  let baseCropW: number
+  let baseCropH: number
+  if (isRightAngle) {
+    const rotAspect = rotW / rotH
+    if (targetAspect > rotAspect) {
+      baseCropW = rotW
+      baseCropH = rotW / targetAspect
+    } else {
+      baseCropH = rotH
+      baseCropW = rotH * targetAspect
+    }
   } else {
-    baseCropH = rotH
-    baseCropW = rotH * targetAspect
+    // Inscribe crop rectangle strictly inside the rotated source so fine tilt never exposes black corner triangles
+    const maxHByWidth = sourceWidth / (targetAspect * absCos + absSin)
+    const maxHByHeight = sourceHeight / (targetAspect * absSin + absCos)
+    baseCropH = Math.max(1, Math.min(maxHByWidth, maxHByHeight))
+    baseCropW = baseCropH * targetAspect
   }
 
   const safeZoom = Math.max(1, Math.min(3, transform.zoom))
   const cropW = baseCropW / safeZoom
   const cropH = baseCropH / safeZoom
 
-  const maxOffsetX = Math.max(0, (rotW - cropW) / 2)
-  const maxOffsetY = Math.max(0, (rotH - cropH) / 2)
+  const maxOffsetX = isRightAngle ? Math.max(0, (rotW - cropW) / 2) : Math.max(0, (baseCropW - cropW) / 2)
+  const maxOffsetY = isRightAngle ? Math.max(0, (rotH - cropH) / 2) : Math.max(0, (baseCropH - cropH) / 2)
   const clampPanX = Math.max(-1, Math.min(1, transform.panX))
   const clampPanY = Math.max(-1, Math.min(1, transform.panY))
 

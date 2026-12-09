@@ -1,4 +1,4 @@
-import type { ProjectMockupStyle, ProjectStackKey, ProjectTone } from '@/types'
+import type { MockupFitMode, ProjectMockupStyle, ProjectStackKey, ProjectTone } from '@/types'
 import { ProjectMockupFrame } from '@/components/work/ProjectMockupFrame'
 import { StackLogoBadge } from '@/components/work/StackLogoRegistry'
 import { TONE_BG_CLASS } from './projectFormHelpers'
@@ -9,6 +9,10 @@ interface ProjectCoverThumbnailProps {
   industry: string
   tone: ProjectTone
   mockupStyle?: ProjectMockupStyle
+  mockupFit?: MockupFitMode | null
+  backdropText?: string | null
+  backdropMetaLeft?: string | null
+  backdropMetaRight?: string | null
   variant?: 'overview' | 'hero' | 'card'
   size?: 'card' | 'detail'
   className?: string
@@ -21,6 +25,10 @@ export function ProjectCoverThumbnail({
   industry,
   tone,
   mockupStyle = 'none',
+  mockupFit,
+  backdropText,
+  backdropMetaLeft,
+  backdropMetaRight,
   variant,
   size = 'card',
   className = 'h-44 w-full rounded-xl',
@@ -37,6 +45,10 @@ export function ProjectCoverThumbnail({
           alt={name || 'Project cover preview'}
           style={mockupStyle}
           projectName={name || 'Project'}
+          mockupFit={mockupFit}
+          backdropText={backdropText}
+          backdropMetaLeft={backdropMetaLeft}
+          backdropMetaRight={backdropMetaRight}
           variant={variant ?? (isDetail ? 'hero' : 'card')}
           className={imgClassName}
         />

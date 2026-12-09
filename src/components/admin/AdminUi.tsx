@@ -1,7 +1,15 @@
 import { type DragEvent, type ReactNode, useEffect, useRef, useState } from 'react'
 import { listMediaFiles, uploadMediaImage } from '@/services/adminMediaService'
-import type { AdminMediaFolder, AdminMediaItem, ProjectMockupStyle } from '@/types'
+import type { AdminMediaFolder, AdminMediaItem, MockupFitMode, ProjectMockupStyle } from '@/types'
 import { ProjectMockupFrame } from '@/components/work/ProjectMockupFrame'
+import {
+  DEFAULT_MOCKUP_FIT,
+  MOCKUP_FIT_CHOICES,
+  MOCKUP_SIZE_GUIDES,
+  sanitizeBackdropMeta,
+  sanitizeBackdropText,
+  sanitizeMockupFit,
+} from '@/utils/homography'
 import {
   formatFileSize,
   type ImageAspectPreset,
@@ -409,6 +417,173 @@ export function AdminOptionCardGroup<T extends string>({
   )
 }
 
+function AdminMockupControlsPanel({
+  id,
+  label,
+  style,
+  fit,
+  backdropText,
+  metaLeft,
+  metaRight,
+  isBakedConsumer,
+  switchedFromNone,
+  onSelectStyle,
+  onSelectFit,
+  onChangeBackdropText,
+  onChangeMetaLeft,
+  onChangeMetaRight,
+}: {
+  id: string
+  label: string
+  style: ProjectMockupStyle
+  fit: MockupFitMode
+  backdropText: string
+  metaLeft: string
+  metaRight: string
+  isBakedConsumer: boolean
+  switchedFromNone: boolean
+  onSelectStyle: (next: ProjectMockupStyle) => void
+  onSelectFit: (next: MockupFitMode) => void
+  onChangeBackdropText: (next: string) => void
+  onChangeMetaLeft: (next: string) => void
+  onChangeMetaRight: (next: string) => void
+}) {
+  const sizeGuide = MOCKUP_SIZE_GUIDES[style]
+
+  return (
+    <div className="space-y-2.5">
+      <div
+        className="grid grid-cols-2 gap-1.5 sm:grid-cols-3"
+        role="group"
+        aria-label={`${label} mockup style`}
+      >
+        {MOCKUP_STYLE_CHOICES.map((opt) => {
+          const active = style === opt.value
+          return (
+            <button
+              key={opt.value}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onSelectStyle(opt.value)}
+              className={`inline-flex min-h-9 items-center justify-center rounded-xl px-2.5 text-[11px] font-semibold transition ${
+                active ? 'bg-blue text-white shadow-xs' : 'bg-ice text-slate hover:bg-soft/60 hover:text-navy'
+              }`}
+            >
+              {opt.label}
+            </button>
+          )
+        })}
+      </div>
+
+      {switchedFromNone && style !== 'none' && !isBakedConsumer && (
+        <p className="text-[11px] text-slate">
+          Bingkai diganti dari file eksisting. Jika file lama terlanjur ter-crop sebelumnya, klik Remove Image lalu upload ulang aset penuh.
+        </p>
+      )}
+
+      {isBakedConsumer && style !== 'none' && (
+        <p className="text-[11px] text-slate">
+          Mode Baked Canvas: bingkai mockup, Screen Fit, dan Backdrop Text di bawah akan dirender permanen menjadi WebP 1600×900 saat upload file baru.
+        </p>
+      )}
+
+      <div className="rounded-xl border border-blue/15 bg-soft/35 px-3 py-2 text-[11px] text-navy">
+        <span className="font-semibold">{sizeGuide.recommended}</span>
+        <span className="block text-[10px] text-slate">{sizeGuide.compatible}</span>
+      </div>
+
+      {style !== 'none' && (
+        <div className="space-y-1.5 rounded-xl border border-line/70 bg-ice/45 p-3">
+          <span className="block text-[11px] font-semibold text-navy">Tampilan Layar (Screen Fit)</span>
+          <div className="grid grid-cols-3 gap-1.5" role="group" aria-label={`${label} screen fit`}>
+            {MOCKUP_FIT_CHOICES.map((opt) => {
+              const active = fit === opt.value
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => onSelectFit(opt.value)}
+                  className={`flex min-h-10 flex-col items-center justify-center rounded-lg px-2 py-1.5 text-center transition ${
+                    active ? 'bg-navy text-white shadow-xs' : 'bg-white text-slate hover:text-navy'
+                  }`}
+                >
+                  <span className="text-[11px] font-bold">{opt.label}</span>
+                  <span className={`text-[9px] leading-tight ${active ? 'text-white/80' : 'text-slate/85'}`}>
+                    {opt.description}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
+      {style === 'volcanic-laptop' && (
+        <div className="space-y-2.5 rounded-xl border border-line/70 bg-ice/45 p-3">
+          <div className="space-y-1">
+            <div className="flex items-center justify-between gap-2">
+              <label htmlFor={`${id}-backdrop-text`} className="text-[11px] font-semibold text-navy">
+                Tulisan Belakang Laptop (Backdrop Text)
+              </label>
+              <span className="font-mono text-[10px] font-semibold text-slate">{backdropText.length}/12</span>
+            </div>
+            <input
+              id={`${id}-backdrop-text`}
+              type="text"
+              maxLength={12}
+              value={backdropText}
+              onChange={(e) => onChangeBackdropText(e.target.value.toUpperCase().slice(0, 12))}
+              placeholder="Misal: FLUXOR (kosong = tanpa teks)"
+              className={`${ADMIN_INPUT_CLASS} uppercase tracking-[0.06em]`}
+            />
+            <p className="text-[10px] text-slate">
+              Optimal 4–8 huruf · Maks 12 karakter (1 baris). Kosongkan bila ingin latar oranye bersih.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-2 border-t border-line/50 pt-2 sm:grid-cols-2">
+            <div className="space-y-1">
+              <div className="flex items-center justify-between gap-1">
+                <label htmlFor={`${id}-meta-left`} className="text-[10px] font-semibold text-navy">
+                  Label Kiri Atas
+                </label>
+                <span className="font-mono text-[10px] text-slate">{metaLeft.length}/32</span>
+              </div>
+              <input
+                id={`${id}-meta-left`}
+                type="text"
+                maxLength={32}
+                value={metaLeft}
+                onChange={(e) => onChangeMetaLeft(e.target.value.slice(0, 32))}
+                placeholder="Landing Page + Mobile App"
+                className={ADMIN_INPUT_CLASS}
+              />
+            </div>
+            <div className="space-y-1">
+              <div className="flex items-center justify-between gap-1">
+                <label htmlFor={`${id}-meta-right`} className="text-[10px] font-semibold text-navy">
+                  Label Kanan Atas
+                </label>
+                <span className="font-mono text-[10px] text-slate">{metaRight.length}/32</span>
+              </div>
+              <input
+                id={`${id}-meta-right`}
+                type="text"
+                maxLength={32}
+                value={metaRight}
+                onChange={(e) => onChangeMetaRight(e.target.value.slice(0, 32))}
+                placeholder="UX / UI Design"
+                className={ADMIN_INPUT_CLASS}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
 export function AdminImageField({
   id,
   label,
@@ -416,10 +591,22 @@ export function AdminImageField({
   folder,
   onChange,
   showUrlInput = true,
+  showLibraryPicker = true,
+  persistPreview = true,
+  onUploadComplete,
   defaultAspect = 'free',
+  defaultMockupStyle = 'none',
   enableMockupPicker = true,
   mockupStyle,
   onMockupStyleChange,
+  mockupFit,
+  onMockupFitChange,
+  backdropText,
+  onBackdropTextChange,
+  backdropMetaLeft,
+  onBackdropMetaLeftChange,
+  backdropMetaRight,
+  onBackdropMetaRightChange,
 }: {
   id: string
   label: string
@@ -427,14 +614,42 @@ export function AdminImageField({
   folder: AdminMediaFolder
   onChange: (nextUrl: string | null) => void
   showUrlInput?: boolean
+  showLibraryPicker?: boolean
+  persistPreview?: boolean
+  onUploadComplete?: (url: string, file: File, stats: ProcessedImageStats) => Promise<void> | void
   defaultAspect?: ImageAspectPreset
+  defaultMockupStyle?: ProjectMockupStyle
   enableMockupPicker?: boolean
   mockupStyle?: ProjectMockupStyle
   onMockupStyleChange?: (next: ProjectMockupStyle) => void
+  mockupFit?: MockupFitMode | null
+  onMockupFitChange?: (next: MockupFitMode) => void
+  backdropText?: string | null
+  onBackdropTextChange?: (next: string) => void
+  backdropMetaLeft?: string | null
+  onBackdropMetaLeftChange?: (next: string) => void
+  backdropMetaRight?: string | null
+  onBackdropMetaRightChange?: (next: string) => void
 }) {
-  const effectiveMockupStyle: ProjectMockupStyle = enableMockupPicker
-    ? (mockupStyle ?? (onMockupStyleChange ? 'slate-macbook' : 'none'))
-    : 'none'
+  const isControlledMockup = Boolean(onMockupStyleChange)
+  const [internalMockupStyle, setInternalMockupStyle] = useState<ProjectMockupStyle>(defaultMockupStyle)
+  const [internalMockupFit, setInternalMockupFit] = useState<MockupFitMode>(DEFAULT_MOCKUP_FIT)
+  const [internalBackdropText, setInternalBackdropText] = useState('')
+  const [internalMetaLeft, setInternalMetaLeft] = useState('')
+  const [internalMetaRight, setInternalMetaRight] = useState('')
+
+  const effectiveMockupStyle: ProjectMockupStyle = !enableMockupPicker
+    ? 'none'
+    : isControlledMockup
+      ? (mockupStyle ?? 'slate-macbook')
+      : internalMockupStyle
+  const effectiveMockupFit: MockupFitMode = isControlledMockup
+    ? sanitizeMockupFit(mockupFit)
+    : internalMockupFit
+  const effectiveBackdropText = isControlledMockup ? (backdropText ?? '') : internalBackdropText
+  const effectiveMetaLeft = isControlledMockup ? (backdropMetaLeft ?? '') : internalMetaLeft
+  const effectiveMetaRight = isControlledMockup ? (backdropMetaRight ?? '') : internalMetaRight
+
   const fileRef = useRef<HTMLInputElement>(null)
   const [dragging, setDragging] = useState(false)
   const [uploadError, setUploadError] = useState<string | null>(null)
@@ -446,6 +661,23 @@ export function AdminImageField({
   const [libraryLoading, setLibraryLoading] = useState(false)
   const [libraryError, setLibraryError] = useState<string | null>(null)
   const [libraryFilter, setLibraryFilter] = useState<'all' | AdminMediaFolder>(folder)
+  const lastHandledChangeRef = useRef<{ id: string; value: string | null }>({ id, value })
+
+  useEffect(() => {
+    const prev = lastHandledChangeRef.current
+    if (prev.id === id && prev.value === value) return
+    lastHandledChangeRef.current = { id, value }
+    setLastStats(null)
+    setUploadError(null)
+    setSwitchedFromNone(false)
+    if (!isControlledMockup) {
+      setInternalMockupStyle(defaultMockupStyle)
+      setInternalMockupFit(DEFAULT_MOCKUP_FIT)
+      setInternalBackdropText('')
+      setInternalMetaLeft('')
+      setInternalMetaRight('')
+    }
+  }, [id, value, defaultMockupStyle, isControlledMockup])
 
   useEffect(() => {
     if (!libraryOpen) return
@@ -475,9 +707,9 @@ export function AdminImageField({
     }
   }, [libraryOpen])
 
-  function handleFilePicked(file: File | undefined) {
+  function handleFilePicked(file: File | undefined, extraError?: string) {
     if (!file) return
-    setUploadError(null)
+    setUploadError(extraError ?? null)
     const validationError = validateRawImageFile(file)
     if (validationError) {
       setUploadError(validationError)
@@ -493,13 +725,22 @@ export function AdminImageField({
     const url = await uploadMediaImage(processedFile, folder)
     setLastStats(stats)
     setPendingFile(null)
-    onChange(url)
+    if (!isControlledMockup) {
+      // Baked upload already rendered any chosen frame cleanly into the image file
+      setInternalMockupStyle(defaultMockupStyle)
+    }
+    if (persistPreview) {
+      lastHandledChangeRef.current = { id, value: url }
+      onChange(url)
+    }
+    await onUploadComplete?.(url, processedFile, stats)
   }
 
   function handleDrop(event: DragEvent<HTMLDivElement>) {
     event.preventDefault()
     setDragging(false)
-    const dropped = event.dataTransfer.files?.[0]
+    const files = event.dataTransfer.files
+    const dropped = files?.[0]
     if (dropped) {
       handleFilePicked(dropped)
     }
@@ -512,12 +753,85 @@ export function AdminImageField({
     onChange(null)
   }
 
+  const handleStyleChange = (next: ProjectMockupStyle) => {
+    setSwitchedFromNone(effectiveMockupStyle === 'none' && next !== 'none')
+    if (onMockupStyleChange) {
+      onMockupStyleChange(next)
+    } else {
+      setInternalMockupStyle(next)
+    }
+  }
+
+  const handleFitChange = (next: MockupFitMode) => {
+    const clean = sanitizeMockupFit(next)
+    if (onMockupFitChange) {
+      onMockupFitChange(clean)
+    } else {
+      setInternalMockupFit(clean)
+    }
+  }
+
+  const handleBackdropTextChange = (next: string) => {
+    const clean = sanitizeBackdropText(next)
+    if (onBackdropTextChange) {
+      onBackdropTextChange(clean)
+    } else {
+      setInternalBackdropText(clean)
+    }
+  }
+
+  const handleMetaLeftChange = (next: string) => {
+    const clean = sanitizeBackdropMeta(next)
+    if (onBackdropMetaLeftChange) {
+      onBackdropMetaLeftChange(clean)
+    } else {
+      setInternalMetaLeft(clean)
+    }
+  }
+
+  const handleMetaRightChange = (next: string) => {
+    const clean = sanitizeBackdropMeta(next)
+    if (onBackdropMetaRightChange) {
+      onBackdropMetaRightChange(clean)
+    } else {
+      setInternalMetaRight(clean)
+    }
+  }
+
   const visibleLibrary =
     libraryFilter === 'all' ? libraryItems : libraryItems.filter((item) => item.folder === libraryFilter)
 
+  const mockupControlsNode = enableMockupPicker ? (
+    <AdminMockupControlsPanel
+      id={id}
+      label={label}
+      style={effectiveMockupStyle}
+      fit={effectiveMockupFit}
+      backdropText={effectiveBackdropText}
+      metaLeft={effectiveMetaLeft}
+      metaRight={effectiveMetaRight}
+      isBakedConsumer={!isControlledMockup}
+      switchedFromNone={switchedFromNone}
+      onSelectStyle={handleStyleChange}
+      onSelectFit={handleFitChange}
+      onChangeBackdropText={handleBackdropTextChange}
+      onChangeMetaLeft={handleMetaLeftChange}
+      onChangeMetaRight={handleMetaRightChange}
+    />
+  ) : null
+
   return (
     <div className="space-y-3">
-      {value ? (
+      <input
+        ref={fileRef}
+        id={showUrlInput || (value && persistPreview) ? undefined : id}
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/avif"
+        className="sr-only"
+        onChange={(e) => handleFilePicked(e.target.files?.[0])}
+      />
+
+      {value && persistPreview ? (
         <span className="block text-xs font-semibold text-navy">{label}</span>
       ) : (
         <label htmlFor={id} className="block text-xs font-semibold text-navy">
@@ -525,15 +839,19 @@ export function AdminImageField({
         </label>
       )}
 
-      {value ? (
+      {value && persistPreview ? (
         <div className="flex flex-col gap-3 rounded-2xl border border-line/75 bg-white p-4">
           <div className="aspect-[16/10] w-full max-w-md overflow-hidden rounded-2xl bg-ice">
-            {enableMockupPicker && onMockupStyleChange && effectiveMockupStyle !== 'none' ? (
+            {enableMockupPicker && isControlledMockup && effectiveMockupStyle !== 'none' ? (
               <ProjectMockupFrame
                 imageUrl={resolveMediaUrl(value)}
                 alt={`${label} preview`}
                 style={effectiveMockupStyle}
                 projectName="Preview"
+                mockupFit={effectiveMockupFit}
+                backdropText={effectiveBackdropText}
+                backdropMetaLeft={effectiveMetaLeft}
+                backdropMetaRight={effectiveMetaRight}
                 variant="overview"
               />
             ) : (
@@ -548,58 +866,34 @@ export function AdminImageField({
             )}
           </div>
 
-          {enableMockupPicker && onMockupStyleChange && (
-            <div className="space-y-1.5">
-              <div
-                className="grid grid-cols-2 gap-1.5 sm:grid-cols-3"
-                role="group"
-                aria-label={`${label} mockup style`}
-              >
-                {MOCKUP_STYLE_CHOICES.map((opt) => {
-                  const active = effectiveMockupStyle === opt.value
-                  return (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => {
-                        setSwitchedFromNone(effectiveMockupStyle === 'none' && opt.value !== 'none')
-                        onMockupStyleChange(opt.value)
-                      }}
-                      className={`inline-flex min-h-9 items-center justify-center rounded-xl px-2.5 text-[11px] font-semibold transition ${
-                        active ? 'bg-blue text-white shadow-xs' : 'bg-ice text-slate hover:bg-soft/60 hover:text-navy'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  )
-                })}
-              </div>
-              {switchedFromNone && effectiveMockupStyle !== 'none' && (
-                <p className="text-[11px] text-slate">
-                  Bingkai diganti dari file eksisting. Jika file lama terlanjur ter-crop sebelumnya, klik Remove Image lalu upload ulang aset penuh.
-                </p>
-              )}
-            </div>
-          )}
+          {mockupControlsNode}
 
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-soft px-3 py-1 text-xs font-semibold text-blue">
               {lastStats
                 ? `Uploaded · ${formatFileSize(lastStats.compressedBytes)} (${lastStats.width}×${lastStats.height})`
                 : 'Uploaded · Ready'}
             </span>
-            <button
-              type="button"
-              onClick={handleRemove}
-              className="inline-flex min-h-11 items-center rounded-full border border-danger/35 bg-white px-4 text-xs font-semibold text-danger transition hover:border-danger hover:bg-danger/5"
-            >
-              Remove Image
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                className={ADMIN_PILL_BTN_SECONDARY}
+              >
+                Replace File
+              </button>
+              <button
+                type="button"
+                onClick={handleRemove}
+                className="inline-flex min-h-11 items-center rounded-full border border-danger/35 bg-white px-4 text-xs font-semibold text-danger transition hover:border-danger hover:bg-danger/5"
+              >
+                Remove Image
+              </button>
+            </div>
           </div>
         </div>
       ) : (
-        <>
+        <div className="flex flex-col gap-3 rounded-2xl border border-line/75 bg-white p-4">
           <div
             onDragOver={(e) => {
               e.preventDefault()
@@ -615,20 +909,14 @@ export function AdminImageField({
               <AdminIcon name="upload" className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-xs font-medium text-navy">Drag &amp; drop image here, or choose an asset</p>
+              <p className="text-xs font-medium text-navy">
+                Drag &amp; drop image into <code className="font-mono text-blue">{folder}/</code>, or choose an asset
+              </p>
               <p className="mt-1 text-[11px] text-slate">
                 JPEG, PNG, WebP, AVIF · raw up to 15 MB · Optimized WebP/JPEG
               </p>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
-              <input
-                ref={fileRef}
-                id={showUrlInput ? undefined : id}
-                type="file"
-                accept="image/jpeg,image/png,image/webp,image/avif"
-                className="sr-only"
-                onChange={(e) => handleFilePicked(e.target.files?.[0])}
-              />
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
@@ -636,19 +924,23 @@ export function AdminImageField({
               >
                 Browse File
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setLibraryFilter(folder)
-                  setLibraryOpen(true)
-                }}
-                className={ADMIN_PILL_BTN_SECONDARY}
-              >
-                <AdminIcon name="media" />
-                <span>Choose from Library</span>
-              </button>
+              {showLibraryPicker && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLibraryFilter(folder)
+                    setLibraryOpen(true)
+                  }}
+                  className={ADMIN_PILL_BTN_SECONDARY}
+                >
+                  <AdminIcon name="media" />
+                  <span>Choose from Library</span>
+                </button>
+              )}
             </div>
           </div>
+
+          {mockupControlsNode}
 
           {showUrlInput && (
             <input
@@ -660,7 +952,7 @@ export function AdminImageField({
               className={ADMIN_INPUT_CLASS}
             />
           )}
-        </>
+        </div>
       )}
 
       {uploadError && (
@@ -674,14 +966,15 @@ export function AdminImageField({
         defaultAspect={defaultAspect}
         enableMockupPicker={enableMockupPicker}
         mockupStyle={effectiveMockupStyle}
-        onMockupStyleChange={
-          onMockupStyleChange
-            ? (next) => {
-                setSwitchedFromNone(false)
-                onMockupStyleChange(next)
-              }
-            : undefined
-        }
+        mockupFit={effectiveMockupFit}
+        onMockupFitChange={isControlledMockup ? (next) => handleFitChange(next) : undefined}
+        backdropText={effectiveBackdropText}
+        onBackdropTextChange={isControlledMockup ? (next) => handleBackdropTextChange(next) : undefined}
+        backdropMetaLeft={effectiveMetaLeft}
+        onBackdropMetaLeftChange={isControlledMockup ? (next) => handleMetaLeftChange(next) : undefined}
+        backdropMetaRight={effectiveMetaRight}
+        onBackdropMetaRightChange={isControlledMockup ? (next) => handleMetaRightChange(next) : undefined}
+        onMockupStyleChange={isControlledMockup ? (next) => handleStyleChange(next) : undefined}
         onCancel={() => setPendingFile(null)}
         onConfirm={handleConfirmEditor}
       />
@@ -757,6 +1050,10 @@ export function AdminImageField({
                         key={item.path}
                         type="button"
                         onClick={() => {
+                          setLastStats(null)
+                          setUploadError(null)
+                          setSwitchedFromNone(false)
+                          lastHandledChangeRef.current = { id, value: item.publicUrl }
                           onChange(item.publicUrl)
                           setLibraryOpen(false)
                         }}

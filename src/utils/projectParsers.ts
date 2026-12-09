@@ -1,4 +1,7 @@
 import type { ProjectGalleryImage, ProjectMetric, ProjectMockupStyle, ProjectStackKey } from '@/types'
+import { DEFAULT_MOCKUP_FIT, sanitizeBackdropMeta, sanitizeBackdropText, sanitizeMockupFit } from '@/utils/homography'
+
+export const MAX_STACK_SELECTION = 6
 
 const VALID_MOCKUP_STYLES = new Set<ProjectMockupStyle>([
   'none',
@@ -87,7 +90,7 @@ export function parseStackKeys(raw: unknown): ProjectStackKey[] {
       if (!seen.has(key)) {
         seen.add(key)
         result.push(key)
-        if (result.length >= 8) break
+        if (result.length >= MAX_STACK_SELECTION) break
       }
     }
   }
@@ -99,16 +102,35 @@ export function parseGalleryImages(raw: unknown): ProjectGalleryImage[] {
   const result: ProjectGalleryImage[] = []
   for (const item of raw) {
     if (!item || typeof item !== 'object') continue
-    const candidate = item as { url?: unknown; caption?: unknown; mockupStyle?: unknown }
+    const candidate = item as {
+      url?: unknown
+      caption?: unknown
+      mockupStyle?: unknown
+      mockupFit?: unknown
+      backdropText?: unknown
+      backdropMetaLeft?: unknown
+      backdropMetaRight?: unknown
+    }
     if (typeof candidate.url === 'string' && candidate.url.trim()) {
       const style =
         typeof candidate.mockupStyle === 'string' && VALID_MOCKUP_STYLES.has(candidate.mockupStyle as ProjectMockupStyle)
           ? (candidate.mockupStyle as ProjectMockupStyle)
           : undefined
+      const cleanFit = sanitizeMockupFit(candidate.mockupFit)
+      const cleanBackdrop =
+        typeof candidate.backdropText === 'string' ? sanitizeBackdropText(candidate.backdropText) : ''
+      const cleanMetaLeft =
+        typeof candidate.backdropMetaLeft === 'string' ? sanitizeBackdropMeta(candidate.backdropMetaLeft) : ''
+      const cleanMetaRight =
+        typeof candidate.backdropMetaRight === 'string' ? sanitizeBackdropMeta(candidate.backdropMetaRight) : ''
       result.push({
         url: candidate.url.trim(),
         caption: typeof candidate.caption === 'string' && candidate.caption.trim() ? candidate.caption.trim() : undefined,
         ...(style && style !== 'none' ? { mockupStyle: style } : {}),
+        ...(style && style !== 'none' && cleanFit !== DEFAULT_MOCKUP_FIT ? { mockupFit: cleanFit } : {}),
+        ...(cleanBackdrop && style === 'volcanic-laptop' ? { backdropText: cleanBackdrop } : {}),
+        ...(cleanMetaLeft && style === 'volcanic-laptop' ? { backdropMetaLeft: cleanMetaLeft } : {}),
+        ...(cleanMetaRight && style === 'volcanic-laptop' ? { backdropMetaRight: cleanMetaRight } : {}),
       })
     }
   }

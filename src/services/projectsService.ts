@@ -2,6 +2,7 @@ import { buildCaseStudySections, PROJECTS } from '@/data/projects'
 import { hasSupabase, supabase } from '@/lib/supabase'
 import type { Project, ProjectCategory, ProjectDetail } from '@/types'
 import type { Database } from '@/types/database'
+import { sanitizeBackdropMeta, sanitizeBackdropText, sanitizeMockupFit } from '@/utils/homography'
 import { parseDeliverables, parseGalleryImages, parseMetrics, parseStackKeys } from '@/utils/projectParsers'
 
 const VALID_CATEGORIES = new Set<ProjectCategory>([
@@ -27,6 +28,10 @@ function mapProjectRow(row: ProjectRow): Project {
     overview: row.overview,
     tone: row.tone,
     mockupStyle: row.mockup_style ?? 'none',
+    mockupFit: sanitizeMockupFit(row.mockup_fit),
+    backdropText: row.mockup_backdrop_text ? sanitizeBackdropText(row.mockup_backdrop_text) : null,
+    backdropMetaLeft: row.mockup_backdrop_left ? sanitizeBackdropMeta(row.mockup_backdrop_left) : null,
+    backdropMetaRight: row.mockup_backdrop_right ? sanitizeBackdropMeta(row.mockup_backdrop_right) : null,
     coverImageUrl: row.cover_image_url,
     scopeLabel: row.scope_label,
     overviewTitle: row.overview_title,

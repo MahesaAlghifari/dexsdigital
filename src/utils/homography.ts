@@ -1,3 +1,5 @@
+import type { MockupFitMode, ProjectMockupStyle } from '@/types'
+
 export type Point2D = [number, number]
 export type Quad2D = [Point2D, Point2D, Point2D, Point2D] // [TL, TR, BR, BL]
 export type PerspectiveMockupKey = 'volcanic-laptop' | 'neon-tablet' | 'graphite-laptop'
@@ -5,6 +7,8 @@ export type PerspectiveMockupKey = 'volcanic-laptop' | 'neon-tablet' | 'graphite
 export interface PerspectiveMockupSpec {
   width: number
   height: number
+  srcWidth?: number
+  srcHeight?: number
   quad: Quad2D
   cornerRadiusPx: number
   bottomCornerRadiusPx: number
@@ -17,6 +21,63 @@ export interface PerspectiveMockupSpec {
 
 export const MOCKUP_SRC_WIDTH = 1000
 export const MOCKUP_SRC_HEIGHT = 640
+
+export function getPerspectiveSourceSize(spec: PerspectiveMockupSpec): { width: number; height: number } {
+  return {
+    width: spec.srcWidth ?? MOCKUP_SRC_WIDTH,
+    height: spec.srcHeight ?? MOCKUP_SRC_HEIGHT,
+  }
+}
+
+export const DEFAULT_MOCKUP_FIT: MockupFitMode = 'fit'
+
+export const MOCKUP_FIT_CHOICES: Array<{ value: MockupFitMode; label: string; description: string }> = [
+  { value: 'fill', label: 'Fill', description: 'Penuhi layar 100% penuh' },
+  { value: 'fit', label: 'Fit', description: 'Utuh + wrap blur rapi' },
+  { value: 'crop', label: 'Crop', description: 'Potong proporsional penuh' },
+]
+
+export const MOCKUP_SIZE_GUIDES: Record<
+  ProjectMockupStyle,
+  { recommended: string; compatible: string; cropRatio: number | null; ratioLabel: string }
+> = {
+  'volcanic-laptop': {
+    recommended: 'Rekomendasi: 1450×1000 px atau 1600×1104 px (rasio 1.45:1)',
+    compatible: 'Aman juga 1440×900 (16:10) / 1920×1080 (16:9)',
+    cropRatio: 1000 / 690,
+    ratioLabel: 'Layar 1.45:1',
+  },
+  'slate-macbook': {
+    recommended: 'Rekomendasi: 1600×1024 px atau 1440×900 px (rasio 16:10)',
+    compatible: 'Aman juga 1920×1080 (16:9) / 1600×1200 (4:3)',
+    cropRatio: 16 / 10,
+    ratioLabel: 'Layar 16:10',
+  },
+  'studio-glass': {
+    recommended: 'Rekomendasi: 1920×1080 px atau 1600×900 px (rasio 16:9)',
+    compatible: 'Aman juga 1440×900 (16:10) / gambar landscape apapun',
+    cropRatio: 16 / 9,
+    ratioLabel: 'Layar 16:9',
+  },
+  'neon-tablet': {
+    recommended: 'Rekomendasi: 1600×1024 px atau 1600×1200 px (rasio 16:10 / 4:3)',
+    compatible: 'Aman juga 1920×1080 (16:9) atau portrait pakai Wrap Utuh',
+    cropRatio: 1000 / 640,
+    ratioLabel: 'Layar 1.56:1',
+  },
+  'graphite-laptop': {
+    recommended: 'Rekomendasi: 1600×1024 px atau 1440×900 px (rasio 16:10)',
+    compatible: 'Frame close-up artistik (~18% sisi kanan UI terbingkai)',
+    cropRatio: 1000 / 640,
+    ratioLabel: 'Layar 1.56:1',
+  },
+  none: {
+    recommended: 'Rekomendasi: 1600×1000 px (Cover 16:10) atau 1920×1080 px (Overview 16:9)',
+    compatible: 'Sesuaikan dengan Aspect Ratio preset di bawah',
+    cropRatio: null,
+    ratioLabel: 'Original',
+  },
+}
 
 export const SLATE_MACBOOK_SCREEN_RECT = {
   width: 1376,
@@ -38,22 +99,21 @@ export const SLATE_MACBOOK_SCREEN_RECT = {
 
 export const PERSPECTIVE_MOCKUP_SPECS: Record<PerspectiveMockupKey, PerspectiveMockupSpec> = {
   'volcanic-laptop': {
-    width: 1671,
-    height: 941,
-    // 8.0px uniform black bezel inside silver rim (~1.5% screen width), 9.5px above bottom hinge
+    width: 1670,
+    height: 942,
+    srcWidth: 1000,
+    srcHeight: 690,
+    // Sub-pixel fitted inner screen (max_res <= 0.73px, natural ~1.446:1) + 2px outward bleed behind volcanic-laptop-mask.webp
     quad: [
-      [557.3, 315.5],
-      [1075.3, 186.2],
-      [1169.7, 547.3],
-      [637.1, 639.6],
+      [549.3, 299.0],
+      [1078.8, 169.2],
+      [1177.0, 555.2],
+      [637.1, 648.1],
     ],
-    cornerRadiusPx: 11,
-    bottomCornerRadiusPx: 3,
+    cornerRadiusPx: 0,
+    bottomCornerRadiusPx: 0,
     screenBgColor: '#050608',
-    hasNotch: true,
-    notchLeftRatio: 0.5187,
-    notchWidthRatio: 0.118,
-    notchHeightRatio: 0.037,
+    hasNotch: false,
   },
   'neon-tablet': {
     width: 1672,
@@ -155,6 +215,46 @@ export function homographyToCssMatrix3d(H: number[]): string {
 
 export function computeHomographyMatrix3d(srcWidth: number, srcHeight: number, dstQuad: Quad2D): string {
   return homographyToCssMatrix3d(computeHomography3x3(srcWidth, srcHeight, dstQuad))
+}
+
+export const BACKDROP_TEXT_MAX_LENGTH = 12
+export const BACKDROP_META_MAX_LENGTH = 32
+
+/** Normalizes optional volcanic-laptop backdrop typography to at most 12 uppercase chars. */
+export function sanitizeBackdropText(raw?: string | null): string {
+  if (typeof raw !== 'string') return ''
+  return raw.trim().toUpperCase().slice(0, BACKDROP_TEXT_MAX_LENGTH)
+}
+
+/** Normalizes optional small top-corner backdrop metadata (max 32 chars, preserves casing). */
+export function sanitizeBackdropMeta(raw?: string | null): string {
+  if (typeof raw !== 'string') return ''
+  return raw.trim().slice(0, BACKDROP_META_MAX_LENGTH)
+}
+
+/** Validates mockup fit mode with backward compatibility for legacy DB values. */
+export function sanitizeMockupFit(raw?: unknown): MockupFitMode {
+  if (raw === 'fill') return 'fill'
+  if (raw === 'fit' || raw === 'ambient-wrap') return 'fit'
+  if (raw === 'crop' || raw === 'cover') return 'crop'
+  return DEFAULT_MOCKUP_FIT
+}
+
+/** Computes proportional small corner label font size for volcanic-laptop backdrop. */
+export function getVolcanicBackdropMetaFontPx(canvasWidth: number): number {
+  return Math.max(8, Math.round(canvasWidth * 0.0118))
+}
+
+/**
+ * Computes proportional Manrope display font size in px for a given canvas width
+ * so 1..12 uppercase characters always fit cleanly behind the volcanic laptop lid.
+ */
+export function getVolcanicBackdropFontPx(textLength: number, canvasWidth: number): number {
+  const len = Math.max(1, Math.min(BACKDROP_TEXT_MAX_LENGTH, Math.floor(textLength)))
+  if (len <= 5) return Math.round(canvasWidth * 0.215)
+  if (len === 6) return Math.round(canvasWidth * 0.195)
+  const scale = Math.min(0.195, 1.12 / (len * 0.94))
+  return Math.round(canvasWidth * scale)
 }
 
 /** Inverts a row-major 3x3 matrix for backward pixel-level canvas texture mapping. */

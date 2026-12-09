@@ -156,6 +156,10 @@ export function ProjectListView({
                 industry={project.industry}
                 tone={project.tone}
                 mockupStyle={project.mockupStyle ?? 'none'}
+                mockupFit={project.mockupFit}
+                backdropText={project.backdropText}
+                backdropMetaLeft={project.backdropMetaLeft}
+                backdropMetaRight={project.backdropMetaRight}
                 variant="card"
                 imgClassName="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]"
               />

@@ -10,6 +10,7 @@ import {
   updateInsightStatus,
 } from '@/services/adminService'
 import type { AdminInsight, AdminInsightInput, ContentBlock, PublishStatus } from '@/types'
+import { resolveMediaUrl } from '@/utils/mediaUrl'
 import { ArrowIcon } from '@/components/ui/ArrowIcon'
 import {
   ADMIN_CARD_CLASS,
@@ -375,7 +376,7 @@ export default function AdminInsightsPage() {
                 <div className="relative h-44 w-full overflow-hidden rounded-xl bg-navy">
                   {item.coverImageUrl ? (
                     <img
-                      src={item.coverImageUrl}
+                      src={resolveMediaUrl(item.coverImageUrl)}
                       alt={item.title}
                       className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]"
                       loading="lazy"
@@ -464,7 +465,7 @@ export default function AdminInsightsPage() {
           {matchedInsight.coverImageUrl ? (
             <div className="h-56 w-full sm:h-72">
               <img
-                src={matchedInsight.coverImageUrl}
+                src={resolveMediaUrl(matchedInsight.coverImageUrl)}
                 alt={matchedInsight.title}
                 className="h-full w-full object-cover"
               />
@@ -574,6 +575,7 @@ export default function AdminInsightsPage() {
             label="Upload Cover Image"
             value={form.coverImageUrl}
             folder="insights"
+            defaultMockupStyle="none"
             onChange={(url) => setForm((p) => ({ ...p, coverImageUrl: url }))}
           />
 
@@ -583,7 +585,7 @@ export default function AdminInsightsPage() {
               <div className="relative h-44 overflow-hidden rounded-xl bg-gradient-to-br from-blue via-soft to-violet/40">
                 {form.coverImageUrl ? (
                   <img
-                    src={form.coverImageUrl}
+                    src={resolveMediaUrl(form.coverImageUrl)}
                     alt={form.title || 'Article preview'}
                     className="h-full w-full object-cover"
                   />

@@ -15,12 +15,18 @@ export default function AdminGuard() {
 
     let active = true
     async function init() {
-      const verified = await getVerifiedAdminSession()
-      if (!active) return
-      setSession(verified)
-      setChecked(true)
+      try {
+        const verified = await getVerifiedAdminSession()
+        if (!active) return
+        setSession(verified)
+      } catch {
+        if (!active) return
+        setSession(null)
+      } finally {
+        if (active) setChecked(true)
+      }
     }
-    init()
+    void init()
 
     if (!hasSupabase() || !supabase) {
       return () => {
@@ -35,15 +41,21 @@ export default function AdminGuard() {
         setChecked(true)
         return
       }
-      const verified = await verifyAdminUser(nextSession.user.id)
-      if (!active) return
-      if (!verified) {
-        await supabase?.auth.signOut()
+      try {
+        const verified = await verifyAdminUser(nextSession.user.id)
+        if (!active) return
+        if (!verified) {
+          await supabase?.auth.signOut().catch(() => {})
+          setSession(null)
+        } else {
+          setSession(verified)
+        }
+      } catch {
+        if (!active) return
         setSession(null)
-      } else {
-        setSession(verified)
+      } finally {
+        if (active) setChecked(true)
       }
-      setChecked(true)
     })
 
     return () => {

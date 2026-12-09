@@ -53,7 +53,7 @@ export function CaseStudySectionHeader({
         )}
       </div>
 
-      {rightSlot && <div className="shrink-0 text-left lg:text-right">{rightSlot}</div>}
+      {rightSlot && <div className="min-w-0 max-w-full text-left lg:shrink-0 lg:text-right">{rightSlot}</div>}
     </div>
   )
 }

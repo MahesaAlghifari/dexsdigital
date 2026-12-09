@@ -84,6 +84,10 @@ function StageImageGrid({
                   alt={img.caption || `${sectionTitle} visual ${idx + 1}`}
                   style={img.mockupStyle}
                   projectName={projectName}
+                  mockupFit={img.mockupFit}
+                  backdropText={img.backdropText}
+                  backdropMetaLeft={img.backdropMetaLeft}
+                  backdropMetaRight={img.backdropMetaRight}
                   variant="hero"
                 />
               ) : (
@@ -254,11 +258,11 @@ export default function CaseStudyPage() {
           noticeText={section.isNotice ? section.text : undefined}
           rightSlot={
             deliverables.length > 0 ? (
-              <div className="flex flex-wrap gap-2 lg:max-w-sm lg:justify-end">
+              <div className="flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 lg:justify-end">
                 {deliverables.map((item) => (
                   <span
                     key={item}
-                    className="inline-flex items-center rounded-none bg-ice px-3.5 py-1.5 text-xs font-medium text-navy"
+                    className="inline-flex shrink-0 items-center whitespace-nowrap rounded-none bg-ice px-3.5 py-1.5 text-xs font-medium text-navy"
                   >
                     {item}
                   </span>
@@ -481,6 +485,10 @@ export default function CaseStudyPage() {
               alt={`${project.name} overview`}
               style={project.mockupStyle ?? 'none'}
               projectName={project.name}
+              mockupFit={project.mockupFit}
+              backdropText={project.backdropText}
+              backdropMetaLeft={project.backdropMetaLeft}
+              backdropMetaRight={project.backdropMetaRight}
               variant="overview"
             />
             <span

@@ -32,6 +32,7 @@ import { getMockupChoiceLabel } from '@/components/admin/AdminImageEditorModal'
 import { ArrayOrderToolbar, ProjectCoverThumbnail, ProjectStackBadges } from './ProjectCoverFallback'
 import {
   buildEmptyStage,
+  buildMockupFieldProps,
   CATEGORY_FILTER_TABS,
   getAllowedStackGroups,
   getCategoryBadgeClass,
@@ -713,9 +714,7 @@ export function ProjectFormView({
                     folder="projects"
                     showUrlInput={false}
                     defaultAspect="16:10"
-                    enableMockupPicker
-                    mockupStyle={form.mockupStyle ?? 'slate-macbook'}
-                    onMockupStyleChange={(mockupStyle) => setForm((p) => ({ ...p, mockupStyle }))}
+                    {...buildMockupFieldProps(form, (patch) => setForm((p) => ({ ...p, ...patch })))}
                     onChange={(url) => setForm((p) => ({ ...p, coverImageUrl: url }))}
                   />
                 </div>
@@ -730,6 +729,10 @@ export function ProjectFormView({
                         industry={form.industry}
                         tone={form.tone}
                         mockupStyle={form.mockupStyle ?? 'none'}
+                        mockupFit={form.mockupFit}
+                        backdropText={form.backdropText}
+                        backdropMetaLeft={form.backdropMetaLeft}
+                        backdropMetaRight={form.backdropMetaRight}
                         variant="card"
                       />
                       <div className="mt-4 space-y-2">
@@ -884,9 +887,7 @@ export function ProjectFormView({
                     folder="projects"
                     showUrlInput={false}
                     defaultAspect="16:9"
-                    enableMockupPicker
-                    mockupStyle={form.mockupStyle ?? 'slate-macbook'}
-                    onMockupStyleChange={(mockupStyle) => setForm((p) => ({ ...p, mockupStyle }))}
+                    {...buildMockupFieldProps(form, (patch) => setForm((p) => ({ ...p, ...patch })))}
                     onChange={(url) => setForm((p) => ({ ...p, overviewImageUrl: url }))}
                   />
                   <p className="text-[11px] text-slate">
@@ -903,6 +904,10 @@ export function ProjectFormView({
                           alt={`${form.name || 'Project'} overview preview`}
                           style={form.mockupStyle ?? 'none'}
                           projectName={form.name || 'Project'}
+                          mockupFit={form.mockupFit}
+                          backdropText={form.backdropText}
+                          backdropMetaLeft={form.backdropMetaLeft}
+                          backdropMetaRight={form.backdropMetaRight}
                           variant="overview"
                         />
                       </div>
@@ -918,8 +923,8 @@ export function ProjectFormView({
                       </h4>
                       <p className="text-xs text-slate">
                         {isMarketing
-                          ? 'Select up to 8 paid media channels, tracking tools, and analytics platforms used in this campaign.'
-                          : 'Select up to 8 languages, frameworks, infrastructure, and design tools used to build this project.'}
+                          ? `Select up to ${MAX_STACK_SELECTION} paid media channels, tracking tools, and analytics platforms used in this campaign.`
+                          : `Select up to ${MAX_STACK_SELECTION} languages, frameworks, infrastructure, and design tools used to build this project.`}
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -1175,7 +1180,7 @@ export function ProjectFormView({
                           </span>
                         </div>
 
-                        <div className="flex flex-wrap gap-2 sm:flex-nowrap">
+                        <div className="flex flex-nowrap items-center gap-2">
                           <input
                             id={`stage-tag-input-${idx}`}
                             disabled={stageDeliverables.length >= MAX_STAGE_DELIVERABLES}
@@ -1192,31 +1197,31 @@ export function ProjectFormView({
                                 ? 'Max 3 deliverables reached'
                                 : 'Add deliverable tag (e.g. Wireframes) and press Enter'
                             }
-                            className={ADMIN_INPUT_CLASS}
+                            className={`${ADMIN_INPUT_CLASS} min-w-0 flex-1`}
                           />
                           <button
                             type="button"
                             disabled={!draftTag.trim() || stageDeliverables.length >= MAX_STAGE_DELIVERABLES}
                             onClick={() => onAddDeliverable(idx, draftTag)}
-                            className={`${ADMIN_PILL_BTN_SECONDARY} shrink-0 disabled:opacity-40`}
+                            className={`${ADMIN_PILL_BTN_SECONDARY} shrink-0 whitespace-nowrap disabled:opacity-40`}
                           >
                             Add Tag
                           </button>
                         </div>
 
                         {stageDeliverables.length > 0 && (
-                          <div className="flex flex-wrap gap-2 pt-1">
+                          <div className="flex flex-nowrap items-center gap-2 overflow-x-auto pt-1 pb-1">
                             {stageDeliverables.map((tag, tagIdx) => (
                               <span
                                 key={`${tag}-${tagIdx}`}
-                                className="inline-flex items-center gap-1.5 rounded-full border border-line bg-ice/80 py-1 pr-1.5 pl-3 text-xs font-medium text-navy"
+                                className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-ice/80 py-1 pr-1.5 pl-3 text-xs font-medium text-navy"
                               >
                                 <span>{tag}</span>
                                 <button
                                   type="button"
                                   onClick={() => onRemoveDeliverable(idx, tagIdx)}
                                   aria-label={`Remove deliverable ${tag}`}
-                                  className="inline-flex h-7 w-7 items-center justify-center rounded-full text-slate hover:bg-white hover:text-danger"
+                                  className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-slate hover:bg-white hover:text-danger"
                                 >
                                   ×
                                 </button>
@@ -1283,9 +1288,11 @@ export function ProjectFormView({
                                     folder="projects"
                                     showUrlInput={false}
                                     defaultAspect="4:3"
-                                    enableMockupPicker
-                                    mockupStyle={img.mockupStyle ?? 'none'}
-                                    onMockupStyleChange={(mockupStyle) => onUpdateStageImage(idx, imgIdx, { mockupStyle })}
+                                    {...buildMockupFieldProps(
+                                      img,
+                                      (patch) => onUpdateStageImage(idx, imgIdx, patch),
+                                      'none',
+                                    )}
                                     onChange={(url) => {
                                       clearFieldError(imgErrKey)
                                       onUpdateStageImage(idx, imgIdx, { url: url ?? '' })
@@ -1481,9 +1488,7 @@ export function ProjectFormView({
                         value={img.url || null}
                         folder="projects"
                         showUrlInput={false}
-                        enableMockupPicker
-                        mockupStyle={img.mockupStyle ?? 'none'}
-                        onMockupStyleChange={(mockupStyle) => onUpdateGalleryImage(idx, { mockupStyle })}
+                        {...buildMockupFieldProps(img, (patch) => onUpdateGalleryImage(idx, patch), 'none')}
                         onChange={(url) => {
                           clearFieldError(`gallery-${idx}`)
                           onUpdateGalleryImage(idx, { url: url ?? '' })

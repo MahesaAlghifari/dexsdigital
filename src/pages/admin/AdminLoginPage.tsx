@@ -27,14 +27,18 @@ export default function AdminLoginPage() {
   useEffect(() => {
     if (!supabaseReady) return
     let active = true
-    getVerifiedAdminSession().then((verified) => {
-      if (!active) return
-      if (verified) {
-        navigate('/admin', { replace: true })
-      } else {
-        setCheckingSession(false)
-      }
-    })
+    getVerifiedAdminSession()
+      .then((verified) => {
+        if (!active) return
+        if (verified) {
+          navigate('/admin', { replace: true })
+        } else {
+          setCheckingSession(false)
+        }
+      })
+      .catch(() => {
+        if (active) setCheckingSession(false)
+      })
     return () => {
       active = false
     }

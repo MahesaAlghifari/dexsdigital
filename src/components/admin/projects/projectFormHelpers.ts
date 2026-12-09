@@ -2,6 +2,7 @@ import type {
   AdminCaseStudySectionInput,
   AdminProject,
   AdminProjectInput,
+  MockupFitMode,
   ProjectCategory,
   ProjectMetric,
   ProjectMockupStyle,
@@ -10,6 +11,13 @@ import type {
 } from '@/types'
 import type { StackGroup } from '@/components/work/StackLogoRegistry'
 import { preserveObjectKey, slugifyText } from '@/components/admin/AdminUi'
+import {
+  DEFAULT_MOCKUP_FIT,
+  sanitizeBackdropMeta,
+  sanitizeBackdropText,
+  sanitizeMockupFit,
+} from '@/utils/homography'
+import { MAX_STACK_SELECTION } from '@/utils/projectParsers'
 
 export type CategoryFilterTab = ProjectCategory
 export type ViewMode = 'list' | 'detail' | 'edit' | 'create'
@@ -23,7 +31,7 @@ export interface PendingSaveState {
 }
 
 export const STATUS_FILTER_TABS: Array<'all' | PublishStatus> = ['all', 'published', 'draft', 'archived']
-export const MAX_STACK_SELECTION = 8
+export { MAX_STACK_SELECTION }
 export const MAX_STAGE_DELIVERABLES = 3
 
 export const CATEGORY_FILTER_TABS: Array<{ value: CategoryFilterTab; label: string }> = [
@@ -312,6 +320,10 @@ export function emptyProjectInput(nextSort: number, category: ProjectCategory = 
     overview: '',
     tone: category === 'Performance Marketing' ? 'visual-navy' : 'visual-blue',
     mockupStyle: 'slate-macbook',
+    mockupFit: DEFAULT_MOCKUP_FIT,
+    backdropText: null,
+    backdropMetaLeft: null,
+    backdropMetaRight: null,
     coverImageUrl: null,
     scopeLabel: null,
     overviewTitle: null,
@@ -343,6 +355,10 @@ export function projectToForm(project: AdminProject): AdminProjectInput {
     overview: project.overview,
     tone: project.tone,
     mockupStyle: project.mockupStyle ?? 'none',
+    mockupFit: sanitizeMockupFit(project.mockupFit),
+    backdropText: project.backdropText ?? null,
+    backdropMetaLeft: project.backdropMetaLeft ?? null,
+    backdropMetaRight: project.backdropMetaRight ?? null,
     coverImageUrl: project.coverImageUrl,
     scopeLabel: project.scopeLabel ?? null,
     overviewTitle: project.overviewTitle ?? null,
@@ -351,7 +367,7 @@ export function projectToForm(project: AdminProject): AdminProjectInput {
     timeline: project.timeline ?? null,
     liveUrl: project.liveUrl ?? null,
     repoUrl: project.repoUrl ?? null,
-    stackKeys: [...project.stackKeys],
+    stackKeys: project.stackKeys.slice(0, MAX_STACK_SELECTION),
     galleryImages: project.galleryImages.map((g) => ({ ...g })),
     metrics: project.metrics.map((m) => ({ ...m })),
     isFictional: project.isFictional,
@@ -387,11 +403,6 @@ export function validateAndBuildProjectSave(
   if (!isMarketingCategory && !isValidHttpUrl(form.liveUrl)) {
     errors.liveUrl = 'Live Website URL must start with https:// or http://.'
     summary.push('Live Website URL must start with https:// or http://.')
-  }
-
-  if (!isMarketingCategory && !isValidHttpUrl(form.repoUrl)) {
-    errors.repoUrl = 'Repository URL must start with https:// or http://.'
-    summary.push('Repository URL must start with https:// or http://.')
   }
 
   if (!form.industry.trim()) {
@@ -446,28 +457,61 @@ export function validateAndBuildProjectSave(
     return { errors, summary }
   }
 
+  const resolvedFit = sanitizeMockupFit(form.mockupFit)
+  const resolvedBackdrop =
+    (form.mockupStyle ?? 'none') === 'volcanic-laptop'
+      ? sanitizeBackdropText(form.backdropText) || null
+      : null
+  const resolvedMetaLeft =
+    (form.mockupStyle ?? 'none') === 'volcanic-laptop'
+      ? sanitizeBackdropMeta(form.backdropMetaLeft) || null
+      : null
+  const resolvedMetaRight =
+    (form.mockupStyle ?? 'none') === 'volcanic-laptop'
+      ? sanitizeBackdropMeta(form.backdropMetaRight) || null
+      : null
+
   const payload: AdminProjectInput = {
     ...form,
     slug: resolvedSlug,
     mockupStyle: form.mockupStyle ?? 'none',
+    mockupFit: resolvedFit,
+    backdropText: resolvedBackdrop,
+    backdropMetaLeft: resolvedMetaLeft,
+    backdropMetaRight: resolvedMetaRight,
     scopeLabel: form.scopeLabel?.trim() || null,
     overviewTitle: form.overviewTitle?.trim() || null,
     overviewImageUrl: form.overviewImageUrl?.trim() || null,
     clientName: form.clientName?.trim() || null,
     timeline: form.timeline?.trim() || null,
     liveUrl: isMarketingCategory ? null : form.liveUrl?.trim() || null,
-    repoUrl: isMarketingCategory ? null : form.repoUrl?.trim() || null,
+    repoUrl: isMarketingCategory || !isValidHttpUrl(form.repoUrl) ? null : form.repoUrl?.trim() || null,
     stackKeys: form.stackKeys.slice(0, MAX_STACK_SELECTION),
     metrics: form.metrics.map((m) => ({
       label: m.label.trim(),
       value: m.value.trim(),
       ...(m.detail?.trim() ? { detail: m.detail.trim() } : {}),
     })),
-    galleryImages: form.galleryImages.map((img) => ({
-      url: img.url.trim(),
-      ...(img.caption?.trim() ? { caption: img.caption.trim() } : {}),
-      ...(img.mockupStyle && img.mockupStyle !== 'none' ? { mockupStyle: img.mockupStyle } : {}),
-    })),
+    galleryImages: form.galleryImages.map((img) => {
+      const cleanImgBackdrop =
+        img.mockupStyle === 'volcanic-laptop' ? sanitizeBackdropText(img.backdropText) : ''
+      const cleanImgMetaLeft =
+        img.mockupStyle === 'volcanic-laptop' ? sanitizeBackdropMeta(img.backdropMetaLeft) : ''
+      const cleanImgMetaRight =
+        img.mockupStyle === 'volcanic-laptop' ? sanitizeBackdropMeta(img.backdropMetaRight) : ''
+      const cleanImgFit = sanitizeMockupFit(img.mockupFit)
+      return {
+        url: img.url.trim(),
+        ...(img.caption?.trim() ? { caption: img.caption.trim() } : {}),
+        ...(img.mockupStyle && img.mockupStyle !== 'none' ? { mockupStyle: img.mockupStyle } : {}),
+        ...(img.mockupStyle && img.mockupStyle !== 'none' && cleanImgFit !== DEFAULT_MOCKUP_FIT
+          ? { mockupFit: cleanImgFit }
+          : {}),
+        ...(cleanImgBackdrop ? { backdropText: cleanImgBackdrop } : {}),
+        ...(cleanImgMetaLeft ? { backdropMetaLeft: cleanImgMetaLeft } : {}),
+        ...(cleanImgMetaRight ? { backdropMetaRight: cleanImgMetaRight } : {}),
+      }
+    }),
   }
 
   const cleanSections = normalizeStageLabels(
@@ -478,11 +522,26 @@ export function validateAndBuildProjectSave(
         .map((t) => t.trim())
         .filter(Boolean)
         .slice(0, MAX_STAGE_DELIVERABLES),
-      images: (s.images ?? []).slice(0, 4).map((img) => ({
-        url: img.url.trim(),
-        ...(img.caption?.trim() ? { caption: img.caption.trim() } : {}),
-        ...(img.mockupStyle && img.mockupStyle !== 'none' ? { mockupStyle: img.mockupStyle } : {}),
-      })),
+      images: (s.images ?? []).slice(0, 4).map((img) => {
+        const cleanImgBackdrop =
+          img.mockupStyle === 'volcanic-laptop' ? sanitizeBackdropText(img.backdropText) : ''
+        const cleanImgMetaLeft =
+          img.mockupStyle === 'volcanic-laptop' ? sanitizeBackdropMeta(img.backdropMetaLeft) : ''
+        const cleanImgMetaRight =
+          img.mockupStyle === 'volcanic-laptop' ? sanitizeBackdropMeta(img.backdropMetaRight) : ''
+        const cleanImgFit = sanitizeMockupFit(img.mockupFit)
+        return {
+          url: img.url.trim(),
+          ...(img.caption?.trim() ? { caption: img.caption.trim() } : {}),
+          ...(img.mockupStyle && img.mockupStyle !== 'none' ? { mockupStyle: img.mockupStyle } : {}),
+          ...(img.mockupStyle && img.mockupStyle !== 'none' && cleanImgFit !== DEFAULT_MOCKUP_FIT
+            ? { mockupFit: cleanImgFit }
+            : {}),
+          ...(cleanImgBackdrop ? { backdropText: cleanImgBackdrop } : {}),
+          ...(cleanImgMetaLeft ? { backdropMetaLeft: cleanImgMetaLeft } : {}),
+          ...(cleanImgMetaRight ? { backdropMetaRight: cleanImgMetaRight } : {}),
+        }
+      }),
     })),
   )
 
@@ -490,5 +549,44 @@ export function validateAndBuildProjectSave(
     errors: {},
     summary: [],
     pendingSave: { payload, sections: cleanSections },
+  }
+}
+
+export interface MockupFieldState {
+  mockupStyle?: ProjectMockupStyle
+  mockupFit?: MockupFitMode | null
+  backdropText?: string | null
+  backdropMetaLeft?: string | null
+  backdropMetaRight?: string | null
+}
+
+export interface MockupFieldPatch {
+  mockupStyle?: ProjectMockupStyle
+  mockupFit?: MockupFitMode
+  backdropText?: string
+  backdropMetaLeft?: string
+  backdropMetaRight?: string
+}
+
+/** Builds standardized mockup props for AdminImageField slots without duplicating handlers. */
+export function buildMockupFieldProps(
+  source: MockupFieldState,
+  onPatch: (patch: MockupFieldPatch) => void,
+  fallbackStyle: ProjectMockupStyle = 'slate-macbook',
+) {
+  return {
+    enableMockupPicker: true,
+    mockupStyle: source.mockupStyle ?? fallbackStyle,
+    onMockupStyleChange: (mockupStyle: ProjectMockupStyle) => onPatch({ mockupStyle }),
+    mockupFit: source.mockupFit ?? DEFAULT_MOCKUP_FIT,
+    onMockupFitChange: (mockupFit: MockupFitMode) => onPatch({ mockupFit }),
+    backdropText: source.backdropText ?? '',
+    onBackdropTextChange: (backdropText: string) => onPatch({ backdropText: sanitizeBackdropText(backdropText) }),
+    backdropMetaLeft: source.backdropMetaLeft ?? '',
+    onBackdropMetaLeftChange: (backdropMetaLeft: string) =>
+      onPatch({ backdropMetaLeft: sanitizeBackdropMeta(backdropMetaLeft) }),
+    backdropMetaRight: source.backdropMetaRight ?? '',
+    onBackdropMetaRightChange: (backdropMetaRight: string) =>
+      onPatch({ backdropMetaRight: sanitizeBackdropMeta(backdropMetaRight) }),
   }
 }

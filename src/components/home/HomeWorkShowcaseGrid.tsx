@@ -41,6 +41,10 @@ function ProjectMediaFrame({
                 alt={project.name}
                 style={project.mockupStyle ?? 'none'}
                 projectName={project.name}
+                mockupFit={project.mockupFit}
+                backdropText={project.backdropText}
+                backdropMetaLeft={project.backdropMetaLeft}
+                backdropMetaRight={project.backdropMetaRight}
                 variant="hero"
                 className="rounded-none"
               />

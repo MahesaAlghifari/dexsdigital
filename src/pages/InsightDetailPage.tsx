@@ -3,6 +3,7 @@ import { useCopyFeedback } from '@/hooks/useCopyFeedback'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import type { InsightDetail } from '@/types'
 import { getAuthorInitials, resolveReadTime } from '@/utils/insightMeta'
+import { resolveMediaUrl } from '@/utils/mediaUrl'
 import { InsightArticleCard } from '@/components/insights/InsightArticleCard'
 import { ArrowIcon } from '@/components/ui/ArrowIcon'
 import { Button } from '@/components/ui/Button'
@@ -15,7 +16,7 @@ export default function InsightDetailPage() {
   usePageMeta(
     article ? `${article.title} | Dexs Digital` : 'Page Not Found | Dexs Digital',
     article?.excerpt,
-    { ogImage: article?.coverImageUrl },
+    { ogImage: article?.coverImageUrl ? resolveMediaUrl(article.coverImageUrl) : undefined },
   )
   const { copied, copy } = useCopyFeedback()
 
@@ -107,7 +108,12 @@ export default function InsightDetailPage() {
       {article.coverImageUrl && (
         <section className="shell relative z-20 -mt-6 max-w-[960px] pt-8 sm:pt-10">
           <div className="aspect-video overflow-hidden rounded-none bg-ice shadow-xl">
-            <img src={article.coverImageUrl} alt={article.title} className="h-full w-full object-cover" loading="eager" />
+            <img
+              src={resolveMediaUrl(article.coverImageUrl)}
+              alt={article.title}
+              className="h-full w-full object-cover"
+              loading="eager"
+            />
           </div>
         </section>
       )}

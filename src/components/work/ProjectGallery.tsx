@@ -93,6 +93,10 @@ export function ProjectGallery({
                     alt={img.caption || `${projectName} gallery view ${i + 1}`}
                     style={img.mockupStyle}
                     projectName={projectName}
+                    mockupFit={img.mockupFit}
+                    backdropText={img.backdropText}
+                    backdropMetaLeft={img.backdropMetaLeft}
+                    backdropMetaRight={img.backdropMetaRight}
                     variant="hero"
                   />
                 ) : (

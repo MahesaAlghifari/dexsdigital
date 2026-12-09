@@ -1454,6 +1454,7 @@ export default function AdminPagesPage() {
                         value={d.showcaseImageUrl ?? null}
                         folder="pages"
                         defaultAspect="16:9"
+                        defaultMockupStyle="none"
                         onChange={(showcaseImageUrl) => updateDraft({ ...d, showcaseImageUrl })}
                       />
                       <FieldInput
@@ -1574,7 +1575,7 @@ export default function AdminPagesPage() {
                             value={member.imageUrl || null}
                             folder="pages"
                             defaultAspect="free"
-                            enableMockupPicker={false}
+                            defaultMockupStyle="none"
                             showUrlInput
                             onChange={(nextUrl) =>
                               updateDraft({

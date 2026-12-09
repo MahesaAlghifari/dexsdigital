@@ -123,6 +123,10 @@ export function ProjectDetailView({
           industry={project.industry}
           tone={project.tone}
           mockupStyle={project.mockupStyle ?? 'none'}
+          mockupFit={project.mockupFit}
+          backdropText={project.backdropText}
+          backdropMetaLeft={project.backdropMetaLeft}
+          backdropMetaRight={project.backdropMetaRight}
           variant="hero"
           size="detail"
           className="h-56 w-full sm:h-72"
@@ -256,6 +260,10 @@ export function ProjectDetailView({
                   alt={`${project.name} overview showcase`}
                   style={project.mockupStyle ?? 'none'}
                   projectName={project.name}
+                  mockupFit={project.mockupFit}
+                  backdropText={project.backdropText}
+                  backdropMetaLeft={project.backdropMetaLeft}
+                  backdropMetaRight={project.backdropMetaRight}
                   variant="overview"
                 />
               </div>
@@ -334,6 +342,10 @@ export function ProjectDetailView({
                       alt={img.caption || `${project.name} gallery visual ${idx + 1}`}
                       style={img.mockupStyle}
                       projectName={project.name}
+                      mockupFit={img.mockupFit}
+                      backdropText={img.backdropText}
+                      backdropMetaLeft={img.backdropMetaLeft}
+                      backdropMetaRight={img.backdropMetaRight}
                       variant="card"
                     />
                   </div>
@@ -390,11 +402,11 @@ export function ProjectDetailView({
                   <p className="text-sm leading-[1.65] text-slate">{section.text}</p>
 
                   {deliverables.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 pt-1">
+                    <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto pt-1 pb-1">
                       {deliverables.map((tag) => (
                         <span
                           key={tag}
-                          className="inline-flex rounded-full bg-white px-3 py-1 text-[11px] font-medium text-navy"
+                          className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-white px-3 py-1 text-[11px] font-medium text-navy"
                         >
                           {tag}
                         </span>
@@ -413,6 +425,10 @@ export function ProjectDetailView({
                                 alt={img.caption || `${section.heading} visual ${imgIdx + 1}`}
                                 style={img.mockupStyle}
                                 projectName={project.name}
+                                mockupFit={img.mockupFit}
+                                backdropText={img.backdropText}
+                                backdropMetaLeft={img.backdropMetaLeft}
+                                backdropMetaRight={img.backdropMetaRight}
                                 variant="card"
                               />
                             </div>

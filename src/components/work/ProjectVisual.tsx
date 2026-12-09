@@ -10,6 +10,10 @@ export function ProjectVisual({ project, large = false }: { project: Project; la
           alt={project.name}
           style={project.mockupStyle ?? 'none'}
           projectName={project.name}
+          mockupFit={project.mockupFit}
+          backdropText={project.backdropText}
+          backdropMetaLeft={project.backdropMetaLeft}
+          backdropMetaRight={project.backdropMetaRight}
           variant={large ? 'overview' : 'hero'}
         />
       </div>
