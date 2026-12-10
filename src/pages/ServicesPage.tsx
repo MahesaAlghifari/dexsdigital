@@ -205,7 +205,7 @@ export default function ServicesPage() {
   const rawSteps = data.processByCategory?.[activeCategory]
   const steps = rawSteps && rawSteps.length > 0 ? rawSteps : SERVICES_PROCESS_DEFAULT[activeCategory]
   const rawPlans = data.plansByCategory?.[activeCategory]
-  const activePlans = rawPlans && rawPlans.length > 0 ? rawPlans : SERVICES_PLANS_DEFAULT[activeCategory]
+  const activePlans = Array.isArray(rawPlans) ? rawPlans : SERVICES_PLANS_DEFAULT[activeCategory]
   const activePlanHighlights: ServicePlanHighlight[] =
     data.planHighlightsByCategory?.[activeCategory] ?? SERVICES_PLAN_HIGHLIGHTS_DEFAULT[activeCategory]
   const activePlanDisclaimer =
@@ -384,6 +384,7 @@ export default function ServicesPage() {
         </div>
       </section>
 
+      {(activePlans.length > 0 || activePlanHighlights.length > 0 || Boolean(activePlanDisclaimer)) && (
       <section className="border-t border-line bg-ice py-14 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col lg:justify-center lg:py-16">
         <div className="shell">
           <SectionTitle
@@ -419,14 +420,15 @@ export default function ServicesPage() {
             </div>
           )}
 
+          {activePlans.length > 0 && (
           <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-stretch">
-            {activePlans.map((plan) => {
+            {activePlans.map((plan, idx) => {
               const categoryShowPrice = data.planShowPriceByCategory?.[activeCategory] !== false
               const showPlanPrice = Boolean(plan.price?.trim()) && categoryShowPrice && plan.showPrice !== false
 
               return (
                 <div
-                  key={`${activeCategory}-${plan.name}`}
+                  key={`${activeCategory}-${plan.name}-${idx}`}
                   className={`group relative flex flex-col justify-between rounded-none p-7 transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-1.5 sm:p-8 ${
                     plan.featured
                       ? 'surface-dark border-2 border-blue bg-navy text-white shadow-[6px_6px_0_0_#245bdb] hover:border-white hover:shadow-[10px_10px_0_0_#245bdb] sm:shadow-[10px_10px_0_0_#245bdb] sm:hover:shadow-[14px_14px_0_0_#245bdb]'
@@ -533,6 +535,7 @@ export default function ServicesPage() {
               )
             })}
           </div>
+          )}
 
           {activePlanDisclaimer && (
             <div className="mt-8 rounded-none border-2 border-navy bg-white px-5 py-4 text-center shadow-[4px_4px_0_0_#111827]">
@@ -541,6 +544,7 @@ export default function ServicesPage() {
           )}
         </div>
       </section>
+      )}
 
       <CtaSection title={data.ctaTitle} />
     </>

@@ -529,6 +529,7 @@ export default function AdminPagesPage() {
           planHighlightsByCategory: latestServices.planHighlightsByCategory,
           planDisclaimerByCategory: latestServices.planDisclaimerByCategory,
           planShowPriceByCategory: latestServices.planShowPriceByCategory,
+          ...(latestServices.packagesManaged ? { packagesManaged: true } : {}),
         } as unknown as Record<string, unknown>
       }
 

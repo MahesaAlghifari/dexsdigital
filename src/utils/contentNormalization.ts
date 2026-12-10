@@ -356,13 +356,14 @@ export function normalizeServicesData(
   const fallbackPlans = fallback.plansByCategory ?? { web: [], marketing: [] }
   const fallbackHighlights = fallback.planHighlightsByCategory ?? { web: [], marketing: [] }
   const fallbackDisclaimers = fallback.planDisclaimerByCategory ?? { web: '', marketing: '' }
+  const isAdminManagedPackages = raw.packagesManaged === true
 
   const rawWebPlans = raw.plansByCategory?.web
+  const hasExplicitWebPlans = Array.isArray(rawWebPlans)
   const isLegacyWebPlans =
-    !Array.isArray(rawWebPlans) ||
-    rawWebPlans.length === 0 ||
-    rawWebPlans.some((plan) => LEGACY_WEB_PLAN_NAMES.has((plan.name ?? '').trim().toLowerCase())) ||
-    rawWebPlans.every((plan) => !(plan.price ?? '').trim())
+    !hasExplicitWebPlans ||
+    (!isAdminManagedPackages &&
+      rawWebPlans.some((plan) => LEGACY_WEB_PLAN_NAMES.has((plan.name ?? '').trim().toLowerCase())))
 
   const webPlans = (isLegacyWebPlans ? fallbackPlans.web : rawWebPlans).map((plan) => ({
     ...plan,
@@ -378,14 +379,20 @@ export function normalizeServicesData(
         : feat,
     ),
   }))
+
   const rawMarketingPlans = raw.plansByCategory?.marketing
-  const hasLegacyMarketingPlanCopy =
-    !Array.isArray(rawMarketingPlans) ||
-    rawMarketingPlans.length === 0 ||
-    rawMarketingPlans.some((plan) =>
-      `${plan.summary ?? ''} ${(plan.features ?? []).join(' ')}`.toLowerCase().includes('creative'),
-    )
-  const marketingPlans = (hasLegacyMarketingPlanCopy ? fallbackPlans.marketing : rawMarketingPlans).map((plan) => ({
+  const hasExplicitMarketingPlans = Array.isArray(rawMarketingPlans)
+  const isLegacyMarketingPlanCopy =
+    !hasExplicitMarketingPlans ||
+    (!isAdminManagedPackages &&
+      rawMarketingPlans.length === 3 &&
+      rawMarketingPlans.every((plan) =>
+        ['starter', 'growth', 'scale'].includes((plan.name ?? '').trim().toLowerCase()),
+      ) &&
+      rawMarketingPlans.some((plan) =>
+        (plan.features ?? []).some((feat) => /creative testing|short-form video|ad creative/i.test(feat)),
+      ))
+  const marketingPlans = (isLegacyMarketingPlanCopy ? fallbackPlans.marketing : rawMarketingPlans).map((plan) => ({
     ...plan,
     to: plan.to === '/contact?service=Both+Services' ? '/contact?service=Performance+Marketing' : plan.to,
   }))
@@ -404,17 +411,17 @@ export function normalizeServicesData(
   }
 
   const rawWebHighlights = raw.planHighlightsByCategory?.web
+  const hasExplicitWebHighlights = Array.isArray(rawWebHighlights)
   const hasLegacyWebHighlight =
-    !Array.isArray(rawWebHighlights) ||
-    rawWebHighlights.length === 0 ||
-    rawWebHighlights.some((h) => (h.subtitle ?? '').toLowerCase().includes('trusted platform'))
+    !hasExplicitWebHighlights ||
+    (!isAdminManagedPackages &&
+      rawWebHighlights.some((h) => (h.subtitle ?? '').toLowerCase().includes('trusted platform')))
   const webHighlights = hasLegacyWebHighlight ? fallbackHighlights.web : rawWebHighlights
 
   const rawMarketingHighlights = raw.planHighlightsByCategory?.marketing
-  const marketingHighlights =
-    Array.isArray(rawMarketingHighlights) && rawMarketingHighlights.length > 0
-      ? rawMarketingHighlights
-      : fallbackHighlights.marketing
+  const marketingHighlights = Array.isArray(rawMarketingHighlights)
+    ? rawMarketingHighlights
+    : fallbackHighlights.marketing
 
   const rawWebDisclaimer = raw.planDisclaimerByCategory?.web
   const isLegacyWebDisclaimer =
@@ -497,6 +504,7 @@ export function normalizeServicesData(
       marketing: marketingDisclaimer,
     },
     planShowPriceByCategory: showPriceByCategory,
+    ...(isAdminManagedPackages ? { packagesManaged: true } : {}),
   }
 }
 

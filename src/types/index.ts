@@ -394,6 +394,7 @@ export interface ServicesOverviewData {
   planHighlightsByCategory?: Record<'web' | 'marketing', ServicePlanHighlight[]>
   planDisclaimerByCategory?: Record<'web' | 'marketing', string>
   planShowPriceByCategory?: Record<'web' | 'marketing', boolean>
+  packagesManaged?: boolean
   portfolioProof?: { eyebrow: string; title: string; ctaLabel: string }
   showcaseImageUrl?: string | null
   showcaseCaption?: string

@@ -22,6 +22,8 @@ import {
   AdminIcon,
   AdminNotice,
   AdminUnsavedChangesDialog,
+  getStableObjectKey,
+  preserveObjectKey,
 } from '@/components/admin/AdminUi'
 
 type ServiceCategory = 'web' | 'marketing'
@@ -37,8 +39,10 @@ function extractPackagesState(raw: ServicesOverviewData): PackagesState {
   const normalized = normalizeServicesData(raw, SERVICES_OVERVIEW)
   return {
     plansByCategory: {
-      web: normalized.plansByCategory?.web?.length ? normalized.plansByCategory.web : SERVICES_PLANS_DEFAULT.web,
-      marketing: normalized.plansByCategory?.marketing?.length
+      web: Array.isArray(normalized.plansByCategory?.web)
+        ? normalized.plansByCategory.web
+        : SERVICES_PLANS_DEFAULT.web,
+      marketing: Array.isArray(normalized.plansByCategory?.marketing)
         ? normalized.plansByCategory.marketing
         : SERVICES_PLANS_DEFAULT.marketing,
     },
@@ -252,7 +256,7 @@ export default function AdminServicesPage() {
   const [cat, setCat] = useState<ServiceCategory>('web')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
-  const [notice, setNotice] = useState<{ type: 'success' | 'error'; message: string } | null>(null)
+  const [notice, setNotice] = useState<{ type: 'success' | 'error' | 'info' | 'warning'; message: string } | null>(null)
 
   const rawModeParam = searchParams.get('mode')
   const isEditing = rawModeParam === 'edit'
@@ -337,7 +341,9 @@ export default function AdminServicesPage() {
       ...prev,
       planHighlightsByCategory: {
         ...prev.planHighlightsByCategory,
-        [cat]: prev.planHighlightsByCategory[cat].map((item, idx) => (idx === hlIdx ? { ...item, ...patch } : item)),
+        [cat]: prev.planHighlightsByCategory[cat].map((item, idx) =>
+          idx === hlIdx ? preserveObjectKey(item, { ...item, ...patch }) : item,
+        ),
       },
     }))
   }
@@ -360,6 +366,10 @@ export default function AdminServicesPage() {
         [cat]: prev.planHighlightsByCategory[cat].filter((_, idx) => idx !== hlIdx),
       },
     }))
+    setNotice({
+      type: 'info',
+      message: 'Highlight dihapus dari draf. Klik "Simpan Perubahan" untuk menerapkan ke website.',
+    })
   }
 
   function updatePlan(planIdx: number, patch: Partial<ServicePlanItem>) {
@@ -367,7 +377,9 @@ export default function AdminServicesPage() {
       ...prev,
       plansByCategory: {
         ...prev.plansByCategory,
-        [cat]: prev.plansByCategory[cat].map((item, idx) => (idx === planIdx ? { ...item, ...patch } : item)),
+        [cat]: prev.plansByCategory[cat].map((item, idx) =>
+          idx === planIdx ? preserveObjectKey(item, { ...item, ...patch }) : item,
+        ),
       },
     }))
   }
@@ -400,6 +412,7 @@ export default function AdminServicesPage() {
   }
 
   function removePlan(planIdx: number) {
+    const removedName = draftState.plansByCategory[cat][planIdx]?.name?.trim() || `Paket 0${planIdx + 1}`
     setDraftState((prev) => ({
       ...prev,
       plansByCategory: {
@@ -407,6 +420,10 @@ export default function AdminServicesPage() {
         [cat]: prev.plansByCategory[cat].filter((_, idx) => idx !== planIdx),
       },
     }))
+    setNotice({
+      type: 'info',
+      message: `Paket "${removedName}" dihapus dari draf. Klik "Simpan Perubahan" agar terhapus permanen di website.`,
+    })
   }
 
   function updateDisclaimer(nextText: string) {
@@ -431,6 +448,7 @@ export default function AdminServicesPage() {
       )
       const mergedPayload: ServicesOverviewData = {
         ...latestData,
+        packagesManaged: true,
         plansByCategory: draftState.plansByCategory,
         planHighlightsByCategory: draftState.planHighlightsByCategory,
         planDisclaimerByCategory: draftState.planDisclaimerByCategory,
@@ -517,6 +535,13 @@ export default function AdminServicesPage() {
 
       {notice && <AdminNotice type={notice.type} message={notice.message} onDismiss={() => setNotice(null)} />}
 
+      {isDirty && (
+        <AdminNotice
+          type="warning"
+          message="Ada perubahan draf yang belum disimpan. Jangan refresh atau tutup halaman sebelum klik 'Simpan Perubahan'."
+        />
+      )}
+
       <CategorySwitchBar
         value={cat}
         counts={{
@@ -567,7 +592,10 @@ export default function AdminServicesPage() {
               <p className="text-xs font-bold text-navy">4 Keunggulan Atas (Top Highlights Bar)</p>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {activeHighlights.map((hl, hlIdx) => (
-                  <div key={`${cat}-hl-${hlIdx}`} className="space-y-2 rounded-xl border border-line/50 bg-ice/60 p-3">
+                  <div
+                    key={getStableObjectKey(hl, `${cat}-hl`)}
+                    className="space-y-2 rounded-xl border border-line/50 bg-ice/60 p-3"
+                  >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[11px] font-bold text-blue">#{hlIdx + 1}</span>
                       {activeHighlights.length > 1 && (
@@ -609,7 +637,10 @@ export default function AdminServicesPage() {
           ) : (
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 xl:grid-cols-3">
               {activePlans.map((plan, pIdx) => (
-                <div key={`${cat}-plan-${pIdx}`} className="space-y-3 rounded-2xl border border-line/60 bg-ice/60 p-5">
+                <div
+                  key={getStableObjectKey(plan, `${cat}-plan`)}
+                  className="space-y-3 rounded-2xl border border-line/60 bg-ice/60 p-5"
+                >
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line/50 pb-3">
                     <span className="inline-flex rounded-full bg-white px-2.5 py-0.5 font-display text-xs font-bold text-blue">
                       Paket 0{pIdx + 1}
