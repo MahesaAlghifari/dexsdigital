@@ -13,4 +13,4 @@ logs/
 .claude-replay.*
 .tmp-*
 .ai-docs/
-Assets/
+/Assets/
