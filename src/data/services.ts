@@ -16,7 +16,7 @@ export const HOME_PILLARS_DEFAULT: HomePillarItem[] = [
     id: 'meta-ads',
     tabLabel: 'META ADS',
     title: 'META ADS',
-    description: 'Creative-led acquisition campaigns across Instagram & Facebook built for qualified demand.',
+    description: 'Creative-led acquisition campaigns across Instagram & Facebook built for qualified demand',
     to: '/services#performance-marketing',
     ctaLabel: 'LEARN MORE',
   },
@@ -24,7 +24,7 @@ export const HOME_PILLARS_DEFAULT: HomePillarItem[] = [
     id: 'google-ads',
     tabLabel: 'GOOGLE ADS',
     title: 'GOOGLE ADS',
-    description: 'High-intent search and display capture structured around unit economics.',
+    description: 'High-intent search and display capture structured around unit economics',
     to: '/services#performance-marketing',
     ctaLabel: 'LEARN MORE',
   },
@@ -32,7 +32,7 @@ export const HOME_PILLARS_DEFAULT: HomePillarItem[] = [
     id: 'commercial-paid',
     tabLabel: 'COMMERCIAL PAID',
     title: 'COMMERCIAL PAID',
-    description: 'Full-funnel paid commercial campaigns engineered from offer positioning to closed revenue.',
+    description: 'Full-funnel paid commercial campaigns engineered from offer positioning to closed revenue',
     to: '/services#performance-marketing',
     ctaLabel: 'LEARN MORE',
   },
@@ -40,7 +40,7 @@ export const HOME_PILLARS_DEFAULT: HomePillarItem[] = [
     id: 'web-development',
     tabLabel: 'WEB DEVELOPMENT',
     title: 'WEB DEVELOPMENT',
-    description: 'Custom high-converting websites and web apps built for speed, clarity, and ownership.',
+    description: 'Custom high-converting websites and web apps built for speed, clarity, and ownership',
     to: '/services#web-development',
     ctaLabel: 'LEARN MORE',
   },
@@ -48,7 +48,7 @@ export const HOME_PILLARS_DEFAULT: HomePillarItem[] = [
     id: 'seo-geo',
     tabLabel: 'SEO/GEO',
     title: 'SEO/GEO',
-    description: 'Organic search and AI answer engine visibility backed by clean technical architecture.',
+    description: 'Organic search and AI answer engine visibility backed by clean technical architecture',
     to: '/services#web-development',
     ctaLabel: 'LEARN MORE',
   },
@@ -56,7 +56,7 @@ export const HOME_PILLARS_DEFAULT: HomePillarItem[] = [
     id: 'ads-creative',
     tabLabel: 'ADS CREATIVE',
     title: 'ADS CREATIVE',
-    description: 'Conversion-focused static, carousel, and short-form video hooks tested to scale winning angles.',
+    description: 'Conversion-focused static, carousel, and short-form video hooks tested to scale winning angles',
     to: '/services#performance-marketing',
     ctaLabel: 'LEARN MORE',
   },
@@ -67,7 +67,7 @@ export const HOME_TESTIMONIALS_DEFAULT: HomeTestimonialItem[] = [
     eyebrow: 'ABOUT DEXS',
     heading: 'DEXS DIGITAL',
     quote:
-      'Dexs Digital is a Digital Marketing, Web & Creative Agency uniting strategy, creative content, web engineering, and data-driven advertising into one integrated system focused on qualified leads and measurable growth.',
+      'Dexs Digital is a Digital Marketing, Web & Creative Agency uniting strategy, creative content, web engineering, and data-driven advertising into one integrated system focused on qualified leads and measurable growth',
     author: 'INTEGRATED GROWTH SYSTEM',
     role: 'Strategy · Creative · Web · Paid Ads',
   },
@@ -78,9 +78,9 @@ export const HOME_BRIEF_DEFAULT: HomeBriefSectionCopy = {
   heading: 'DIGITAL BRIEF',
   boxTitle: 'DIRECTIONS FOR USE',
   boxBody:
-    'Stay sharp on web performance, conversion UX, and paid growth tactics built for modern businesses.',
+    'Stay sharp on web performance, conversion UX, and paid growth tactics built for modern businesses',
   highlightText:
-    'Every issue delivers practical digital strategy, case breakdowns, and tech notes straight from the Dexs team — zero spam.',
+    'Every issue delivers practical digital strategy, case breakdowns, and tech notes straight from the Dexs team — zero spam',
   emailPlaceholder: 'YOUR EMAIL',
   buttonLabel: 'SUBSCRIBE',
 }
@@ -88,21 +88,21 @@ export const HOME_BRIEF_DEFAULT: HomeBriefSectionCopy = {
 export const HOME_APPROACH_HIGHLIGHTS_DEFAULT: Array<{ title: string; description: string }> = [
   {
     title: 'Strategy First',
-    description: 'Every engagement begins with commercial goals and clear buyer positioning.',
+    description: 'Every engagement begins with commercial goals and clear buyer positioning',
   },
   {
     title: 'Built for Speed & UX',
-    description: 'Modern, lightweight digital experiences crafted to convert across every screen.',
+    description: 'Modern, lightweight digital experiences crafted to convert across every screen',
   },
   {
     title: 'Within 1x24 Hours Reply',
-    description: 'Direct communication, structured milestones, and transparent reporting.',
+    description: 'Direct communication, structured milestones, and transparent reporting',
   },
 ]
 
 export const HOME_SELECTED_WORK_DEFAULT: NonNullable<HomeData['selectedWork']> = {
   eyebrow: 'SELECTED WORK',
-  title: 'Good work speaks through results.',
+  title: 'Good work speaks through results',
 }
 
 /**
@@ -172,10 +172,10 @@ export const HOME_DATA: HomeData = {
   hero: {
     code: 'DEXS / 001',
     tag: 'DIGITAL MARKETING, WEB & CREATIVE AGENCY',
-    titlePrefix: 'Beyond traffic. We scale',
-    titleEmphasis: 'leads & brand growth.',
+    titlePrefix: 'Beyond traffic, we scale',
+    titleEmphasis: 'leads & brand growth',
     description:
-      'We help brands grow through strategy, creative content, high-converting websites, and data-driven advertising built for high-quality leads and sales.',
+      'We help brands grow through strategy, creative content, high-converting websites, and data-driven advertising built for high-quality leads and sales',
     primaryCta: { label: 'Start a Project', to: '/contact' },
     secondaryCta: { label: 'Explore Our Services', to: '/services' },
     visualIndex: '01',
@@ -186,8 +186,8 @@ export const HOME_DATA: HomeData = {
   },
   intro: {
     index: '01 / APPROACH',
-    title: 'The right strategy delivers cost efficiency and maximum results.',
-    text: 'Without a clear strategy, advertising costs rise while conversions lag. We combine strategy, creative content, web engineering, and data-driven ads into one integrated system that grows quality leads and sales.',
+    title: 'The right strategy delivers cost efficiency and maximum results',
+    text: 'Without a clear strategy, advertising costs rise while conversions lag. We combine strategy, creative content, web engineering, and data-driven ads into one integrated system that grows quality leads and sales',
   },
   pillars: HOME_PILLARS_DEFAULT,
   clientLogos: HOME_CLIENT_LOGOS_DEFAULT,
@@ -196,14 +196,14 @@ export const HOME_DATA: HomeData = {
   approachHighlights: HOME_APPROACH_HIGHLIGHTS_DEFAULT,
   whatWeDo: {
     eyebrow: 'THE SOLUTION WE OFFER',
-    title: 'Strategy, creative, and performance in one integrated system.',
+    title: 'Strategy, creative, and performance in one integrated system',
     panels: [
       {
         number: '01',
         eyebrow: 'WEB DEVELOPMENT',
-        titleLines: ['Digital experiences', 'that convert.'],
+        titleLines: ['Digital experiences', 'that convert'],
         description:
-          'Conversion-focused websites built to strengthen brand positioning, clarify your offer, and capture qualified leads.',
+          'Conversion-focused websites built to strengthen brand positioning, clarify your offer, and capture qualified leads',
         linkLabel: 'Explore Web Development',
         to: '/services#web-development',
         variant: 'blue',
@@ -211,9 +211,9 @@ export const HOME_DATA: HomeData = {
       {
         number: '02',
         eyebrow: 'PERFORMANCE MARKETING',
-        titleLines: ['Data-driven ads', 'built for sales.'],
+        titleLines: ['Data-driven ads', 'built for sales'],
         description:
-          'Targeted paid advertising across Meta Ads, Google Ads, and TikTok Ads engineered to capture demand, lower CPL, and scale measurable sales.',
+          'Targeted paid advertising across Meta Ads, Google Ads, and TikTok Ads engineered to capture demand, lower CPL, and scale measurable sales',
         linkLabel: 'Explore Performance Marketing',
         to: '/services#performance-marketing',
         variant: 'pale',
@@ -223,41 +223,41 @@ export const HOME_DATA: HomeData = {
   selectedWork: HOME_SELECTED_WORK_DEFAULT,
   whyDexs: {
     eyebrow: 'WHY CHOOSE OUR SERVICES',
-    titleLines: ['Transparent execution.', 'Measurable, result-oriented growth.'],
+    titleLines: ['Transparent execution', 'Measurable, result-oriented growth'],
     principles: [
       {
         number: '01',
-        title: 'Results-Oriented Focus.',
+        title: 'Results-Oriented Focus',
         description:
-          'Our focus goes beyond clicks—prioritizing high-quality leads, stronger closing rates, and lasting brand growth.',
+          'Our focus goes beyond clicks—prioritizing high-quality leads, stronger closing rates, and lasting brand growth',
       },
       {
         number: '02',
-        title: 'Data-Driven & Audience Precision.',
+        title: 'Data-Driven & Audience Precision',
         description:
-          'Market insights paired with accurate conversion tracking, split testing, and bid optimization built for your target buyers.',
+          'Market insights paired with accurate conversion tracking, split testing, and bid optimization built for your target buyers',
       },
       {
         number: '03',
-        title: 'Specialist Team & Clear Reporting.',
+        title: 'Specialist Team & Clear Reporting',
         description:
-          'Dedicated paid ads, analytics, and web specialists backed by transparent real-time reporting.',
+          'Dedicated paid ads, analytics, and web specialists backed by transparent real-time reporting',
       },
     ],
   },
   processSteps: [
-    { number: '01', title: 'Audit', description: 'Market, tracking & ad funnel evaluation.' },
-    { number: '02', title: 'Strategize', description: 'Audience targeting, campaign structure & KPI goals.' },
-    { number: '03', title: 'Launch & Test', description: 'Campaign setup, website launch & split testing.' },
-    { number: '04', title: 'Optimize & Report', description: 'Budget pacing, retargeting & clear evaluation.' },
+    { number: '01', title: 'Audit', description: 'Market, tracking & ad funnel evaluation' },
+    { number: '02', title: 'Strategize', description: 'Audience targeting, campaign structure & KPI goals' },
+    { number: '03', title: 'Launch & Test', description: 'Campaign setup, website launch & split testing' },
+    { number: '04', title: 'Optimize & Report', description: 'Budget pacing, retargeting & clear evaluation' },
   ],
 }
 
 export const SERVICES_CONNECTED_GROWTH_DEFAULT: Record<'web' | 'marketing', ServiceConnectedGrowthBlock> = {
   web: {
     eyebrow: 'CONNECTED ARCHITECTURE',
-    title: 'Every page engineered to convert.',
-    text: 'Research, visual clarity, and fast front-end engineering reinforce each other so visitors understand your brand positioning and convert into qualified leads.',
+    title: 'Every page engineered to convert',
+    text: 'Research, visual clarity, and fast front-end engineering reinforce each other so visitors understand your brand positioning and convert into qualified leads',
     nodes: [
       { title: 'STRATEGY', subtitle: 'Clear buyer journeys' },
       { title: 'DESIGN & BUILD', subtitle: 'Fast, responsive interfaces' },
@@ -266,8 +266,8 @@ export const SERVICES_CONNECTED_GROWTH_DEFAULT: Record<'web' | 'marketing', Serv
   },
   marketing: {
     eyebrow: 'PAID ACQUISITION SYSTEM',
-    title: 'Targeting, ad setup, and optimization working together.',
-    text: 'We focus purely on paid advertising—combining audience research, conversion tracking, and budget optimization to drive qualified leads and lower ad cost.',
+    title: 'Targeting, ad setup, and optimization working together',
+    text: 'We focus purely on paid advertising—combining audience research, conversion tracking, and budget optimization to drive qualified leads and lower ad cost',
     nodes: [
       { title: 'AUDIENCE & TRACKING', subtitle: 'Market research & pixel/GA4 setup' },
       { title: 'AD EXECUTION', subtitle: 'Structured Meta & Google campaigns' },
@@ -281,25 +281,25 @@ export const SERVICES_PROCESS_DEFAULT: Record<'web' | 'marketing', ServiceDelive
     {
       number: '01',
       title: 'Discovery & Structure',
-      description: 'Align business goals, buyer needs, and page hierarchy before visual work starts.',
+      description: 'Align business goals, buyer needs, and page hierarchy before visual work starts',
       tags: ['Sitemap', 'Goal Alignment'],
     },
     {
       number: '02',
       title: 'UI & UX Design',
-      description: 'Craft clean responsive layouts so visitors trust your offer on every device.',
+      description: 'Craft clean responsive layouts so visitors trust your offer on every device',
       tags: ['Wireframes', 'Visual System'],
     },
     {
       number: '03',
       title: 'Build & Launch',
-      description: 'Fast engineering paired with intuitive admin dashboard updates and verified live QA.',
+      description: 'Fast engineering paired with intuitive admin dashboard updates and verified live QA',
       tags: ['Responsive Build', 'Live QA'],
     },
     {
       number: '04',
       title: 'Handover & Growth',
-      description: 'Visual user manual and hosting handover so your team manages pages freely.',
+      description: 'Visual user manual and hosting handover so your team manages pages freely',
       tags: ['User Manual', 'Hosting Publish'],
     },
   ],
@@ -307,25 +307,25 @@ export const SERVICES_PROCESS_DEFAULT: Record<'web' | 'marketing', ServiceDelive
     {
       number: '01',
       title: 'Ad Account & Tracking Audit',
-      description: 'Audit historical ad spend, pixel/CAPI conversion events, and targeting leaks before scaling.',
+      description: 'Audit historical ad spend, pixel/CAPI conversion events, and targeting leaks before scaling',
       tags: ['Ad Audit', 'Tracking Check'],
     },
     {
       number: '02',
       title: 'Audience & Offer Targeting',
-      description: 'Structure campaign funnels, search intent keywords, and retargeting pools with clear KPI targets.',
+      description: 'Structure campaign funnels, search intent keywords, and retargeting pools with clear KPI targets',
       tags: ['Audience Research', 'Campaign Structure'],
     },
     {
       number: '03',
       title: 'Campaign Launch & Split Testing',
-      description: 'Launch structured Meta Ads, Google Ads, and TikTok Ads with controlled A/B testing across segments.',
+      description: 'Launch structured Meta Ads, Google Ads, and TikTok Ads with controlled A/B testing across segments',
       tags: ['Ad Setup', 'Split Testing'],
     },
     {
       number: '04',
       title: 'Optimize & Report',
-      description: 'Shift budget to top-converting ad sets, retarget warm audiences, reduce CPL, and deliver live reports.',
+      description: 'Shift budget to top-converting ad sets, retarget warm audiences, reduce CPL, and deliver live reports',
       tags: ['Bid Optimization', 'Live Reporting'],
     },
   ],
@@ -402,7 +402,7 @@ export const SERVICES_PLANS_DEFAULT: Record<'web' | 'marketing', ServicePlanItem
       name: 'Starter',
       cadence: 'For Growing Brands · Customizable',
       summary:
-        'Built for businesses starting paid ads with verified tracking, structured audience targeting, and controlled initial ad spend.',
+        'Built for businesses starting paid ads with verified tracking, structured audience targeting, and controlled initial ad spend',
       features: [
         'Market, competitor & tracking audit (Meta Pixel/GA4)',
         'Structured Meta Ads or Google Search setup',
@@ -415,7 +415,7 @@ export const SERVICES_PLANS_DEFAULT: Record<'web' | 'marketing', ServicePlanItem
       name: 'Growth',
       cadence: 'Most Popular · Scale Leads & Sales',
       summary:
-        'Designed to scale high-quality leads and sales while cutting wasted ad spend through continuous bid and targeting optimization.',
+        'Designed to scale high-quality leads and sales while cutting wasted ad spend through continuous bid and targeting optimization',
       features: [
         'Ad funnel & retargeting optimization',
         'Split testing across audiences & ad placements',
@@ -429,7 +429,7 @@ export const SERVICES_PLANS_DEFAULT: Record<'web' | 'marketing', ServicePlanItem
       name: 'Scale',
       cadence: 'Multi-Channel Paid Growth',
       summary:
-        'Full paid media management uniting Meta Ads, Google Ads, TikTok Ads, and continuous bid optimization—customizable to budget.',
+        'Full paid media management uniting Meta Ads, Google Ads, TikTok Ads, and continuous bid optimization—customizable to budget',
       features: [
         'Multi-channel paid ads management & optimization',
         'Dedicated Paid Ads Strategist & Performance Analyst',
@@ -451,14 +451,14 @@ export const SERVICES_OVERVIEW: ServicesOverviewData = {
   hero: {
     eyebrow: 'OUR SERVICES',
     title: 'Strategy, Websites & Paid Acquisition',
-    text: 'Custom-coded websites from landing pages to ERP systems and paid advertising tailored to your business goals and budget.',
+    text: 'Custom-coded websites from landing pages to ERP systems and paid advertising tailored to your business goals and budget',
   },
   offerings: [
     {
       number: '01',
       eyebrow: 'WEB DEVELOPMENT',
-      title: 'Build the digital foundation your business deserves.',
-      description: 'We engineer custom-coded websites and web applications—from high-converting landing pages to full business systems like ERP—built for speed, clarity, and ownership.',
+      title: 'Build the digital foundation your business deserves',
+      description: 'We engineer custom-coded websites and web applications—from high-converting landing pages to full business systems like ERP—built for speed, clarity, and ownership',
       linkLabel: 'Explore Web Development',
       to: '/services#web-development',
       features: [
@@ -473,8 +473,8 @@ export const SERVICES_OVERVIEW: ServicesOverviewData = {
     {
       number: '02',
       eyebrow: 'PERFORMANCE MARKETING',
-      title: 'Turn ad spend into qualified leads and sales.',
-      description: 'We manage data-driven paid advertising across Meta Ads, Google Ads, and TikTok Ads to increase sales, lower CPL, and grow brand reach.',
+      title: 'Turn ad spend into qualified leads and sales',
+      description: 'We manage data-driven paid advertising across Meta Ads, Google Ads, and TikTok Ads to increase sales, lower CPL, and grow brand reach',
       linkLabel: 'Explore Performance Marketing',
       to: '/services#performance-marketing',
       features: [
@@ -489,8 +489,8 @@ export const SERVICES_OVERVIEW: ServicesOverviewData = {
   ],
   connectedGrowth: {
     eyebrow: 'PAID ACQUISITION SYSTEM',
-    title: 'Targeting, ad setup, and optimization working together.',
-    text: 'We focus purely on performance advertising—combining audience research, conversion tracking, and budget optimization to drive qualified leads and lower ad costs.',
+    title: 'Targeting, ad setup, and optimization working together',
+    text: 'We focus purely on performance advertising—combining audience research, conversion tracking, and budget optimization to drive qualified leads and lower ad costs',
     nodes: [
       { title: 'AUDIENCE & TRACKING', subtitle: 'Market research & pixel/GA4 setup' },
       { title: 'AD EXECUTION', subtitle: 'Structured Meta & Google campaigns' },
@@ -504,5 +504,5 @@ export const SERVICES_OVERVIEW: ServicesOverviewData = {
   planDisclaimerByCategory: SERVICES_PLAN_DISCLAIMER_DEFAULT,
   planShowPriceByCategory: { web: true, marketing: true },
   portfolioProof: SERVICES_PORTFOLIO_PROOF_DEFAULT,
-  ctaTitle: "Let's design a smarter path to growth.",
+  ctaTitle: "Let's design a smarter path to growth",
 }

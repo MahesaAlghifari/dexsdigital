@@ -12,40 +12,40 @@ export const ABOUT_TEAM_DEFAULT: AboutTeamMember[] = [
 export const ABOUT_DATA: AboutData = {
   hero: {
     eyebrow: 'ABOUT DEXS',
-    title: 'Built on strategy. Driven by measurable growth.',
-    text: 'We are a Digital Marketing, Web & Creative Agency helping brands grow through strategy, creative content, and data-driven advertising.',
+    title: 'Built on strategy\nDriven by measurable growth',
+    text: 'We are a Digital Marketing, Web & Creative Agency helping brands grow through strategy, creative content, and data-driven advertising',
   },
   whoWeAre: {
     eyebrow: 'WHO WE ARE',
-    title: 'One integrated system built beyond vanity traffic.',
-    text: 'Backed by specialist teams across performance ads, creative content, copywriting, and web engineering, our focus goes beyond traffic alone—prioritizing high-quality leads, sales, and long-term brand growth.',
+    title: 'One integrated system built beyond vanity traffic',
+    text: 'Backed by specialist teams across performance ads, creative content, copywriting, and web engineering, our focus goes beyond traffic alone—prioritizing high-quality leads, sales, and long-term brand growth',
   },
   mission: {
     eyebrow: 'OUR MISSION',
-    title: 'The right strategy turns ad spend into lasting brand equity.',
-    text: 'Without strategy, advertising grows expensive and inefficient. We unite strategy, tailored creative, and performance marketing into one integrated system to increase leads & sales, reduce ad costs, and strengthen positioning.',
+    title: 'The right strategy turns ad spend into lasting brand equity',
+    text: 'Without strategy, advertising grows expensive and inefficient. We unite strategy, tailored creative, and performance marketing into one integrated system to increase leads & sales, reduce ad costs, and strengthen positioning',
   },
   philosophy: {
     eyebrow: 'OUR PHILOSOPHY',
-    title: 'Professional, High Integrity, and Best-in-Class Service.',
+    title: 'Professional, High Integrity, and Best-in-Class Service',
     items: [
       {
         number: '01',
         title: 'Professional Execution',
         description:
-          'Specialist teams executing strategy, web engineering, creative content, and performance ads to rigorous studio standards.',
+          'Specialist teams executing strategy, web engineering, creative content, and performance ads to rigorous studio standards',
       },
       {
         number: '02',
         title: 'Integrity & Transparency',
         description:
-          'Honest metrics, open real-time reporting, and disciplined budget accountability built on mutual trust.',
+          'Honest metrics, open real-time reporting, and disciplined budget accountability built on mutual trust',
       },
       {
         number: '03',
         title: 'Best-in-Class Service',
         description:
-          'Responsive communication, tailored digital solutions, and dedicated long-term partner support.',
+          'Responsive communication, tailored digital solutions, and dedicated long-term partner support',
       },
     ],
   },

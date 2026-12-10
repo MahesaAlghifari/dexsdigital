@@ -366,7 +366,7 @@ export default function AdminSettingsPage() {
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-wide text-slate">Tagline Copyright Footer</p>
             <p className="mt-1 text-sm text-navy">
-              {savedSettings.footerCopyrightTagline || 'Advertise Digital Choice.'}
+              {savedSettings.footerCopyrightTagline || 'Advertise Digital Choice'}
             </p>
           </div>
           <div>
@@ -548,7 +548,7 @@ export default function AdminSettingsPage() {
                 </label>
                 <input
                   id="set-copyright-tagline"
-                  placeholder="Advertise Digital Choice."
+                  placeholder="Advertise Digital Choice"
                   value={form.footerCopyrightTagline ?? ''}
                   onChange={(e) => setForm((p) => ({ ...p, footerCopyrightTagline: e.target.value }))}
                   className={ADMIN_INPUT_CLASS}

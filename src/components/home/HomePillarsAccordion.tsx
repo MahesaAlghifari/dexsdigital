@@ -76,7 +76,7 @@ export function HomePillarsAccordion({ pillars }: { pillars?: HomePillarItem[] }
                 aria-expanded={isActive}
                 aria-controls={panelId}
                 onClick={() => setActiveIndex(index)}
-                className={`relative z-20 flex w-full items-center justify-between px-6 py-5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white ${
+                className={`relative z-20 flex w-full items-center justify-between px-5 py-3.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white sm:px-6 sm:py-5 ${
                   isActive
                     ? 'cursor-default lg:pointer-events-none lg:hidden'
                     : 'lg:absolute lg:inset-0 lg:h-full lg:flex-col lg:items-start lg:justify-end lg:p-6 hover:bg-blue/10'
@@ -85,8 +85,8 @@ export function HomePillarsAccordion({ pillars }: { pillars?: HomePillarItem[] }
                 <span
                   className={`font-display font-extrabold tracking-[0.04em] text-white uppercase ${
                     isActive
-                      ? 'text-xl sm:text-2xl lg:hidden'
-                      : 'text-xl sm:text-2xl lg:text-2xl xl:text-3xl lg:whitespace-nowrap lg:vertical-pillar-label'
+                      ? 'text-lg sm:text-2xl lg:hidden'
+                      : 'text-lg sm:text-2xl lg:text-2xl xl:text-3xl lg:whitespace-nowrap lg:vertical-pillar-label'
                   }`}
                 >
                   {pillar.tabLabel}
@@ -95,7 +95,7 @@ export function HomePillarsAccordion({ pillars }: { pillars?: HomePillarItem[] }
                 {!isActive && (
                   <span
                     aria-hidden="true"
-                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center border border-white/25 bg-white/5 font-display text-base font-bold text-eyebrow-navy lg:hidden"
+                    className="inline-flex h-7 w-7 shrink-0 items-center justify-center border border-white/25 bg-white/5 font-display text-sm font-bold text-eyebrow-navy sm:h-8 sm:w-8 sm:text-base lg:hidden"
                   >
                     +
                   </span>
@@ -104,36 +104,36 @@ export function HomePillarsAccordion({ pillars }: { pillars?: HomePillarItem[] }
 
               <div
                 id={panelId}
-                className={`relative z-20 flex-col justify-end p-6 pt-2 sm:p-10 lg:mt-auto lg:h-full lg:p-12 ${
+                className={`relative z-20 flex-col justify-end p-5 pt-2 sm:p-10 lg:mt-auto lg:h-full lg:p-12 ${
                   isActive ? 'flex' : 'hidden'
                 }`}
               >
                 {isActive && (
-                  <div key={`active-${activeIndex}`} className="max-w-lg space-y-5">
+                  <div key={`active-${activeIndex}`} className="max-w-lg space-y-3 sm:space-y-5">
                     {showLogo ? (
                       <div className="dexs-pillar-badge-in flex flex-wrap items-center gap-3">
-                        <span className="inline-flex items-center bg-white/95 px-3 py-1.5 shadow-sm">
-                          <img src={logoDexs} alt="DEXS Digital" className="h-7 w-auto object-contain sm:h-8" />
+                        <span className="inline-flex items-center bg-white/95 px-2.5 py-1 shadow-sm sm:px-3 sm:py-1.5">
+                          <img src={logoDexs} alt="DEXS Digital" className="h-6 w-auto object-contain sm:h-8" />
                         </span>
-                        <span className="inline-block bg-navy/90 px-2.5 py-1 font-display text-xs font-extrabold tracking-[0.16em] text-eyebrow-navy uppercase">
+                        <span className="inline-block bg-navy/90 px-2.5 py-1 font-display text-[11px] font-extrabold tracking-[0.16em] text-eyebrow-navy uppercase sm:text-xs">
                           01 / {pillar.tabLabel}
                         </span>
                       </div>
                     ) : (
-                      <span className="dexs-pillar-badge-in inline-block bg-blue/25 px-3 py-1 font-display text-xs font-extrabold tracking-[0.14em] text-eyebrow-navy uppercase">
+                      <span className="dexs-pillar-badge-in inline-block bg-blue/25 px-3 py-1 font-display text-[11px] font-extrabold tracking-[0.14em] text-eyebrow-navy uppercase sm:text-xs">
                         {String(index + 1).padStart(2, '0')} / {t.home.capabilityBadgeSuffix}
                       </span>
                     )}
 
-                    <h3 className="dexs-pillar-title-in font-display text-3xl font-extrabold tracking-[-0.02em] text-white uppercase sm:text-4xl lg:text-5xl">
+                    <h3 className="dexs-pillar-title-in font-display text-2xl font-extrabold tracking-[-0.02em] text-white uppercase sm:text-4xl lg:text-5xl">
                       {pillar.title}
                     </h3>
 
-                    <p className="dexs-pillar-body-in max-w-md text-base leading-relaxed text-white/90 sm:text-lg">
+                    <p className="dexs-pillar-body-in max-w-md text-sm leading-relaxed text-white/90 sm:text-lg">
                       {pillar.description}
                     </p>
 
-                    <div className="dexs-pillar-cta-in pt-2">
+                    <div className="dexs-pillar-cta-in pt-1 sm:pt-2">
                       <Link
                         to={pillar.to}
                         className="inline-flex min-h-11 items-center justify-center rounded-none bg-blue px-6 py-3 font-display text-xs font-bold tracking-[0.14em] text-white uppercase transition-colors hover:bg-white hover:text-navy"

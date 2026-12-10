@@ -88,11 +88,11 @@ export function HomeWorkShowcaseGrid({
     <div
       ref={ref}
       aria-label={badgeText}
-      className="bg-white py-16 sm:py-20 lg:flex lg:flex-1 lg:flex-col lg:justify-center lg:py-24 2xl:py-28"
+      className="bg-white py-10 sm:py-20 lg:flex lg:flex-1 lg:flex-col lg:justify-center lg:py-24 2xl:py-28"
     >
       <div className="shell">
         <div
-          className={`dexs-work-header mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6 sm:mb-12 ${
+          className={`dexs-work-header mb-7 flex flex-wrap items-end justify-between gap-3 border-b border-line pb-5 sm:mb-12 sm:gap-4 sm:pb-6 ${
             inView ? 'is-inview' : ''
           }`}
         >
@@ -100,7 +100,7 @@ export function HomeWorkShowcaseGrid({
             <span className="inline-block rounded-none bg-blue px-3 py-1 font-display text-[11px] font-bold tracking-[0.16em] text-white uppercase">
               {badgeText}
             </span>
-            <h2 className="mt-3 font-display text-2xl font-extrabold tracking-[-0.02em] text-navy uppercase sm:text-4xl">
+            <h2 className="mt-2.5 font-display text-2xl font-extrabold tracking-[-0.02em] text-navy uppercase sm:mt-3 sm:text-4xl">
               {headingText}
             </h2>
           </div>
@@ -137,13 +137,13 @@ export function HomeWorkShowcaseGrid({
                 )}
 
                 {singleProject.metrics.length > 0 && (
-                  <dl className="grid grid-cols-3 gap-3 border-y border-navy/15 py-3">
+                  <dl className="grid grid-cols-3 gap-2 border-y border-navy/15 py-2.5 sm:gap-3 sm:py-3">
                     {singleProject.metrics.slice(0, 3).map((metric) => (
                       <div key={metric.label} className="min-w-0">
-                        <dt className="truncate font-display text-[10px] font-semibold tracking-[0.08em] text-slate uppercase">
+                        <dt className="truncate font-display text-[9px] font-semibold tracking-[0.06em] text-slate uppercase sm:text-[10px] sm:tracking-[0.08em]">
                           {metric.label}
                         </dt>
-                        <dd className="mt-0.5 truncate font-display text-base font-extrabold text-navy sm:text-lg">
+                        <dd className="mt-0.5 truncate font-display text-sm font-extrabold text-navy sm:text-lg">
                           {metric.value}
                         </dd>
                       </div>
@@ -171,7 +171,7 @@ export function HomeWorkShowcaseGrid({
             </article>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-2 lg:gap-y-14">
+          <div className="grid grid-cols-1 gap-x-8 gap-y-8 md:grid-cols-2 lg:gap-y-14">
             {showcaseProjects.map((project, index) => {
               const delayMs = index * 90
               return (
@@ -223,10 +223,10 @@ export function HomeWorkShowcaseGrid({
           </div>
         )}
 
-        <div className="mt-12 flex justify-center sm:mt-14 lg:mt-14">
+        <div className="mt-8 flex justify-center sm:mt-14 lg:mt-14">
           <Link
             to="/work"
-            className="inline-flex min-h-12 items-center rounded-none bg-navy px-9 py-3.5 font-display text-xs font-bold tracking-[0.16em] text-white uppercase transition-colors hover:bg-blue"
+            className="inline-flex min-h-12 w-full items-center justify-center rounded-none bg-navy px-7 py-3.5 font-display text-xs font-bold tracking-[0.14em] text-white uppercase transition-colors hover:bg-blue sm:w-auto sm:px-9 sm:tracking-[0.16em]"
           >
             {seeMoreLabel}
           </Link>

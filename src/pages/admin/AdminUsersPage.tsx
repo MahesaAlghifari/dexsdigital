@@ -113,6 +113,7 @@ export default function AdminUsersPage() {
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState<{ type: 'success' | 'error'; message: string } | null>(null)
+  const [modalNotice, setModalNotice] = useState<{ type: 'success' | 'error'; message: string } | null>(null)
 
   // Modal: Tambah Akun Baru
   const [createOpen, setCreateOpen] = useState(false)
@@ -210,6 +211,7 @@ export default function AdminUsersPage() {
     applyPresetToCreate('writer_leads')
     setCreatedCredentials(null)
     setCreateOpen(true)
+    setModalNotice(null)
     setNotice(null)
   }
 
@@ -222,14 +224,15 @@ export default function AdminUsersPage() {
 
   async function handleCreateSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    setModalNotice(null)
     setNotice(null)
     if (!createName.trim() || !createEmail.trim()) {
-      setNotice({ type: 'error', message: 'Nama lengkap dan email wajib diisi.' })
+      setModalNotice({ type: 'error', message: 'Nama lengkap dan email wajib diisi.' })
       return
     }
     const birthCheck = createBirthDate.trim() ? validateBirthDateInput(createBirthDate) : null
     if (birthCheck && !birthCheck.valid) {
-      setNotice({ type: 'error', message: birthCheck.reason })
+      setModalNotice({ type: 'error', message: birthCheck.reason })
       return
     }
     const effectivePassword = manualCreatePw
@@ -239,15 +242,15 @@ export default function AdminUsersPage() {
         : createPassword
 
     if (!manualCreatePw && !createBirthDate.trim()) {
-      setNotice({ type: 'error', message: 'Isi tanggal lahir karyawan untuk membuat kata sandi awal (DDMMYYYY).' })
+      setModalNotice({ type: 'error', message: 'Isi tanggal lahir karyawan untuk membuat kata sandi awal (DDMMYYYY).' })
       return
     }
     if (effectivePassword.length < 8) {
-      setNotice({ type: 'error', message: 'Kata sandi awal minimal 8 karakter.' })
+      setModalNotice({ type: 'error', message: 'Kata sandi awal minimal 8 karakter.' })
       return
     }
     if (createPreset !== 'super_admin' && createPerms.length === 0) {
-      setNotice({ type: 'error', message: 'Pilih minimal 1 menu yang bisa diakses.' })
+      setModalNotice({ type: 'error', message: 'Pilih minimal 1 menu yang bisa diakses.' })
       return
     }
 
@@ -273,7 +276,7 @@ export default function AdminUsersPage() {
       await refreshUsers()
       setNotice({ type: 'success', message: `Akun "${created.fullName}" berhasil dibuat.` })
     } catch (err) {
-      setNotice({
+      setModalNotice({
         type: 'error',
         message: err instanceof Error ? err.message : 'Gagal membuat akun baru.',
       })
@@ -291,22 +294,24 @@ export default function AdminUsersPage() {
     setEditPreset(preset)
     setEditPerms([...user.permissions])
     setEditActive(user.isActive)
+    setModalNotice(null)
     setNotice(null)
   }
 
   async function handleEditSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!editTarget) return
+    setModalNotice(null)
     setNotice(null)
     if (editBirthDate.trim()) {
       const birthCheck = validateBirthDateInput(editBirthDate)
       if (!birthCheck.valid) {
-        setNotice({ type: 'error', message: birthCheck.reason })
+        setModalNotice({ type: 'error', message: birthCheck.reason })
         return
       }
     }
     if (editPreset !== 'super_admin' && editPerms.length === 0) {
-      setNotice({ type: 'error', message: 'Pilih minimal 1 menu hak akses.' })
+      setModalNotice({ type: 'error', message: 'Pilih minimal 1 menu hak akses.' })
       return
     }
 
@@ -323,10 +328,11 @@ export default function AdminUsersPage() {
       })
       setUsers((prev) => prev.map((u) => (u.userId === updated.userId ? { ...u, lastSignInAt: u.lastSignInAt } : u)))
       setEditTarget(null)
+      setModalNotice(null)
       await refreshUsers()
       setNotice({ type: 'success', message: `Profil & hak akses "${updated.fullName}" berhasil diperbarui.` })
     } catch (err) {
-      setNotice({
+      setModalNotice({
         type: 'error',
         message: err instanceof Error ? err.message : 'Gagal memperbarui hak akses.',
       })
@@ -341,15 +347,17 @@ export default function AdminUsersPage() {
     setResetPassword(dobPassword || generateRandomPassword(10))
     setShowResetPw(true)
     setResetResult(null)
+    setModalNotice(null)
     setNotice(null)
   }
 
   async function handleResetPasswordSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!resetTarget) return
+    setModalNotice(null)
     setNotice(null)
     if (resetPassword.length < 8) {
-      setNotice({ type: 'error', message: 'Kata sandi baru minimal 8 karakter.' })
+      setModalNotice({ type: 'error', message: 'Kata sandi baru minimal 8 karakter.' })
       return
     }
     setBusy(true)
@@ -361,7 +369,7 @@ export default function AdminUsersPage() {
       setResetResult({ email: res.email, password: resetPassword })
       setNotice({ type: 'success', message: `Kata sandi untuk ${res.email} berhasil diubah.` })
     } catch (err) {
-      setNotice({
+      setModalNotice({
         type: 'error',
         message: err instanceof Error ? err.message : 'Gagal mengatur ulang kata sandi.',
       })
@@ -373,21 +381,24 @@ export default function AdminUsersPage() {
   function openDeleteModal(user: AdminManagedUser) {
     setDeleteTarget(user)
     setDeleteConfirmStep(1)
+    setModalNotice(null)
     setNotice(null)
   }
 
   async function handleDeleteConfirm() {
     if (!deleteTarget) return
     setBusy(true)
+    setModalNotice(null)
     setNotice(null)
     try {
       await deleteAdminUser(deleteTarget.userId)
       const deletedEmail = deleteTarget.email
       setDeleteTarget(null)
+      setModalNotice(null)
       await refreshUsers()
       setNotice({ type: 'success', message: `Akun "${deletedEmail}" berhasil dihapus.` })
     } catch (err) {
-      setNotice({
+      setModalNotice({
         type: 'error',
         message: err instanceof Error ? err.message : 'Gagal menghapus akun.',
       })
@@ -621,6 +632,9 @@ export default function AdminUsersPage() {
               </div>
             ) : (
               <form onSubmit={handleCreateSubmit} className="mt-6 space-y-5">
+                {modalNotice && (
+                  <AdminNotice type={modalNotice.type} message={modalNotice.message} onDismiss={() => setModalNotice(null)} />
+                )}
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="flex flex-col gap-1.5">
                     <label htmlFor="new-user-name" className="text-xs font-semibold text-navy">
@@ -833,6 +847,9 @@ export default function AdminUsersPage() {
             </div>
 
             <form onSubmit={handleEditSubmit} className="mt-6 space-y-5">
+              {modalNotice && (
+                <AdminNotice type={modalNotice.type} message={modalNotice.message} onDismiss={() => setModalNotice(null)} />
+              )}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor="edit-user-name" className="text-xs font-semibold text-navy">
@@ -1029,6 +1046,9 @@ export default function AdminUsersPage() {
               </div>
             ) : (
               <form onSubmit={handleResetPasswordSubmit} className="space-y-4">
+                {modalNotice && (
+                  <AdminNotice type={modalNotice.type} message={modalNotice.message} onDismiss={() => setModalNotice(null)} />
+                )}
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <label htmlFor="reset-new-pw" className="text-xs font-semibold text-navy">
@@ -1129,6 +1149,10 @@ export default function AdminUsersPage() {
                 )}
               </p>
             </div>
+
+            {modalNotice && (
+              <AdminNotice type={modalNotice.type} message={modalNotice.message} onDismiss={() => setModalNotice(null)} />
+            )}
 
             <div className="flex items-center justify-end gap-2.5">
               <button

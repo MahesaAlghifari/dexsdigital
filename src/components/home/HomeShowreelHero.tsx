@@ -152,7 +152,7 @@ export function HomeShowreelHero() {
       aria-label="Dexs Digital Showreel"
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="surface-dark relative flex h-[calc(100svh-80px)] min-h-[520px] max-h-[860px] scroll-mt-20 flex-col overflow-hidden bg-[#060911] text-white sm:min-h-[560px] lg:snap-start"
+      className="surface-dark relative flex h-[64svh] min-h-[400px] max-h-[520px] scroll-mt-16 flex-col overflow-hidden bg-[#060911] text-white sm:h-[calc(100svh-80px)] sm:min-h-[560px] sm:max-h-[860px] sm:scroll-mt-20 lg:snap-start"
     >
       {/* Row 1: Pure Full-Bleed Montage Stage (Zero Floating Controls Inside) */}
       <div className="relative min-h-0 flex-1 overflow-hidden">
@@ -166,9 +166,9 @@ export function HomeShowreelHero() {
       </div>
 
       {/* Row 2: Dedicated Non-Overlapping Control Bar */}
-      <div className="relative z-20 shrink-0 border-t border-white/15 bg-[#060911] py-2.5">
+      <div className="relative z-20 shrink-0 border-t border-white/15 bg-[#060911] py-2 sm:py-2.5">
         <div className="shell">
-          <div className="flex flex-wrap items-center justify-start gap-2">
+          <div className="flex items-center justify-start gap-2 pr-14 sm:pr-0">
             <div className="pointer-events-auto flex items-center gap-1.5">
               <div
                 role="tablist"
@@ -187,7 +187,7 @@ export function HomeShowreelHero() {
                       aria-selected={isSelected}
                       aria-label={`Showreel beat ${label}`}
                       onClick={() => cutToBeat(beatIndex)}
-                      className={`relative flex min-h-11 min-w-9 items-center justify-center border-r border-white/15 px-2 font-mono text-[11px] font-bold tracking-[0.12em] transition-colors last:border-r-0 sm:min-w-10 sm:px-2.5 ${
+                      className={`relative flex min-h-10 min-w-8 items-center justify-center border-r border-white/15 px-1.5 font-mono text-[10px] font-bold tracking-[0.1em] transition-colors last:border-r-0 sm:min-h-11 sm:min-w-10 sm:px-2.5 sm:text-[11px] sm:tracking-[0.12em] ${
                         isSelected ? 'bg-[#111827] text-white' : 'text-white/60 hover:bg-white/10 hover:text-white'
                       }`}
                     >
@@ -217,7 +217,7 @@ export function HomeShowreelHero() {
                   type="button"
                   onClick={() => setIsUserPaused((prev) => !prev)}
                   aria-pressed={isUserPaused}
-                  className="inline-flex min-h-11 items-center justify-center rounded-none border border-white/25 bg-[#0b1120] px-3 font-mono text-[11px] font-bold tracking-[0.12em] text-white uppercase transition-colors hover:border-blue hover:bg-blue"
+                  className="inline-flex min-h-10 items-center justify-center rounded-none border border-white/25 bg-[#0b1120] px-2.5 font-mono text-[10px] font-bold tracking-[0.1em] text-white uppercase transition-colors hover:border-blue hover:bg-blue sm:min-h-11 sm:px-3 sm:text-[11px] sm:tracking-[0.12em]"
                 >
                   {isUserPaused ? t.home.showreelPlay : t.home.showreelPause}
                 </button>

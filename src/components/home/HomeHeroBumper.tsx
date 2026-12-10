@@ -113,9 +113,9 @@ export function HomeHeroBumper({
               style={{ transform: 'skewX(-24deg)' }}
             />
 
-            <div className="relative z-10 overflow-hidden border-b border-white/25 bg-[#060911]/90 py-2">
+            <div className="relative z-10 overflow-hidden border-b border-white/25 bg-[#060911]/90 py-1.5 sm:py-2">
               <div
-                className={`flex w-max gap-8 font-display text-[11px] font-extrabold tracking-[0.2em] whitespace-nowrap text-eyebrow-navy uppercase sm:text-xs ${
+                className={`flex w-max gap-6 font-display text-[10px] font-extrabold tracking-[0.18em] whitespace-nowrap text-eyebrow-navy uppercase sm:gap-8 sm:text-xs sm:tracking-[0.2em] ${
                   reducedMotion ? '' : 'dexs-kinetic-strip-left'
                 }`}
               >
@@ -129,19 +129,19 @@ export function HomeHeroBumper({
             </div>
 
             <div className={`shell relative z-10 my-auto ${reducedMotion ? '' : 'dexs-smash-slam'}`}>
-              <span className="inline-block rounded-none bg-white px-3 py-1 font-display text-[10px] font-extrabold tracking-[0.2em] text-navy uppercase sm:px-3.5 sm:text-[11px]">
+              <span className="inline-block rounded-none bg-white px-2.5 py-1 font-display text-[9px] font-extrabold tracking-[0.18em] text-navy uppercase sm:px-3.5 sm:text-[11px] sm:tracking-[0.2em]">
                 DEXS DIGITAL // SHOWREEL
               </span>
-              <p className="mt-3 font-display text-[clamp(30px,8.5vw,120px)] leading-[0.88] font-extrabold tracking-[-0.045em] text-white uppercase sm:mt-4">
-                <span className="block">STRATEGY.</span>
-                <span className="block text-eyebrow-light">CREATIVE.</span>
-                <span className="mt-1 inline-block bg-[#060911] px-2 text-white">PERFORMANCE.</span>
+              <p className="mt-2.5 font-display text-[clamp(28px,8vw,120px)] leading-[0.88] font-extrabold tracking-[-0.045em] text-white uppercase sm:mt-4">
+                <span className="block">STRATEGY</span>
+                <span className="block text-eyebrow-light">CREATIVE</span>
+                <span className="mt-1 inline-block bg-[#060911] px-2 text-white">PERFORMANCE</span>
               </p>
             </div>
 
-            <div className="relative z-10 overflow-hidden border-t border-white/25 bg-[#060911]/90 py-2">
+            <div className="relative z-10 overflow-hidden border-t border-white/25 bg-[#060911]/90 py-1.5 sm:py-2">
               <div
-                className={`flex w-max gap-8 font-mono text-[11px] font-bold tracking-[0.18em] whitespace-nowrap text-white uppercase sm:text-xs ${
+                className={`flex w-max gap-6 font-mono text-[10px] font-bold tracking-[0.16em] whitespace-nowrap text-white uppercase sm:gap-8 sm:text-xs sm:tracking-[0.18em] ${
                   reducedMotion ? '' : 'dexs-kinetic-strip-right'
                 }`}
               >
@@ -191,20 +191,20 @@ export function HomeHeroBumper({
               />
 
               {/* Top Overlay Header Code & Speed Strip */}
-              <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-blue/40 bg-[#060911]/85 px-3 py-2 sm:px-4">
-                <span className="font-mono text-[10px] font-bold tracking-[0.08em] text-eyebrow-navy sm:text-[11px]">
+              <div className="relative z-10 flex items-center justify-between gap-2 border-b border-blue/40 bg-[#060911]/85 px-2.5 py-1.5 sm:px-4 sm:py-2">
+                <span className="truncate font-mono text-[10px] font-bold tracking-[0.06em] text-eyebrow-navy sm:text-[11px]">
                   src/core/heroArchitecture.tsx
                 </span>
-                <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold">
-                  <span className="bg-blue px-2 py-0.5 text-white">LCP 0.7S</span>
-                  <span className="border border-eyebrow-navy/50 bg-[#0b1120] px-2 py-0.5 text-eyebrow-navy">
+                <div className="flex shrink-0 items-center gap-1.5 font-mono text-[9px] font-bold sm:text-[10px]">
+                  <span className="bg-blue px-1.5 py-0.5 text-white sm:px-2">LCP 0.7S</span>
+                  <span className="hidden border border-eyebrow-navy/50 bg-[#0b1120] px-2 py-0.5 text-eyebrow-navy sm:inline-block">
                     99/100 LIGHTHOUSE
                   </span>
                 </div>
               </div>
 
               {/* Compact kinetic code strip + bottom Web Development headline */}
-              <div className="relative z-10 p-3 sm:p-5">
+              <div className="relative z-10 p-2.5 sm:p-5">
                 <div className="mb-2.5 hidden border border-blue/35 bg-[#060911]/85 p-2.5 font-mono text-[11px] leading-relaxed text-eyebrow-navy sm:block">
                   {CODE_STRIP_LINES.map((line) => (
                     <p key={line} className="truncate">
@@ -212,10 +212,10 @@ export function HomeHeroBumper({
                     </p>
                   ))}
                 </div>
-                <span className="inline-block bg-blue px-2.5 py-0.5 font-display text-[10px] font-extrabold tracking-[0.16em] text-white uppercase">
+                <span className="inline-block bg-blue px-2 py-0.5 font-display text-[9px] font-extrabold tracking-[0.14em] text-white uppercase sm:px-2.5 sm:text-[10px] sm:tracking-[0.16em]">
                   01 // WEB DEVELOPMENT
                 </span>
-                <p className="mt-1.5 font-display text-xl leading-[0.95] font-extrabold tracking-[-0.03em] text-white uppercase sm:text-3xl lg:text-4xl">
+                <p className="mt-1 font-display text-lg leading-[0.95] font-extrabold tracking-[-0.03em] text-white uppercase sm:mt-1.5 sm:text-3xl lg:text-4xl">
                   WEB DEVELOPMENT
                 </p>
               </div>
@@ -242,24 +242,24 @@ export function HomeHeroBumper({
               />
 
               {/* Top Overlay Live Signal Strip */}
-              <div className="relative z-10 flex items-center justify-between gap-2 border-b border-[#7b61ff]/40 bg-[#060911]/85 px-3 py-2 sm:px-4">
-                <span className="font-mono text-[10px] font-bold tracking-[0.1em] text-eyebrow-navy uppercase sm:text-[11px]">
+              <div className="relative z-10 flex items-center justify-between gap-2 border-b border-[#7b61ff]/40 bg-[#060911]/85 px-2.5 py-1.5 sm:px-4 sm:py-2">
+                <span className="truncate font-mono text-[10px] font-bold tracking-[0.08em] text-eyebrow-navy uppercase sm:text-[11px]">
                   META + GOOGLE ATTRIBUTION
                 </span>
-                <span className="bg-[#7b61ff] px-2 py-0.5 font-mono text-[10px] font-extrabold text-white">
+                <span className="shrink-0 bg-[#7b61ff] px-1.5 py-0.5 font-mono text-[9px] font-extrabold text-white sm:px-2 sm:text-[10px]">
                   ROAS 4.2×
                 </span>
               </div>
 
               {/* Signal Metric Cards + Bar Velocity + Headline */}
-              <div className="relative z-10 p-3 sm:p-5">
-                <div className="mb-2.5 grid grid-cols-3 gap-1.5 sm:gap-2">
+              <div className="relative z-10 p-2.5 sm:p-5">
+                <div className="mb-1.5 grid grid-cols-3 gap-1 sm:mb-2.5 sm:gap-2">
                   {ADS_SPLIT_METRICS.map((metric) => (
-                    <div key={metric.label} className={`border px-2 py-1.5 sm:px-2.5 sm:py-2 ${metric.tone}`}>
-                      <p className="font-display text-[8px] font-bold tracking-[0.14em] uppercase opacity-80 sm:text-[9px]">
+                    <div key={metric.label} className={`border px-1.5 py-1 sm:px-2.5 sm:py-2 ${metric.tone}`}>
+                      <p className="truncate font-display text-[8px] font-bold tracking-[0.1em] uppercase opacity-80 sm:text-[9px] sm:tracking-[0.14em]">
                         {metric.label}
                       </p>
-                      <p className="mt-0.5 font-display text-xs font-extrabold tracking-tight sm:text-base">
+                      <p className="mt-0.5 truncate font-display text-[11px] font-extrabold tracking-tight sm:text-base">
                         {metric.value}
                       </p>
                     </div>
@@ -275,10 +275,10 @@ export function HomeHeroBumper({
                   <div className="h-[100%] flex-1 bg-white" />
                 </div>
 
-                <span className="inline-block bg-[#7b61ff] px-2.5 py-0.5 font-display text-[10px] font-extrabold tracking-[0.16em] text-white uppercase">
+                <span className="inline-block bg-[#7b61ff] px-2 py-0.5 font-display text-[9px] font-extrabold tracking-[0.14em] text-white uppercase sm:px-2.5 sm:text-[10px] sm:tracking-[0.16em]">
                   02 // PERFORMANCE MARKETING
                 </span>
-                <p className="mt-1.5 font-display text-xl leading-[0.95] font-extrabold tracking-[-0.03em] text-white uppercase sm:text-3xl lg:text-4xl">
+                <p className="mt-1 font-display text-lg leading-[0.95] font-extrabold tracking-[-0.03em] text-white uppercase sm:mt-1.5 sm:text-3xl lg:text-4xl">
                   PERFORMANCE MARKETING
                 </p>
               </div>
@@ -319,9 +319,9 @@ export function HomeHeroBumper({
             />
 
             <div className={`shell relative z-10 ${reducedMotion ? '' : 'dexs-stage-3d-push'}`}>
-              <div className="grid gap-3 lg:grid-cols-12 lg:items-stretch lg:gap-4">
-                <div className="relative overflow-hidden border border-blue/60 bg-[#070b14]/95 shadow-[10px_10px_0_0_rgba(36,91,219,0.38)] lg:col-span-8">
-                  <div className="flex items-center justify-between border-b border-blue/35 bg-[#0b1120] px-3 py-2.5 sm:px-4 sm:py-3">
+              <div className="grid gap-2 sm:gap-3 lg:grid-cols-12 lg:items-stretch lg:gap-4">
+                <div className="relative overflow-hidden border border-blue/60 bg-[#070b14]/95 shadow-[6px_6px_0_0_rgba(36,91,219,0.38)] sm:shadow-[10px_10px_0_0_rgba(36,91,219,0.38)] lg:col-span-8">
+                  <div className="flex items-center justify-between border-b border-blue/35 bg-[#0b1120] px-2.5 py-2 sm:px-4 sm:py-3">
                     <span className="truncate font-mono text-[10px] font-bold tracking-[0.06em] text-eyebrow-navy sm:text-xs">
                       src/core/heroArchitecture.tsx
                     </span>
@@ -330,62 +330,62 @@ export function HomeHeroBumper({
                     </span>
                   </div>
 
-                  <div className="relative overflow-hidden px-3 py-3 font-mono text-[10px] leading-5 text-white/95 sm:px-6 sm:py-5 sm:text-sm sm:leading-8">
+                  <div className="relative overflow-hidden px-2.5 py-2 font-mono text-[9px] leading-4 text-white/95 sm:px-6 sm:py-5 sm:text-sm sm:leading-8">
                     {!reducedMotion && (
                       <div
-                        className="dexs-fast-scan pointer-events-none absolute inset-x-0 top-0 h-10 border-b border-eyebrow-navy/55 sm:h-12"
+                        className="dexs-fast-scan pointer-events-none absolute inset-x-0 top-0 h-8 border-b border-eyebrow-navy/55 sm:h-12"
                         style={{
                           background: 'linear-gradient(180deg, rgba(36,91,219,0) 0%, rgba(36,91,219,0.32) 100%)',
                         }}
                       />
                     )}
                     <div className="relative z-10 space-y-0.5 overflow-hidden break-words">
-                      <p className="text-eyebrow-navy">
-                        <span className="mr-2.5 text-white/35 sm:mr-4">01</span>
+                      <p className="truncate text-eyebrow-navy">
+                        <span className="mr-2 text-white/35 sm:mr-4">01</span>
                         <span className="text-[#7b61ff]">export async function</span>{' '}
                         <span className="font-bold text-white">heroArchitecture</span>() {'{'}
                       </p>
-                      <p className={reducedMotion ? '' : 'dexs-fast-line-2'}>
-                        <span className="mr-2.5 text-white/35 sm:mr-4">02</span>
+                      <p className={`truncate ${reducedMotion ? '' : 'dexs-fast-line-2'}`}>
+                        <span className="mr-2 text-white/35 sm:mr-4">02</span>
                         {'  '}const stack = await compileEdge({"{ mode: 'ssr' }"})
                       </p>
-                      <p className={reducedMotion ? '' : 'dexs-fast-line-3'}>
-                        <span className="mr-2.5 text-white/35 sm:mr-4">03</span>
+                      <p className={`truncate ${reducedMotion ? '' : 'dexs-fast-line-3'}`}>
+                        <span className="mr-2 text-white/35 sm:mr-4">03</span>
                         {'  '}const vitals = measureCore({"{ lcp: '0.7s', cls: 0 }"})
                       </p>
-                      <p className={reducedMotion ? '' : 'dexs-fast-line-4'}>
-                        <span className="mr-2.5 text-white/35 sm:mr-4">04</span>
+                      <p className={`truncate ${reducedMotion ? '' : 'dexs-fast-line-4'}`}>
+                        <span className="mr-2 text-white/35 sm:mr-4">04</span>
                         {'  '}const score = lighthouseAudit(stack){' '}
                         <span className="text-eyebrow-navy">// 99/100</span>
                       </p>
-                      <p className={reducedMotion ? '' : 'dexs-fast-line-5'}>
-                        <span className="mr-2.5 text-white/35 sm:mr-4">05</span>
+                      <p className={`hidden sm:block ${reducedMotion ? '' : 'dexs-fast-line-5'}`}>
+                        <span className="mr-4 text-white/35">05</span>
                         {'  '}return shipConversionUI({'{ vitals, score }'})
                       </p>
-                      <p className={reducedMotion ? '' : 'dexs-fast-line-6'}>
-                        <span className="mr-2.5 text-white/35 sm:mr-4">06</span>
+                      <p className={`hidden sm:block ${reducedMotion ? '' : 'dexs-fast-line-6'}`}>
+                        <span className="mr-4 text-white/35">06</span>
                         {'}'}
                         {!reducedMotion && (
-                          <span className="dexs-bumper-cursor ml-1.5 inline-block h-3 w-2 bg-eyebrow-navy align-middle sm:h-4 sm:w-2.5" />
+                          <span className="dexs-bumper-cursor ml-1.5 inline-block h-4 w-2.5 bg-eyebrow-navy align-middle" />
                         )}
                       </p>
                     </div>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2.5 lg:col-span-4 lg:grid-cols-1 lg:gap-3">
-                  <div className="flex flex-col justify-center border border-eyebrow-navy/50 bg-blue p-3 text-white shadow-[6px_6px_0_0_rgba(6,9,17,0.8)] sm:p-5">
-                    <p className="font-display text-[9px] font-bold tracking-[0.16em] text-white/85 uppercase sm:text-[11px]">
+                <div className="grid grid-cols-2 gap-2 sm:gap-2.5 lg:col-span-4 lg:grid-cols-1 lg:gap-3">
+                  <div className="flex flex-col justify-center border border-eyebrow-navy/50 bg-blue p-2.5 text-white shadow-[4px_4px_0_0_rgba(6,9,17,0.8)] sm:p-5 sm:shadow-[6px_6px_0_0_rgba(6,9,17,0.8)]">
+                    <p className="font-display text-[8px] font-bold tracking-[0.14em] text-white/85 uppercase sm:text-[11px] sm:tracking-[0.16em]">
                       LIGHTHOUSE SCORE
                     </p>
-                    <p className="mt-1 font-display text-2xl font-extrabold tracking-tight sm:text-5xl">99 / 100</p>
+                    <p className="mt-0.5 font-display text-xl font-extrabold tracking-tight sm:mt-1 sm:text-5xl">99 / 100</p>
                   </div>
-                  <div className="flex flex-col justify-center border border-[#7b61ff]/65 bg-[#0b1120]/95 p-3 text-white shadow-[6px_6px_0_0_rgba(123,97,255,0.35)] sm:p-5">
-                    <p className="font-display text-[9px] font-bold tracking-[0.16em] text-eyebrow-navy uppercase sm:text-[11px]">
+                  <div className="flex flex-col justify-center border border-[#7b61ff]/65 bg-[#0b1120]/95 p-2.5 text-white shadow-[4px_4px_0_0_rgba(123,97,255,0.35)] sm:p-5 sm:shadow-[6px_6px_0_0_rgba(123,97,255,0.35)]">
+                    <p className="font-display text-[8px] font-bold tracking-[0.14em] text-eyebrow-navy uppercase sm:text-[11px] sm:tracking-[0.16em]">
                       CORE WEB VITALS
                     </p>
-                    <p className="mt-1 font-display text-2xl font-extrabold tracking-tight sm:text-4xl">0.7s LCP</p>
-                    <p className="mt-1 font-mono text-[10px] text-eyebrow-navy sm:text-xs">CLS 0.00 · ZERO BLOAT</p>
+                    <p className="mt-0.5 font-display text-xl font-extrabold tracking-tight sm:mt-1 sm:text-4xl">0.7s LCP</p>
+                    <p className="mt-1 hidden font-mono text-xs text-eyebrow-navy sm:block">CLS 0.00 · ZERO BLOAT</p>
                   </div>
                 </div>
               </div>
@@ -422,16 +422,16 @@ export function HomeHeroBumper({
                   }}
                 />
                 <div
-                  className={`absolute inset-x-3 bottom-2.5 z-10 sm:inset-x-5 sm:bottom-7 ${
+                  className={`absolute inset-x-2.5 bottom-2 z-10 sm:inset-x-5 sm:bottom-7 ${
                     reducedMotion ? '' : panel.slamClass
                   }`}
                 >
                   <span
-                    className={`inline-block px-2 py-0.5 font-display text-[9px] font-extrabold tracking-[0.16em] text-white uppercase sm:px-2.5 sm:py-1 sm:text-[10px] ${panel.accent}`}
+                    className={`hidden px-2.5 py-1 font-display text-[10px] font-extrabold tracking-[0.16em] text-white uppercase sm:inline-block ${panel.accent}`}
                   >
                     {panel.code}
                   </span>
-                  <p className="mt-1.5 font-display text-base leading-[0.95] font-extrabold tracking-[-0.03em] text-white uppercase sm:mt-2 sm:text-2xl lg:text-3xl">
+                  <p className="font-display text-sm leading-[0.95] font-extrabold tracking-[-0.03em] text-white uppercase sm:mt-2 sm:text-2xl lg:text-3xl">
                     {panel.caption}
                   </p>
                 </div>
@@ -485,39 +485,39 @@ export function HomeHeroBumper({
               />
             </svg>
 
-            <div className="shell relative z-10 flex h-full flex-col justify-between py-6 sm:py-12">
-              <div className="flex flex-wrap gap-2 sm:gap-3">
-                <div className="border border-white/30 bg-[#060911]/90 px-2.5 py-1.5 shadow-[5px_5px_0_0_rgba(36,91,219,0.5)] sm:px-4 sm:py-2.5">
-                  <p className="font-display text-[9px] font-bold tracking-[0.14em] text-eyebrow-navy uppercase sm:text-[10px]">
-                    PIPELINE VELOCITY
+            <div className="shell relative z-10 flex h-full flex-col justify-between py-4 sm:py-12">
+              <div className="grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap sm:gap-3">
+                <div className="border border-white/30 bg-[#060911]/90 px-2 py-1.5 shadow-[3px_3px_0_0_rgba(36,91,219,0.5)] sm:px-4 sm:py-2.5 sm:shadow-[5px_5px_0_0_rgba(36,91,219,0.5)]">
+                  <p className="truncate font-display text-[8px] font-bold tracking-[0.1em] text-eyebrow-navy uppercase sm:text-[10px] sm:tracking-[0.14em]">
+                    PIPELINE
                   </p>
-                  <p className="font-display text-sm font-extrabold text-white sm:text-2xl">227 LEADS / 7D</p>
+                  <p className="truncate font-display text-xs font-extrabold text-white sm:text-2xl">227 LEADS</p>
                 </div>
-                <div className="border border-[#7b61ff]/75 bg-[#060911]/90 px-2.5 py-1.5 shadow-[5px_5px_0_0_rgba(123,97,255,0.45)] sm:px-4 sm:py-2.5">
-                  <p className="font-display text-[9px] font-bold tracking-[0.14em] text-eyebrow-navy uppercase sm:text-[10px]">
-                    COST EFFICIENCY
+                <div className="border border-[#7b61ff]/75 bg-[#060911]/90 px-2 py-1.5 shadow-[3px_3px_0_0_rgba(123,97,255,0.45)] sm:px-4 sm:py-2.5 sm:shadow-[5px_5px_0_0_rgba(123,97,255,0.45)]">
+                  <p className="truncate font-display text-[8px] font-bold tracking-[0.1em] text-eyebrow-navy uppercase sm:text-[10px] sm:tracking-[0.14em]">
+                    EFFICIENCY
                   </p>
-                  <p className="font-display text-sm font-extrabold text-white sm:text-2xl">CPL -40%</p>
+                  <p className="truncate font-display text-xs font-extrabold text-white sm:text-2xl">CPL -40%</p>
                 </div>
-                <div className="border border-white/40 bg-blue px-2.5 py-1.5 text-white shadow-[5px_5px_0_0_rgba(6,9,17,0.9)] sm:px-4 sm:py-2.5">
-                  <p className="font-display text-[9px] font-bold tracking-[0.14em] text-white/85 uppercase sm:text-[10px]">
-                    CTR ↑ • BLENDED RETURN
+                <div className="border border-white/40 bg-blue px-2 py-1.5 text-white shadow-[3px_3px_0_0_rgba(6,9,17,0.9)] sm:px-4 sm:py-2.5 sm:shadow-[5px_5px_0_0_rgba(6,9,17,0.9)]">
+                  <p className="truncate font-display text-[8px] font-bold tracking-[0.1em] text-white/85 uppercase sm:text-[10px] sm:tracking-[0.14em]">
+                    RETURN
                   </p>
-                  <p className="font-display text-sm font-extrabold text-white sm:text-2xl">ROAS 4.2×</p>
+                  <p className="truncate font-display text-xs font-extrabold text-white sm:text-2xl">ROAS 4.2×</p>
                 </div>
               </div>
 
-              <div className="relative my-auto h-[84px] pb-4 sm:h-[160px] sm:pb-0">
+              <div className="relative my-auto h-[64px] pb-2 sm:h-[160px] sm:pb-0">
                 {reducedMotion ? (
-                  <p className="font-display text-3xl leading-[0.9] font-extrabold tracking-[-0.04em] text-white uppercase sm:text-6xl lg:text-[clamp(48px,7vw,104px)]">
-                    SCALE LEADS &amp; SALES.
+                  <p className="font-display text-2xl leading-[0.9] font-extrabold tracking-[-0.04em] text-white uppercase sm:text-6xl lg:text-[clamp(48px,7vw,104px)]">
+                    SCALE LEADS &amp; SALES
                   </p>
                 ) : (
                   <>
-                    <p className="dexs-word-flash-1 absolute inset-x-0 top-0 font-display text-3xl leading-[0.9] font-extrabold tracking-[-0.04em] text-white uppercase sm:text-6xl lg:text-[clamp(48px,7vw,104px)]">
+                    <p className="dexs-word-flash-1 absolute inset-x-0 top-0 font-display text-2xl leading-[0.9] font-extrabold tracking-[-0.04em] text-white uppercase sm:text-6xl lg:text-[clamp(48px,7vw,104px)]">
                       BEYOND TRAFFIC
                     </p>
-                    <p className="dexs-word-flash-2 absolute inset-x-0 top-0 font-display text-3xl leading-[0.9] font-extrabold tracking-[-0.04em] text-eyebrow-light uppercase sm:text-6xl lg:text-[clamp(48px,7vw,104px)]">
+                    <p className="dexs-word-flash-2 absolute inset-x-0 top-0 font-display text-2xl leading-[0.9] font-extrabold tracking-[-0.04em] text-eyebrow-light uppercase sm:text-6xl lg:text-[clamp(48px,7vw,104px)]">
                       SCALE LEADS &amp; SALES
                     </p>
                   </>

@@ -21,7 +21,7 @@ export function HomeStatementBanner({ hero, intro, primaryCta }: HomeStatementBa
     <section
       ref={ref}
       id="home-statement"
-      className="surface-dark relative z-10 scroll-mt-20 overflow-hidden border-y border-white/15 bg-blue py-14 text-center text-white sm:py-20 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col lg:justify-center lg:py-20 lg:snap-start"
+      className="surface-dark relative z-10 scroll-mt-16 overflow-hidden border-y border-white/15 bg-blue py-10 text-center text-white sm:scroll-mt-20 sm:py-20 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col lg:justify-center lg:py-20 lg:snap-start"
     >
       {/* Layer 1: Swiss-editorial architectural hairline grid + subtle vignette */}
       <div
@@ -45,37 +45,37 @@ export function HomeStatementBanner({ hero, intro, primaryCta }: HomeStatementBa
       {/* Layer 2: Low-opacity background structural typography watermark */}
       <span
         aria-hidden="true"
-        className="dexs-stmt-watermark pointer-events-none absolute top-1/2 left-1/2 z-0 font-display text-[clamp(72px,14vw,190px)] leading-none font-extrabold tracking-[-0.05em] whitespace-nowrap text-white/[0.045] uppercase select-none"
+        className="dexs-stmt-watermark pointer-events-none absolute top-1/2 left-1/2 z-0 font-display text-[clamp(48px,14vw,190px)] leading-none font-extrabold tracking-[-0.05em] whitespace-nowrap text-white/[0.045] uppercase select-none"
       >
         DEXS DIGITAL
       </span>
 
       <div className="shell relative z-10">
         <div
-          className={`dexs-stmt-frame relative mx-auto max-w-4xl border border-white/20 bg-blue/45 px-6 py-10 backdrop-blur-[2px] sm:px-12 sm:py-14 ${
+          className={`dexs-stmt-frame relative mx-auto max-w-4xl border border-white/20 bg-blue/45 px-4 py-7 backdrop-blur-[2px] sm:px-12 sm:py-14 ${
             inView ? 'is-inview' : ''
           }`}
         >
           {/* Sharp corner brackets + hairline crosshairs */}
-          <span aria-hidden="true" className="pointer-events-none absolute -top-px -left-px h-5 w-5 border-t-2 border-l-2 border-white select-none" />
-          <span aria-hidden="true" className="pointer-events-none absolute -top-px -right-px h-5 w-5 border-t-2 border-r-2 border-white select-none" />
-          <span aria-hidden="true" className="pointer-events-none absolute -bottom-px -left-px h-5 w-5 border-b-2 border-l-2 border-white select-none" />
-          <span aria-hidden="true" className="pointer-events-none absolute -right-px -bottom-px h-5 w-5 border-r-2 border-b-2 border-white select-none" />
+          <span aria-hidden="true" className="pointer-events-none absolute -top-px -left-px h-4 w-4 border-t-2 border-l-2 border-white select-none sm:h-5 sm:w-5" />
+          <span aria-hidden="true" className="pointer-events-none absolute -top-px -right-px h-4 w-4 border-t-2 border-r-2 border-white select-none sm:h-5 sm:w-5" />
+          <span aria-hidden="true" className="pointer-events-none absolute -bottom-px -left-px h-4 w-4 border-b-2 border-l-2 border-white select-none sm:h-5 sm:w-5" />
+          <span aria-hidden="true" className="pointer-events-none absolute -right-px -bottom-px h-4 w-4 border-r-2 border-b-2 border-white select-none sm:h-5 sm:w-5" />
 
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-3 right-4 font-mono text-xs text-white/55 select-none"
+            className="pointer-events-none absolute top-3 right-4 hidden font-mono text-xs text-white/55 select-none sm:block"
           >
             +
           </span>
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-3 left-4 font-mono text-xs text-white/55 select-none"
+            className="pointer-events-none absolute bottom-3 left-4 hidden font-mono text-xs text-white/55 select-none sm:block"
           >
             +
           </span>
 
-          <div className="mb-5 flex items-center justify-center gap-3">
+          <div className="mb-3.5 flex items-center justify-center gap-3 sm:mb-5">
             <span
               aria-hidden="true"
               className={`dexs-stmt-line hidden h-px w-10 origin-right bg-white/35 select-none sm:block ${
@@ -83,7 +83,7 @@ export function HomeStatementBanner({ hero, intro, primaryCta }: HomeStatementBa
               }`}
             />
             <span
-              className={`inline-block rounded-none bg-navy px-3 py-1 font-display text-[11px] font-bold tracking-[0.16em] text-eyebrow-navy uppercase ${revealClass}`}
+              className={`inline-block rounded-none bg-navy px-2.5 py-1 font-display text-[10px] font-bold tracking-[0.14em] text-eyebrow-navy uppercase sm:px-3 sm:text-[11px] sm:tracking-[0.16em] ${revealClass}`}
               style={{ transitionDelay: inView ? '40ms' : '0ms' }}
             >
               {badgeText}
@@ -97,7 +97,7 @@ export function HomeStatementBanner({ hero, intro, primaryCta }: HomeStatementBa
           </div>
 
           <h1
-            className={`mx-auto max-w-4xl font-display text-[clamp(32px,4.8vw,62px)] leading-[1.03] font-extrabold tracking-[-0.03em] text-white uppercase ${revealClass}`}
+            className={`mx-auto max-w-4xl font-display text-[clamp(26px,6.5vw,62px)] leading-[1.06] font-extrabold tracking-[-0.03em] text-white uppercase sm:leading-[1.03] ${revealClass}`}
             style={{ transitionDelay: inView ? '110ms' : '0ms' }}
           >
             {hero?.titlePrefix ? (
@@ -112,7 +112,7 @@ export function HomeStatementBanner({ hero, intro, primaryCta }: HomeStatementBa
 
           {hero?.titlePrefix && intro.title && (
             <p
-              className={`mx-auto mt-5 max-w-2xl font-display text-lg font-bold tracking-[-0.01em] text-white sm:text-xl ${revealClass}`}
+              className={`mx-auto mt-3.5 max-w-2xl font-display text-base font-bold tracking-[-0.01em] text-white sm:mt-5 sm:text-xl ${revealClass}`}
               style={{ transitionDelay: inView ? '170ms' : '0ms' }}
             >
               {intro.title}
@@ -120,7 +120,7 @@ export function HomeStatementBanner({ hero, intro, primaryCta }: HomeStatementBa
           )}
 
           <div
-            className={`mx-auto mt-4 max-w-2xl space-y-3 text-base leading-relaxed text-white/95 sm:text-lg ${revealClass}`}
+            className={`mx-auto mt-3 max-w-2xl space-y-2.5 text-sm leading-relaxed text-white/95 sm:mt-4 sm:space-y-3 sm:text-lg ${revealClass}`}
             style={{ transitionDelay: inView ? '220ms' : '0ms' }}
           >
             <p>{intro.text}</p>
@@ -128,7 +128,7 @@ export function HomeStatementBanner({ hero, intro, primaryCta }: HomeStatementBa
           </div>
 
           <div
-            className={`mt-8 flex flex-wrap justify-center gap-3 ${revealClass}`}
+            className={`mt-6 flex flex-wrap justify-center gap-3 sm:mt-8 ${revealClass}`}
             style={{ transitionDelay: inView ? '280ms' : '0ms' }}
           >
             <Link

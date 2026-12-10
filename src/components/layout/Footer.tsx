@@ -101,8 +101,8 @@ export function Footer({ settings, inert = false }: { settings: SiteSettings; in
         </div>
 
         {/* 2. Main Dark Section */}
-        <div className="shell py-14 lg:py-20">
-          <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-[1.35fr_1fr_1fr_1fr] lg:items-start lg:gap-10">
+        <div className="shell py-10 sm:py-14 lg:py-20">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-10 lg:grid-cols-[1.35fr_1fr_1fr_1fr] lg:items-start lg:gap-10">
             {/* Col 1: Reference Display Lockup */}
             <div>
               <Link
@@ -199,8 +199,8 @@ export function Footer({ settings, inert = false }: { settings: SiteSettings; in
       </div>
 
       {/* 3. Bottom Blue Bar */}
-      <div className="w-full rounded-none bg-blue pt-4 pb-24 text-xs font-medium tracking-[0.04em] text-white/95 sm:py-4">
-        <div className="shell flex flex-col items-start justify-between gap-3 pr-14 sm:flex-row sm:items-center sm:pr-20 lg:pr-24">
+      <div className="w-full rounded-none bg-blue pt-4 pb-28 text-xs font-medium tracking-[0.04em] text-white/95 sm:py-4">
+        <div className="shell flex flex-col items-start justify-between gap-2.5 pr-16 sm:flex-row sm:items-center sm:gap-3 sm:pr-20 lg:pr-24">
           <p className="leading-relaxed">
             © {new Date().getFullYear()} {settings.siteName} —{' '}
             {settings.footerCopyrightTagline?.trim() || t.chrome.footerCopyrightTagline}

@@ -22,31 +22,82 @@ export const DEFAULT_SOCIAL_LINKS: SocialLink[] = [
   { label: 'Facebook', href: '' },
 ]
 
+const PRESERVED_TRAILING_DOT_RE =
+  /(\.{2,}|\.(?:com|id|io|org|net|co|ai|dev)|(?:^|[\s(])(?:pt|cv|tbk|inc|ltd|corp|llc|etc|dkk|dst|dll|dlm|mis|e\.g|i\.e|vs|min|max|no)\.)\s*$/i
+
+const SKIP_PERIOD_STRIP_KEYS = new Set([
+  'id',
+  'slug',
+  'to',
+  'href',
+  'url',
+  'imageUrl',
+  'coverImageUrl',
+  'overviewImageUrl',
+  'logoUrl',
+  'liveUrl',
+  'repoUrl',
+  'email',
+  'contactEmail',
+  'leadNotifyEmail',
+  'bodyBlocks',
+  'legalLinks',
+  'privacySections',
+  'termsSections',
+])
+
+/** Strip a closing sentence period while preserving prices, domains, ellipsis, and abbreviations. */
+export function stripTrailingPeriod(value: string): string {
+  const trimmed = value.trimEnd()
+  if (!trimmed.endsWith('.')) return value
+  if (PRESERVED_TRAILING_DOT_RE.test(trimmed)) return value
+  if (/^(https?:\/\/|\/|mailto:|tel:)/i.test(trimmed)) return value
+  return trimmed.slice(0, -1)
+}
+
+/** Recursively strip trailing closing periods from public UI copy objects. */
+export function stripPeriodsInData<T>(input: T, skipKeys: Set<string> = SKIP_PERIOD_STRIP_KEYS): T {
+  if (typeof input === 'string') {
+    return stripTrailingPeriod(input) as unknown as T
+  }
+  if (Array.isArray(input)) {
+    return input.map((item) => stripPeriodsInData(item, skipKeys)) as unknown as T
+  }
+  if (input && typeof input === 'object') {
+    const out: Record<string, unknown> = {}
+    for (const [key, val] of Object.entries(input as Record<string, unknown>)) {
+      out[key] = skipKeys.has(key) ? val : stripPeriodsInData(val, skipKeys)
+    }
+    return out as T
+  }
+  return input
+}
+
 export const OFFICIAL_ABOUT_PHILOSOPHY: {
   eyebrow: string
   title: string
   items: PrincipleItem[]
 } = {
   eyebrow: 'OUR PHILOSOPHY',
-  title: 'Professional, High Integrity, and Best-in-Class Service.',
+  title: 'Professional, High Integrity, and Best-in-Class Service',
   items: [
     {
       number: '01',
       title: 'Professional Execution',
       description:
-        'Specialist teams executing strategy, web engineering, creative content, and performance ads to rigorous studio standards.',
+        'Specialist teams executing strategy, web engineering, creative content, and performance ads to rigorous studio standards',
     },
     {
       number: '02',
       title: 'Integrity & Transparency',
       description:
-        'Honest metrics, open real-time reporting, and disciplined budget accountability built on mutual trust.',
+        'Honest metrics, open real-time reporting, and disciplined budget accountability built on mutual trust',
     },
     {
       number: '03',
       title: 'Best-in-Class Service',
       description:
-        'Responsive communication, tailored digital solutions, and dedicated long-term partner support.',
+        'Responsive communication, tailored digital solutions, and dedicated long-term partner support',
     },
   ],
 }
@@ -55,7 +106,7 @@ export const OFFICIAL_HOME_ABOUT_BANNER: HomeTestimonialItem = {
   eyebrow: 'ABOUT DEXS',
   heading: 'DEXS DIGITAL',
   quote:
-    'Dexs Digital is a Digital Marketing, Web & Creative Agency uniting strategy, creative content, web engineering, and data-driven advertising into one integrated system focused on qualified leads and measurable growth.',
+    'Dexs Digital is a Digital Marketing, Web & Creative Agency uniting strategy, creative content, web engineering, and data-driven advertising into one integrated system focused on qualified leads and measurable growth',
   author: 'INTEGRATED GROWTH SYSTEM',
   role: 'Strategy · Creative · Web · Paid Ads',
 }
@@ -203,11 +254,11 @@ export function normalizeHomeAboutBanner(
 
   return {
     ...raw,
-    eyebrow: raw.eyebrow.trim() || OFFICIAL_HOME_ABOUT_BANNER.eyebrow,
-    heading: raw.heading?.trim() || OFFICIAL_HOME_ABOUT_BANNER.heading,
-    quote: raw.quote?.trim() || OFFICIAL_HOME_ABOUT_BANNER.quote,
-    author: raw.author?.trim() || OFFICIAL_HOME_ABOUT_BANNER.author,
-    role: raw.role?.trim() || OFFICIAL_HOME_ABOUT_BANNER.role,
+    eyebrow: stripTrailingPeriod(raw.eyebrow.trim() || OFFICIAL_HOME_ABOUT_BANNER.eyebrow),
+    heading: stripTrailingPeriod(raw.heading?.trim() || OFFICIAL_HOME_ABOUT_BANNER.heading),
+    quote: stripTrailingPeriod(raw.quote?.trim() || OFFICIAL_HOME_ABOUT_BANNER.quote),
+    author: stripTrailingPeriod(raw.author?.trim() || OFFICIAL_HOME_ABOUT_BANNER.author),
+    role: stripTrailingPeriod(raw.role?.trim() || OFFICIAL_HOME_ABOUT_BANNER.role),
   }
 }
 
@@ -231,9 +282,9 @@ export function normalizeAboutPhilosophy(
   }
 
   return {
-    eyebrow: philosophy.eyebrow?.trim() || 'OUR PHILOSOPHY',
-    title: philosophy.title!.trim(),
-    items,
+    eyebrow: stripTrailingPeriod(philosophy.eyebrow?.trim() || 'OUR PHILOSOPHY'),
+    title: stripTrailingPeriod(philosophy.title!.trim()),
+    items: stripPeriodsInData(items),
   }
 }
 

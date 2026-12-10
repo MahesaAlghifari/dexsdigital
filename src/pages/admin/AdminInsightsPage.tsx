@@ -1,4 +1,4 @@
-import { type FormEvent, useEffect, useMemo, useState } from 'react'
+import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard'
@@ -137,9 +137,11 @@ function InsightNewsletterStatusCard({
           )}
         </div>
         <p className="text-xs text-slate">
-          {isPublished
-            ? 'Saat pertama kali dipublish, artikel otomatis dijadwalkan ke subscriber jika webhook aktif — atau Anda dapat mengirim langsung di sini.'
-            : 'Ubah status artikel ke Published terlebih dahulu sebelum mengirim pengumuman ke pelanggan Newsletter.'}
+          {!isPublished
+            ? 'Ubah status artikel ke Published terlebih dahulu sebelum mengirim pengumuman ke pelanggan Newsletter.'
+            : subscriberCount === 0
+              ? 'Belum ada pelanggan Newsletter aktif di database untuk dikirimi pengumuman.'
+              : 'Saat pertama kali dipublish, artikel otomatis dijadwalkan ke subscriber jika webhook aktif — atau Anda dapat mengirim langsung di sini.'}
         </p>
       </div>
 
@@ -222,8 +224,12 @@ export default function AdminInsightsPage() {
   const [statusFilter, setStatusFilter] = useState<'all' | PublishStatus>('all')
   const [editorTab, setEditorTab] = useState<InsightFormTabId>('info')
   const [showAllSections, setShowAllSections] = useState(false)
+  const [slugManual, setSlugManual] = useState(false)
   const [form, setForm] = useState<AdminInsightInput>(emptyInsightInput(1))
   const [baselineSnapshot, setBaselineSnapshot] = useState('')
+  const insightsCountRef = useRef(0)
+  const routeInitKeyRef = useRef<string | null>(null)
+  insightsCountRef.current = insights.length
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [actionBusy, setActionBusy] = useState(false)
@@ -291,17 +297,27 @@ export default function AdminInsightsPage() {
   // Keep draft synced to canonical insight whenever navigating or cancelling back/forward
   useEffect(() => {
     if (matchedInsight) {
-      const nextForm = toInsightInput(matchedInsight)
-      setForm(nextForm)
-      setBaselineSnapshot(JSON.stringify(nextForm))
+      const key = `edit:${matchedInsight.id}:${modeParam ?? 'detail'}`
+      if (routeInitKeyRef.current !== key) {
+        routeInitKeyRef.current = key
+        const nextForm = toInsightInput(matchedInsight)
+        setSlugManual(true)
+        setForm(nextForm)
+        setBaselineSnapshot(JSON.stringify(nextForm))
+      }
     } else if (modeParam === 'new') {
-      const fresh = emptyInsightInput(insights.length + 1)
-      setForm(fresh)
-      setBaselineSnapshot(JSON.stringify(fresh))
+      if (routeInitKeyRef.current !== 'new') {
+        routeInitKeyRef.current = 'new'
+        const fresh = emptyInsightInput(insightsCountRef.current + 1)
+        setSlugManual(false)
+        setForm(fresh)
+        setBaselineSnapshot(JSON.stringify(fresh))
+      }
     } else {
+      routeInitKeyRef.current = null
       setBaselineSnapshot('')
     }
-  }, [matchedInsight, modeParam, insights.length])
+  }, [matchedInsight, modeParam])
 
   function openDetail(id: string) {
     setNotice(null)
@@ -310,19 +326,23 @@ export default function AdminInsightsPage() {
 
   function openEdit(item: AdminInsight) {
     const nextForm = toInsightInput(item)
+    routeInitKeyRef.current = `edit:${item.id}:edit`
     setNotice(null)
     setEditorTab('info')
     setShowAllSections(false)
+    setSlugManual(true)
     setForm(nextForm)
     setBaselineSnapshot(JSON.stringify(nextForm))
     setSearchParams({ id: item.id, mode: 'edit' })
   }
 
   function openNew() {
-    const fresh = emptyInsightInput(insights.length + 1)
+    const fresh = emptyInsightInput(insightsCountRef.current + 1)
+    routeInitKeyRef.current = 'new'
     setNotice(null)
     setEditorTab('info')
     setShowAllSections(false)
+    setSlugManual(false)
     setForm(fresh)
     setBaselineSnapshot(JSON.stringify(fresh))
     setSearchParams({ mode: 'new' })
@@ -382,17 +402,33 @@ export default function AdminInsightsPage() {
   async function handleSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setNotice(null)
-    if (!form.title.trim() || !form.slug.trim() || !form.excerpt.trim()) {
+    const resolvedSlug = form.slug.trim() || slugifyText(form.title)
+    if (!form.title.trim() || !resolvedSlug || !form.excerpt.trim()) {
       setEditorTab('info')
+      const focusTargetId = !form.title.trim()
+        ? 'ins-title'
+        : !resolvedSlug
+          ? 'ins-slug'
+          : 'ins-excerpt'
       setNotice({ type: 'error', message: 'Judul, Slug URL, dan Ringkasan artikel wajib diisi di Tab 01.' })
+      if (typeof window !== 'undefined') {
+        window.requestAnimationFrame(() => {
+          const el = document.getElementById(focusTargetId)
+          el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+          el?.focus()
+        })
+      }
       return
     }
 
+    const payloadToSave = resolvedSlug === form.slug ? form : { ...form, slug: resolvedSlug }
+
     setSaving(true)
     try {
-      const saved = await saveInsight(form)
+      const saved = await saveInsight(payloadToSave)
       const list = await listAllInsights()
       const nextForm = toInsightInput(saved)
+      routeInitKeyRef.current = `edit:${saved.id}:detail`
       setInsights(list)
       setForm(nextForm)
       setBaselineSnapshot(JSON.stringify(nextForm))
@@ -1057,7 +1093,14 @@ export default function AdminInsightsPage() {
                     id="ins-title"
                     required
                     value={form.title}
-                    onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))}
+                    onChange={(e) => {
+                      const nextTitle = e.target.value
+                      setForm((p) => ({
+                        ...p,
+                        title: nextTitle,
+                        ...(viewMode === 'create' && !slugManual ? { slug: slugifyText(nextTitle) } : {}),
+                      }))
+                    }}
                     placeholder="Contoh: Mengapa Website Penting untuk Pertumbuhan Bisnis"
                     className={ADMIN_INPUT_CLASS}
                   />
@@ -1072,12 +1115,18 @@ export default function AdminInsightsPage() {
                       id="ins-slug"
                       required
                       value={form.slug}
-                      onChange={(e) => setForm((p) => ({ ...p, slug: e.target.value }))}
+                      onChange={(e) => {
+                        setSlugManual(true)
+                        setForm((p) => ({ ...p, slug: e.target.value }))
+                      }}
                       className={ADMIN_INPUT_CLASS}
                     />
                     <button
                       type="button"
-                      onClick={() => setForm((p) => ({ ...p, slug: slugifyText(p.title) }))}
+                      onClick={() => {
+                        setSlugManual(false)
+                        setForm((p) => ({ ...p, slug: slugifyText(p.title) }))
+                      }}
                       className={ADMIN_PILL_BTN_SECONDARY}
                     >
                       Auto

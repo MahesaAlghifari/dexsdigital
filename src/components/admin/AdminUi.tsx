@@ -892,6 +892,19 @@ export function AdminImageField({
               >
                 Replace File
               </button>
+              {showLibraryPicker && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLibraryFilter(folder)
+                    setLibraryOpen(true)
+                  }}
+                  className={ADMIN_PILL_BTN_SECONDARY}
+                >
+                  <AdminIcon name="media" />
+                  <span>Choose from Library</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={handleRemove}

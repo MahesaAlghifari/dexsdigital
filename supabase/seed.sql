@@ -22,13 +22,13 @@ INSERT INTO public.site_settings (
 VALUES (
   1,
   'DEXS DIGITAL',
-  'A Digital Marketing, Web & Creative Agency helping brands scale high-quality leads, sales, and long-term brand growth through strategy, creative content, and data-driven advertising.',
+  'A Digital Marketing, Web & Creative Agency helping brands scale high-quality leads, sales, and long-term brand growth through strategy, creative content, and data-driven advertising',
   'dexsinfo@dexsdigital.com',
   '6285117625851',
-  'Hello Dexs Digital, I would like to discuss a project.',
-  'Within 1x24 hours.',
+  'Hello Dexs Digital, I would like to discuss a project',
+  'Within 1x24 hours',
   2025,
-  'All work shown is fictional concept work created to demonstrate our approach.',
+  'All work shown is fictional concept work created to demonstrate our approach',
   '[
     { "label": "Services", "to": "/services" },
     { "label": "Work", "to": "/work" },
@@ -70,8 +70,8 @@ VALUES
       "code": "DEXS / 001",
       "tag": "DIGITAL GROWTH PARTNER",
       "titlePrefix": "We turn digital potential into",
-      "titleEmphasis": "measurable growth.",
-      "description": "We build high-performing websites and strategic advertising experiences that help ambitious businesses grow.",
+      "titleEmphasis": "measurable growth",
+      "description": "We build high-performing websites and strategic advertising experiences that help ambitious businesses grow",
       "primaryCta": { "label": "Start a Project", "to": "/contact" },
       "secondaryCta": { "label": "Explore Our Services", "to": "/services" },
       "visualIndex": "01",
@@ -83,18 +83,18 @@ VALUES
     },
     "intro": {
       "index": "01 / APPROACH",
-      "title": "Great digital experiences start with the right strategy.",
-      "text": "We bring strategy, design, and performance together to create digital solutions that don''t just look good — they work."
+      "title": "Great digital experiences start with the right strategy",
+      "text": "We bring strategy, design, and performance together to create digital solutions that don''t just look good — they work"
     },
     "whatWeDo": {
       "eyebrow": "WHAT WE DO",
-      "title": "Two capabilities. One growth objective.",
+      "title": "Two capabilities, one growth objective",
       "panels": [
         {
           "number": "01",
           "eyebrow": "WEB DEVELOPMENT",
-          "titleLines": ["Digital experiences", "that convert."],
-          "description": "Purposeful websites built to communicate value and create meaningful customer experiences.",
+          "titleLines": ["Digital experiences", "that convert"],
+          "description": "Purposeful websites built to communicate value and create meaningful customer experiences",
           "linkLabel": "Explore Web Development",
           "to": "/services#web-development",
           "variant": "blue"
@@ -102,8 +102,8 @@ VALUES
         {
           "number": "02",
           "eyebrow": "PERFORMANCE MARKETING",
-          "titleLines": ["Advertising built", "around results."],
-          "description": "Strategic paid media campaigns designed to reach the right audience and improve business performance.",
+          "titleLines": ["Advertising built", "around results"],
+          "description": "Strategic paid media campaigns designed to reach the right audience and improve business performance",
           "linkLabel": "Explore Performance Marketing",
           "to": "/services#performance-marketing",
           "variant": "pale"
@@ -112,18 +112,18 @@ VALUES
     },
     "whyDexs": {
       "eyebrow": "WHY DEXS",
-      "titleLines": ["More than execution.", "A strategic approach to growth."],
+      "titleLines": ["More than execution", "A strategic approach to growth"],
       "principles": [
-        { "number": "01", "title": "Strategy First.", "description": "Every decision begins with the business objective and the audience." },
-        { "number": "02", "title": "Design With Purpose.", "description": "Clear, considered experiences that make value easier to understand." },
-        { "number": "03", "title": "Performance Focused.", "description": "Measured, tested, and continuously improved around meaningful outcomes." }
+        { "number": "01", "title": "Strategy First", "description": "Every decision begins with the business objective and the audience" },
+        { "number": "02", "title": "Design With Purpose", "description": "Clear, considered experiences that make value easier to understand" },
+        { "number": "03", "title": "Performance Focused", "description": "Measured, tested, and continuously improved around meaningful outcomes" }
       ]
     },
     "processSteps": [
-      { "number": "01", "title": "Discover", "description": "Understand the context and opportunity." },
-      { "number": "02", "title": "Strategize", "description": "Define the right direction and plan." },
-      { "number": "03", "title": "Execute", "description": "Bring the strategy to life with precision." },
-      { "number": "04", "title": "Optimize", "description": "Learn from performance and improve." }
+      { "number": "01", "title": "Discover", "description": "Understand the context and opportunity" },
+      { "number": "02", "title": "Strategize", "description": "Define the right direction and plan" },
+      { "number": "03", "title": "Execute", "description": "Bring the strategy to life with precision" },
+      { "number": "04", "title": "Optimize", "description": "Learn from performance and improve" }
     ],
     "clientLogos": [
       { "id": "bahari-outbound", "name": "Bahari Outbound & Event", "logoUrl": "/media/clients/bahari-outbound.webp", "active": true },
@@ -188,14 +188,14 @@ VALUES
     "hero": {
       "eyebrow": "OUR SERVICES",
       "title": "Web Development & Performance Marketing",
-      "text": "Two focused disciplines built to clarify your message, attract qualified demand, and drive measurable growth."
+      "text": "Two focused disciplines built to clarify your message, attract qualified demand, and drive measurable growth"
     },
     "offerings": [
       {
         "number": "01",
         "eyebrow": "WEB DEVELOPMENT",
-        "title": "Build the digital foundation your business deserves.",
-        "description": "We plan, design, and develop websites that clarify your value, strengthen credibility, and move people toward action.",
+        "title": "Build the digital foundation your business deserves",
+        "description": "We plan, design, and develop websites that clarify your value, strengthen credibility, and move people toward action",
         "linkLabel": "Explore Web Development",
         "to": "/services#web-development",
         "features": [
@@ -210,8 +210,8 @@ VALUES
       {
         "number": "02",
         "eyebrow": "PERFORMANCE MARKETING",
-        "title": "Turn ad spend into qualified leads and sales.",
-        "description": "We manage data-driven paid advertising across Meta Ads, Google Ads, and TikTok Ads to increase sales, lower CPL, and grow brand reach.",
+        "title": "Turn ad spend into qualified leads and sales",
+        "description": "We manage data-driven paid advertising across Meta Ads, Google Ads, and TikTok Ads to increase sales, lower CPL, and grow brand reach",
         "linkLabel": "Explore Performance Marketing",
         "to": "/services#performance-marketing",
         "features": [
@@ -226,8 +226,8 @@ VALUES
     ],
     "connectedGrowth": {
       "eyebrow": "PAID ACQUISITION SYSTEM",
-      "title": "Targeting, ad setup, and optimization working together.",
-      "text": "Advertising reaches high-intent buyers. Clear offers turn attention into inquiries. Continuous bid optimization lowers cost per lead over time.",
+      "title": "Targeting, ad setup, and optimization working together",
+      "text": "Advertising reaches high-intent buyers. Clear offers turn attention into inquiries. Continuous bid optimization lowers cost per lead over time",
       "nodes": [
         { "title": "AUDIENCE & TRACKING", "subtitle": "Market research & pixel/GA4 setup" },
         { "title": "AD EXECUTION", "subtitle": "Structured Meta & Google campaigns" },
@@ -310,7 +310,7 @@ VALUES
         {
           "name": "Starter",
           "cadence": "For Growing Brands · Customizable",
-          "summary": "Built for businesses starting paid ads with verified tracking, structured audience targeting, and controlled initial ad spend.",
+          "summary": "Built for businesses starting paid ads with verified tracking, structured audience targeting, and controlled initial ad spend",
           "features": [
             "Market, competitor & tracking audit (Meta Pixel/GA4)",
             "Structured Meta Ads or Google Search setup",
@@ -322,7 +322,7 @@ VALUES
         {
           "name": "Growth",
           "cadence": "Most Popular · Scale Leads & Sales",
-          "summary": "Designed to scale high-quality leads and sales while cutting wasted ad spend through continuous bid and targeting optimization.",
+          "summary": "Designed to scale high-quality leads and sales while cutting wasted ad spend through continuous bid and targeting optimization",
           "features": [
             "Ad funnel & retargeting optimization",
             "Split testing across audiences & ad placements",
@@ -335,7 +335,7 @@ VALUES
         {
           "name": "Scale",
           "cadence": "Multi-Channel Paid Growth",
-          "summary": "Full paid media management uniting Meta Ads, Google Ads, TikTok Ads, and continuous bid optimization—customizable to budget.",
+          "summary": "Full paid media management uniting Meta Ads, Google Ads, TikTok Ads, and continuous bid optimization—customizable to budget",
           "features": [
             "Multi-channel paid ads management & optimization",
             "Dedicated Paid Ads Strategist & Performance Analyst",
@@ -359,7 +359,7 @@ VALUES
       "web": "",
       "marketing": ""
     },
-    "ctaTitle": "Let''s design a smarter path to growth."
+    "ctaTitle": "Let''s design a smarter path to growth"
   }'::jsonb
 ),
 (
@@ -367,14 +367,14 @@ VALUES
   '{
     "hero": {
       "eyebrow": "WEB DEVELOPMENT",
-      "title": "Websites that make your business stand out.",
-      "text": "We design and develop strategic digital experiences that strengthen your brand, communicate your value, and support business growth."
+      "title": "Websites that make your business stand out",
+      "text": "We design and develop strategic digital experiences that strengthen your brand, communicate your value, and support business growth"
     },
     "categories": [
-      { "title": "Corporate Websites", "description": "Clarity and credibility for complex organizations." },
-      { "title": "Business Websites", "description": "Focused platforms built to support growth." },
-      { "title": "Landing Pages", "description": "High-intent experiences designed for action." },
-      { "title": "E-commerce Websites", "description": "Refined shopping experiences that reduce friction." }
+      { "title": "Corporate Websites", "description": "Clarity and credibility for complex organizations" },
+      { "title": "Business Websites", "description": "Focused platforms built to support growth" },
+      { "title": "Landing Pages", "description": "High-intent experiences designed for action" },
+      { "title": "E-commerce Websites", "description": "Refined shopping experiences that reduce friction" }
     ],
     "capabilities": [
       "UX Research & Planning",
@@ -387,28 +387,28 @@ VALUES
       "Website Optimization"
     ],
     "processSteps": [
-      { "number": "01", "title": "Discover", "description": "Understand the business and audience." },
-      { "number": "02", "title": "Plan", "description": "Define scope, structure, and priorities." },
-      { "number": "03", "title": "Design", "description": "Create the visual and interaction system." },
-      { "number": "04", "title": "Develop", "description": "Build a fast, responsive experience." },
-      { "number": "05", "title": "Launch", "description": "Validate, release, and improve." }
+      { "number": "01", "title": "Discover", "description": "Understand the business and audience" },
+      { "number": "02", "title": "Plan", "description": "Define scope, structure, and priorities" },
+      { "number": "03", "title": "Design", "description": "Create the visual and interaction system" },
+      { "number": "04", "title": "Develop", "description": "Build a fast, responsive experience" },
+      { "number": "05", "title": "Launch", "description": "Validate, release, and improve" }
     ],
     "faqs": [
       {
         "question": "How long does a website project take?",
-        "answer": "Most projects take 8–16 weeks, depending on scope, content readiness, and technical complexity."
+        "answer": "Most projects take 8–16 weeks, depending on scope, content readiness, and technical complexity"
       },
       {
         "question": "Can you work with our existing brand?",
-        "answer": "Yes. We can extend a mature identity into digital or identify focused improvements where needed."
+        "answer": "Yes. We can extend a mature identity into digital or identify focused improvements where needed"
       },
       {
         "question": "Do you provide content and SEO support?",
-        "answer": "We build the strategic structure and SEO foundation, and can support content planning and production."
+        "answer": "We build the strategic structure and SEO foundation, and can support content planning and production"
       },
       {
         "question": "What happens after launch?",
-        "answer": "We offer ongoing optimization and support based on your team, platform, and growth goals."
+        "answer": "We offer ongoing optimization and support based on your team, platform, and growth goals"
       }
     ]
   }'::jsonb
@@ -418,27 +418,27 @@ VALUES
   '{
     "hero": {
       "eyebrow": "PERFORMANCE MARKETING",
-      "title": "Turn advertising investment into measurable opportunities.",
-      "text": "We develop and optimize paid media strategies that connect your business with the right audience and support sustainable growth."
+      "title": "Turn advertising investment into measurable opportunities",
+      "text": "We develop and optimize paid media strategies that connect your business with the right audience and support sustainable growth"
     },
     "channels": [
       {
         "mark": "M",
         "eyebrow": "META ADS",
-        "title": "Build demand through relevance and creative learning.",
+        "title": "Build demand through relevance and creative learning",
         "features": ["Campaign Strategy", "Audience Targeting", "Creative Testing", "Campaign Optimization"]
       },
       {
         "mark": "G",
         "eyebrow": "GOOGLE ADS",
-        "title": "Capture intent at the moment it matters.",
+        "title": "Capture intent at the moment it matters",
         "dark": true,
         "features": ["Search Campaigns", "Keyword Strategy", "Campaign Structure", "Conversion Optimization"]
       }
     ],
     "measurement": {
       "eyebrow": "MEASUREMENT",
-      "title": "The signals behind better decisions.",
+      "title": "The signals behind better decisions",
       "sampleLabel": "ILLUSTRATIVE DASHBOARD — SAMPLE DATA ONLY",
       "chartLabel": "Campaign performance trend",
       "bars": [44, 62, 53, 78, 71, 92, 84],
@@ -453,28 +453,28 @@ VALUES
     },
     "integration": {
       "eyebrow": "FROM CLICK TO CONVERSION",
-      "title": "Advertising and landing pages should work as one experience.",
-      "text": "Strong campaigns do not end at the click. We align audience intent, ad messaging, landing page structure, and measurement to create a more coherent path to action."
+      "title": "Advertising and landing pages should work as one experience",
+      "text": "Strong campaigns do not end at the click. We align audience intent, ad messaging, landing page structure, and measurement to create a more coherent path to action"
     },
     "faqs": [
       {
         "question": "Which advertising platforms do you manage?",
-        "answer": "Our core focus is Meta Ads and Google Ads, selected and structured around your audience and objective."
+        "answer": "Our core focus is Meta Ads and Google Ads, selected and structured around your audience and objective"
       },
       {
         "question": "What budget do we need to begin?",
-        "answer": "The right level depends on market, goals, and existing demand. We recommend a level that can generate useful learning."
+        "answer": "The right level depends on market, goals, and existing demand. We recommend a level that can generate useful learning"
       },
       {
         "question": "How do you report performance?",
-        "answer": "We report clearly against agreed business and campaign metrics, with context and recommended actions."
+        "answer": "We report clearly against agreed business and campaign metrics, with context and recommended actions"
       },
       {
         "question": "Are the dashboard numbers shown real results?",
-        "answer": "No. All metrics displayed on this prototype are clearly labeled sample data and do not represent client performance."
+        "answer": "No. All metrics displayed on this prototype are clearly labeled sample data and do not represent client performance"
       }
     ],
-    "ctaTitle": "Make every click work harder."
+    "ctaTitle": "Make every click work harder"
   }'::jsonb
 ),
 (
@@ -482,37 +482,37 @@ VALUES
   '{
     "hero": {
       "eyebrow": "ABOUT DEXS",
-      "title": "Built on strategy. Driven by purpose.",
-      "text": "Dexs Digital brings together digital strategy, creative thinking, and performance-focused execution to help businesses move forward."
+      "title": "Built on strategy\nDriven by measurable growth",
+      "text": "Dexs Digital brings together digital strategy, creative thinking, and performance-focused execution to help businesses move forward"
     },
     "whoWeAre": {
       "eyebrow": "WHO WE ARE",
-      "title": "A focused digital partner for businesses with ambition.",
-      "text": "We work at the intersection of website development and performance marketing—two disciplines that are more powerful when considered together."
+      "title": "A focused digital partner for businesses with ambition",
+      "text": "We work at the intersection of website development and performance marketing—two disciplines that are more powerful when considered together"
     },
     "mission": {
       "eyebrow": "OUR MISSION",
-      "title": "Make digital growth more intentional.",
-      "text": "Our mission is to help businesses replace fragmented activity with clear thinking, purposeful experiences, and measurable progress."
+      "title": "Make digital growth more intentional",
+      "text": "Our mission is to help businesses replace fragmented activity with clear thinking, purposeful experiences, and measurable progress"
     },
     "philosophy": {
       "eyebrow": "OUR PHILOSOPHY",
-      "title": "Professional, High Integrity, and Best-in-Class Service.",
+      "title": "Professional, High Integrity, and Best-in-Class Service",
       "items": [
         {
           "number": "01",
           "title": "Professional Execution",
-          "description": "Specialist teams executing strategy, web engineering, creative content, and performance ads to rigorous studio standards."
+          "description": "Specialist teams executing strategy, web engineering, creative content, and performance ads to rigorous studio standards"
         },
         {
           "number": "02",
           "title": "Integrity & Transparency",
-          "description": "Honest metrics, open real-time reporting, and disciplined budget accountability built on mutual trust."
+          "description": "Honest metrics, open real-time reporting, and disciplined budget accountability built on mutual trust"
         },
         {
           "number": "03",
           "title": "Best-in-Class Service",
-          "description": "Responsive communication, tailored digital solutions, and dedicated long-term partner support."
+          "description": "Responsive communication, tailored digital solutions, and dedicated long-term partner support"
         }
       ]
     },
@@ -539,16 +539,16 @@ VALUES
   '{
     "hero": {
       "eyebrow": "CONTACT",
-      "title": "Let''s talk about what''s next.",
-      "text": "Tell us about your business, your goals, and the challenges you''re looking to solve."
+      "title": "Let''s talk about what''s next",
+      "text": "Tell us about your business, your goals, and the challenges you''re looking to solve"
     },
     "side": {
-      "heading": "Start a conversation.",
-      "description": "Share a little context and we’ll respond with relevant next steps.",
+      "heading": "Start a conversation",
+      "description": "Share a little context and we’ll respond with relevant next steps",
       "inquiriesLabel": "GENERAL INQUIRIES",
       "email": "dexsinfo@dexsdigital.com",
       "responseLabel": "RESPONSE TIME",
-      "responseTime": "Within 1x24 hours."
+      "responseTime": "Within 1x24 hours"
     },
     "serviceOptions": ["Web Development", "Performance Marketing"],
     "budgetRanges": ["$10k–$25k", "$25k–$50k", "$50k+", "Not sure yet"]
@@ -587,14 +587,14 @@ VALUES
     'dexs-digital-platform',
     'Dexs Digital Platform',
     'Agency Platform & Workspace',
-    'Engineering a high-converting agency platform backed by a structured Supabase workspace.',
+    'Engineering a high-converting agency platform backed by a structured Supabase workspace',
     '/work/dexs-digital/cover-overview.webp',
     'Dexs Digital (Internal Product)',
     'Digital Growth Agency',
     'Web Development',
     'Web Architecture, UI/UX System, Content Workspace, Technical SEO',
     'Built In-House · Production Launch',
-    'We designed and engineered Dexs Digital’s own flagship platform from the ground up—combining modular conversion sections, an interactive project delivery showcase, a Self-Serve Publishing Workspace with client-side WebP optimization, and subpath-safe deployment.',
+    'We designed and engineered Dexs Digital’s own flagship platform from the ground up—combining modular conversion sections, an interactive project delivery showcase, a Self-Serve Publishing Workspace with client-side WebP optimization, and subpath-safe deployment',
     'visual-blue',
     'slate-macbook',
     '/work/dexs-digital/cover-overview.webp',
@@ -616,14 +616,14 @@ VALUES
     'karyaflow-workspace',
     'KaryaFlow Workspace',
     'Full-Stack Web App',
-    'Built so teams and clients collaborate without scattered spreadsheets.',
+    'Built so teams and clients collaborate without scattered spreadsheets',
     NULL,
     'KaryaFlow Software (Concept)',
     'B2B SaaS',
     'Web Development',
     'Full-Stack Web App, Design System, Database Architecture',
     '8 Weeks · Concept Showcase',
-    'KaryaFlow replaces fragmented files spread across chats and emails so teams track project progress, approvals, and billing in one clear workspace.',
+    'KaryaFlow replaces fragmented files spread across chats and emails so teams track project progress, approvals, and billing in one clear workspace',
     'visual-blue',
     'none',
     NULL,
@@ -645,14 +645,14 @@ VALUES
     'aurelia-botanicals-scale',
     'Aurelia Botanicals',
     'Paid Ads & Funnel',
-    'Aligning paid social creative directly with pages designed to convert.',
+    'Aligning paid social creative directly with pages designed to convert',
     NULL,
     'Aurelia Botanicals (Concept)',
     'D2C Skincare & Beauty',
     'Performance Marketing',
     'Meta Ads, TikTok Ads, Funnel CRO, Server-Side Tracking',
     '12 Weeks · Concept Showcase',
-    'Matching each Meta and TikTok ad angle to a dedicated product landing page helps skincare buyers move naturally from discovery to checkout.',
+    'Matching each Meta and TikTok ad angle to a dedicated product landing page helps skincare buyers move naturally from discovery to checkout',
     'visual-navy',
     'none',
     NULL,
@@ -675,20 +675,20 @@ ON CONFLICT (slug) DO NOTHING;
 -- 4. Case Study Process Stages (3 projects * 4 stages = 12 rows)
 WITH stage_seed(slug, section_key, section_label, heading, short_summary, text, deliverables, images, is_notice, sort_order) AS (
   VALUES
-    ('dexs-digital-platform', 'design', '03 / DESIGN', 'UI & UX Design', 'Conversion hierarchy, offering UX & editorial clarity', 'Designed a disciplined Cerulean-Sky and Porcelain Ice visual system anchored by Manrope & Inter typography, clear scannability on dense capability sections, and consistent SubpageHero framing across all public and legal routes.', '["Design Tokens & CSS Layers", "Interactive Services UX", "Editorial Case Study Layout", "Responsive Grid System"]'::jsonb, '[{"url": "/work/dexs-digital/design-1-home.webp", "caption": "Home What We Do dual-card architecture separating Web Development and Performance Marketing tracks"}, {"url": "/work/dexs-digital/design-2-services.webp", "caption": "Services Offering tab switcher pairing structured deliverables with connected growth context"}, {"url": "/work/dexs-digital/design-3-work.webp", "caption": "Portfolio Work index featuring category filters and Auto-Mockup framed case study cards"}, {"url": "/work/dexs-digital/design-4-insights.webp", "caption": "Editorial Insights article layout with reading progress indicator, author metadata, and direct share actions"}]'::jsonb, false, 1),
-    ('dexs-digital-platform', 'development', '04 / DEVELOPMENT', 'Development', 'React 19 interactive modules, Self-Serve Workspace & subpath routing', 'Built with React 19, TypeScript 5.7, Tailwind CSS v4, and Supabase Postgres with Row Level Security. Custom BASE_URL-aware media resolvers, interactive process wheels, and a Structured Content Workspace eliminate developer bottlenecks for daily updates.', '["Interactive 4-Step Wheel", "Supabase Auth & RLS Workspace", "WebP Media Optimizer", "Subpath-Safe Asset Resolver"]'::jsonb, '[{"url": "/work/dexs-digital/dev-1-interactive-deliver.webp", "caption": "Interactive 4-step Delivery Process wheel synced dynamically to live Web Development case study visuals"}, {"url": "/work/dexs-digital/dev-2-admin-gateway.webp", "caption": "Supabase Auth studio gateway protected by admin_users row-level authorization and strict noindex headers"}, {"url": "/work/dexs-digital/dev-3-responsive-system.webp", "caption": "Mobile-first 390px layout validation across Home Hero and Services Delivery controls with zero horizontal overflow"}]'::jsonb, false, 2),
-    ('dexs-digital-platform', 'testing-deploy', '05 / LAUNCH', 'Testing & Deploy', 'Lead routing QA, Open Graph & dual-environment deployment', 'Verified end-to-end form validation, WhatsApp direct deep-linking, 1200x630 Open Graph metadata, environment-gated search indexing controls, and zero-error TypeScript checks ahead of GitHub Pages preview launch.', '["WhatsApp & Email Lead Routing", "1200x630 OG & Twitter Cards", "VITE_ALLOW_INDEXING Gate", "GitHub Pages Subpath Deploy"]'::jsonb, '[{"url": "/work/dexs-digital/launch-1-contact-seo.webp", "caption": "Conversion-ready Contact Hub combining instant WhatsApp/Email actions with validated Supabase lead intake"}]'::jsonb, false, 3),
-    ('dexs-digital-platform', 'documentation', '06 / HANDOVER', 'Documentation & User Manual', 'Self-Serve Publishing handbook & go-live checklist', 'Prepared structured documentation covering visual Page Content editors, Auto-Mockup frame selection, safe WebP media replacements, and the single-variable indexing switch (VITE_ALLOW_INDEXING) for effortless domain go-live.', '["Publishing Handbook", "Media Library Playbook", "Go-Live Indexing Switch"]'::jsonb, '[]'::jsonb, false, 4),
+    ('dexs-digital-platform', 'design', '03 / DESIGN', 'UI & UX Design', 'Conversion hierarchy, offering UX & editorial clarity', 'Designed a disciplined Cerulean-Sky and Porcelain Ice visual system anchored by Manrope & Inter typography, clear scannability on dense capability sections, and consistent SubpageHero framing across all public and legal routes', '["Design Tokens & CSS Layers", "Interactive Services UX", "Editorial Case Study Layout", "Responsive Grid System"]'::jsonb, '[{"url": "/work/dexs-digital/design-1-home.webp", "caption": "Home What We Do dual-card architecture separating Web Development and Performance Marketing tracks"}, {"url": "/work/dexs-digital/design-2-services.webp", "caption": "Services Offering tab switcher pairing structured deliverables with connected growth context"}, {"url": "/work/dexs-digital/design-3-work.webp", "caption": "Portfolio Work index featuring category filters and Auto-Mockup framed case study cards"}, {"url": "/work/dexs-digital/design-4-insights.webp", "caption": "Editorial Insights article layout with reading progress indicator, author metadata, and direct share actions"}]'::jsonb, false, 1),
+    ('dexs-digital-platform', 'development', '04 / DEVELOPMENT', 'Development', 'React 19 interactive modules, Self-Serve Workspace & subpath routing', 'Built with React 19, TypeScript 5.7, Tailwind CSS v4, and Supabase Postgres with Row Level Security. Custom BASE_URL-aware media resolvers, interactive process wheels, and a Structured Content Workspace eliminate developer bottlenecks for daily updates', '["Interactive 4-Step Wheel", "Supabase Auth & RLS Workspace", "WebP Media Optimizer", "Subpath-Safe Asset Resolver"]'::jsonb, '[{"url": "/work/dexs-digital/dev-1-interactive-deliver.webp", "caption": "Interactive 4-step Delivery Process wheel synced dynamically to live Web Development case study visuals"}, {"url": "/work/dexs-digital/dev-2-admin-gateway.webp", "caption": "Supabase Auth studio gateway protected by admin_users row-level authorization and strict noindex headers"}, {"url": "/work/dexs-digital/dev-3-responsive-system.webp", "caption": "Mobile-first 390px layout validation across Home Hero and Services Delivery controls with zero horizontal overflow"}]'::jsonb, false, 2),
+    ('dexs-digital-platform', 'testing-deploy', '05 / LAUNCH', 'Testing & Deploy', 'Lead routing QA, Open Graph & dual-environment deployment', 'Verified end-to-end form validation, WhatsApp direct deep-linking, 1200x630 Open Graph metadata, environment-gated search indexing controls, and zero-error TypeScript checks ahead of GitHub Pages preview launch', '["WhatsApp & Email Lead Routing", "1200x630 OG & Twitter Cards", "VITE_ALLOW_INDEXING Gate", "GitHub Pages Subpath Deploy"]'::jsonb, '[{"url": "/work/dexs-digital/launch-1-contact-seo.webp", "caption": "Conversion-ready Contact Hub combining instant WhatsApp/Email actions with validated Supabase lead intake"}]'::jsonb, false, 3),
+    ('dexs-digital-platform', 'documentation', '06 / HANDOVER', 'Documentation & User Manual', 'Self-Serve Publishing handbook & go-live checklist', 'Prepared structured documentation covering visual Page Content editors, Auto-Mockup frame selection, safe WebP media replacements, and the single-variable indexing switch (VITE_ALLOW_INDEXING) for effortless domain go-live', '["Publishing Handbook", "Media Library Playbook", "Go-Live Indexing Switch"]'::jsonb, '[]'::jsonb, false, 4),
 
-    ('karyaflow-workspace', 'design', '03 / DESIGN', 'UI & UX Design', 'Clean user flows & visual screens', 'Designing a clean, modern layout so visitors immediately understand your offer and feel confident reaching out on any device.', '["Wireframes", "Visual System", "Mobile Preview"]'::jsonb, '[]'::jsonb, false, 1),
-    ('karyaflow-workspace', 'development', '04 / DEVELOPMENT', 'Development', 'Fast build & easy admin updates', 'Turning approved designs into a fast, responsive website that is easy for your team to update anytime without touching code.', '["Responsive Build", "Admin Dashboard", "Speed Optimization"]'::jsonb, '[]'::jsonb, false, 2),
-    ('karyaflow-workspace', 'testing-deploy', '05 / LAUNCH', 'Testing & Deploy', 'Cross-device QA & public launch', 'Checking every button, form, and mobile view thoroughly before launching your site live to the public with active HTTPS security.', '["Cross-Device QA", "Domain & SSL", "Live Launch"]'::jsonb, '[]'::jsonb, false, 3),
-    ('karyaflow-workspace', 'documentation', '06 / HANDOVER', 'Documentation & User Manual', 'Visual handbook for your team', 'Every project concludes with clear documentation and a visual User Manual so your team can publish content and manage updates independently.', '["Project Docs", "Visual User Manual", "Team Handover"]'::jsonb, '[]'::jsonb, false, 4),
+    ('karyaflow-workspace', 'design', '03 / DESIGN', 'UI & UX Design', 'Clean user flows & visual screens', 'Designing a clean, modern layout so visitors immediately understand your offer and feel confident reaching out on any device', '["Wireframes", "Visual System", "Mobile Preview"]'::jsonb, '[]'::jsonb, false, 1),
+    ('karyaflow-workspace', 'development', '04 / DEVELOPMENT', 'Development', 'Fast build & easy admin updates', 'Turning approved designs into a fast, responsive website that is easy for your team to update anytime without touching code', '["Responsive Build", "Admin Dashboard", "Speed Optimization"]'::jsonb, '[]'::jsonb, false, 2),
+    ('karyaflow-workspace', 'testing-deploy', '05 / LAUNCH', 'Testing & Deploy', 'Cross-device QA & public launch', 'Checking every button, form, and mobile view thoroughly before launching your site live to the public with active HTTPS security', '["Cross-Device QA", "Domain & SSL", "Live Launch"]'::jsonb, '[]'::jsonb, false, 3),
+    ('karyaflow-workspace', 'documentation', '06 / HANDOVER', 'Documentation & User Manual', 'Visual handbook for your team', 'Every project concludes with clear documentation and a visual User Manual so your team can publish content and manage updates independently', '["Project Docs", "Visual User Manual", "Team Handover"]'::jsonb, '[]'::jsonb, false, 4),
 
-    ('aurelia-botanicals-scale', 'research-strategy', '03 / STRATEGY', 'Research & Funnel Strategy', 'Audience map & buyer journey', 'Mapping your ideal skincare buyers, core product hooks, and the clearest path from first ad click to completed order.', '["Buyer Mapping", "Funnel Architecture", "Conversion Tracking"]'::jsonb, '[]'::jsonb, false, 1),
-    ('aurelia-botanicals-scale', 'creatives-landing', '04 / PRODUCTION', 'Ad Creatives & Landing Pages', 'Matched visuals & offer pages', 'Producing aligned Meta and TikTok ad visuals paired with dedicated offer pages so prospects see one consistent promise.', '["Video & Static Ads", "Offer Landing Page", "Mobile Checkout"]'::jsonb, '[]'::jsonb, false, 2),
-    ('aurelia-botanicals-scale', 'launch-optimization', '05 / OPTIMIZATION', 'Campaign Launch & Optimization', 'Live testing & budget protection', 'Launching tracked campaigns and rotating creative angles routinely so ad spend concentrates on the best-performing combinations.', '["Routine Pacing", "Audience Testing", "Budget Protection"]'::jsonb, '[]'::jsonb, false, 3),
-    ('aurelia-botanicals-scale', 'reports-playbook', '06 / REPORTING', 'Monthly Reports & Playbook', 'Clear reporting & next-step plan', 'You receive easy-to-read visual performance reports—never confusing spreadsheets—alongside an actionable playbook for next month.', '["Visual Report", "Clear Insights", "Next-Month Playbook"]'::jsonb, '[]'::jsonb, false, 4)
+    ('aurelia-botanicals-scale', 'research-strategy', '03 / STRATEGY', 'Research & Funnel Strategy', 'Audience map & buyer journey', 'Mapping your ideal skincare buyers, core product hooks, and the clearest path from first ad click to completed order', '["Buyer Mapping", "Funnel Architecture", "Conversion Tracking"]'::jsonb, '[]'::jsonb, false, 1),
+    ('aurelia-botanicals-scale', 'creatives-landing', '04 / PRODUCTION', 'Ad Creatives & Landing Pages', 'Matched visuals & offer pages', 'Producing aligned Meta and TikTok ad visuals paired with dedicated offer pages so prospects see one consistent promise', '["Video & Static Ads", "Offer Landing Page", "Mobile Checkout"]'::jsonb, '[]'::jsonb, false, 2),
+    ('aurelia-botanicals-scale', 'launch-optimization', '05 / OPTIMIZATION', 'Campaign Launch & Optimization', 'Live testing & budget protection', 'Launching tracked campaigns and rotating creative angles routinely so ad spend concentrates on the best-performing combinations', '["Routine Pacing", "Audience Testing", "Budget Protection"]'::jsonb, '[]'::jsonb, false, 3),
+    ('aurelia-botanicals-scale', 'reports-playbook', '06 / REPORTING', 'Monthly Reports & Playbook', 'Clear reporting & next-step plan', 'You receive easy-to-read visual performance reports—never confusing spreadsheets—alongside an actionable playbook for next month', '["Visual Report", "Clear Insights", "Next-Month Playbook"]'::jsonb, '[]'::jsonb, false, 4)
 )
 INSERT INTO public.case_study_sections (
   project_id,
@@ -738,8 +738,8 @@ VALUES
     'website-beyond-brochure',
     'Digital Strategy',
     '06 May 2025',
-    'Why Your Website Is More Than Just a Digital Brochure.',
-    'The strategic role your website plays across trust, demand, and long-term business growth.',
+    'Why Your Website Is More Than Just a Digital Brochure',
+    'The strategic role your website plays across trust, demand, and long-term business growth',
     NULL,
     'Mahesa Pratama',
     'Web Engineering Lead',
@@ -801,7 +801,7 @@ VALUES
     'Conversion Optimization',
     '22 April 2025',
     'What Makes a Landing Page Convert?',
-    'A practical look at message clarity, hierarchy, relevance, and momentum.',
+    'A practical look at message clarity, hierarchy, relevance, and momentum',
     NULL,
     'Raka Wijaya',
     'UX & Conversion Strategist',
@@ -852,8 +852,8 @@ VALUES
     'paid-advertising-metrics',
     'Performance Marketing',
     '09 April 2025',
-    'Understanding the Metrics Behind Paid Advertising.',
-    'How to connect campaign metrics to commercial outcomes that matter.',
+    'Understanding the Metrics Behind Paid Advertising',
+    'How to connect campaign metrics to commercial outcomes that matter',
     NULL,
     'Nadia Kusuma',
     'Performance Marketing Lead',
@@ -904,8 +904,8 @@ VALUES
     'design-and-performance',
     'Website & UX',
     '27 March 2025',
-    'Why Design and Performance Should Work Together.',
-    'Beautiful interfaces are only valuable when they make decisions easier.',
+    'Why Design and Performance Should Work Together',
+    'Beautiful interfaces are only valuable when they make decisions easier',
     NULL,
     'Mahesa Pratama',
     'Web Engineering Lead',
@@ -956,8 +956,8 @@ VALUES
     'website-growth-mistakes',
     'Business & Technology',
     '12 March 2025',
-    'Common Website Mistakes That Affect Business Growth.',
-    'Five avoidable issues that weaken digital credibility and conversion.',
+    'Common Website Mistakes That Affect Business Growth',
+    'Five avoidable issues that weaken digital credibility and conversion',
     NULL,
     'Dexs Editorial Team',
     'Digital Growth Studio',

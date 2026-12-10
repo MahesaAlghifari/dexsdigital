@@ -55,11 +55,11 @@ export function HomeBriefSection({ copy }: { copy?: HomeBriefSectionCopy }) {
     <section
       ref={ref}
       aria-label={c.heading}
-      className="scroll-mt-20 overflow-hidden border-t border-line/60 bg-ice py-12 text-navy sm:py-16 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col lg:justify-center lg:py-16 lg:snap-start"
+      className="scroll-mt-16 overflow-hidden border-t border-line/60 bg-ice py-10 text-navy sm:scroll-mt-20 sm:py-16 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col lg:justify-center lg:py-16 lg:snap-start"
     >
       <div className="shell">
-        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
-          <div className="flex justify-center lg:col-span-5">
+        <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-12">
+          <div className="hidden justify-center lg:col-span-5 lg:flex">
             <div className="relative w-full max-w-[280px] sm:max-w-[340px]">
               <div
                 aria-hidden="true"
@@ -174,22 +174,22 @@ export function HomeBriefSection({ copy }: { copy?: HomeBriefSectionCopy }) {
             </div>
           </div>
 
-          <div className={`dexs-brief-form-panel space-y-4 lg:col-span-7 ${inViewClass}`}>
+          <div className={`dexs-brief-form-panel space-y-3.5 sm:space-y-4 lg:col-span-7 ${inViewClass}`}>
             <div>
               <p className="font-display text-xs font-semibold tracking-[0.16em] text-navy uppercase">
                 {c.eyebrow}
               </p>
-              <h2 className="mt-1.5 font-display text-3xl font-extrabold tracking-[-0.02em] text-navy uppercase sm:text-5xl">
+              <h2 className="mt-1 font-display text-2xl font-extrabold tracking-[-0.02em] text-navy uppercase sm:mt-1.5 sm:text-5xl">
                 {c.heading}
               </h2>
             </div>
 
-            <div className="space-y-3 rounded-none border border-line bg-white p-5 sm:p-6">
+            <div className="space-y-2.5 rounded-none border border-line bg-white p-4 sm:space-y-3 sm:p-6">
               <p className="font-display text-xs font-bold tracking-[0.14em] text-navy uppercase">
                 {c.boxTitle}
               </p>
               <p className="text-sm leading-relaxed text-slate">{c.boxBody}</p>
-              <div className="rounded-none bg-navy px-4 py-3 text-xs leading-relaxed text-white">
+              <div className="rounded-none bg-navy px-3.5 py-2.5 text-xs leading-relaxed text-white sm:px-4 sm:py-3">
                 {c.highlightText}
               </div>
             </div>

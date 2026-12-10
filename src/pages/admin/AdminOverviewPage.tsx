@@ -35,7 +35,11 @@ export default function AdminOverviewPage() {
 
   useEffect(() => {
     let active = true
-    getAdminOverviewStats()
+    getAdminOverviewStats({
+      leads: canLeads,
+      projects: canProjects,
+      insights: canInsights,
+    })
       .then((data) => {
         if (active) setStats(data)
       })
@@ -48,7 +52,7 @@ export default function AdminOverviewPage() {
     return () => {
       active = false
     }
-  }, [])
+  }, [canLeads, canProjects, canInsights])
 
   if (loading) {
     return (

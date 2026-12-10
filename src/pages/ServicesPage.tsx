@@ -229,7 +229,7 @@ export default function ServicesPage() {
         title={data.hero?.title || 'Web Development & Performance Marketing'}
         text={
           data.hero?.text ||
-          'Two focused disciplines built to clarify your message, attract qualified demand, and drive measurable growth.'
+          'Two focused disciplines built to clarify your message, attract qualified demand, and drive measurable growth'
         }
         showBottomNotch={false}
       />

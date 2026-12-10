@@ -33,7 +33,7 @@ export default function AboutPage() {
   const whatsappDisplay = formatWhatsAppDisplay(siteSettings.whatsappNumber)
   const capHeading = data.capabilitiesHeading?.title
     ? data.capabilitiesHeading
-    : { eyebrow: t.about.capabilitiesKicker, title: lang === 'IN' ? 'Dari strategi hingga eksekusi.' : 'Strategy through execution.' }
+    : { eyebrow: t.about.capabilitiesKicker, title: lang === 'IN' ? 'Dari strategi hingga eksekusi' : 'Strategy through execution' }
   const customShowcaseUrl = data.showcaseImageUrl?.trim() ? resolveMediaUrl(data.showcaseImageUrl) : null
   const capabilities = normalizeAboutCapabilities(data.capabilities, ABOUT_DATA.capabilities)
   const philosophy = normalizeAboutPhilosophy(data.philosophy, ABOUT_DATA.philosophy)
@@ -211,39 +211,34 @@ export default function AboutPage() {
 
       <section aria-label={t.about.teamHeadline} className="border-t border-line bg-white py-14 lg:min-h-[calc(100svh-80px)] lg:py-20">
         <div className="shell">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
-            <div className="lg:col-span-5">
-              <EditorialLabelStack
-                kicker={t.about.teamKicker}
-                headline={t.about.teamHeadline}
-                subBadge={t.about.teamSubBadge}
-                sticky
-              />
-            </div>
+          <div className="mb-10">
+            <EditorialLabelStack
+              kicker={t.about.teamKicker}
+              headline={t.about.teamHeadline}
+              subBadge={t.about.teamSubBadge}
+            />
+          </div>
 
-            <div className="lg:col-span-7">
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:gap-8">
-                {teamMembers.map((member, idx) => (
-                  <article
-                    key={`${member.name}-${idx}`}
-                    className="flex flex-col rounded-none border-2 border-navy bg-white shadow-[6px_6px_0_0_#111827]"
-                  >
-                    <div className="aspect-[5/6] w-full overflow-hidden rounded-none border-b-2 border-navy bg-ice px-3 pt-4">
-                      <img
-                        src={resolveMediaUrl(member.imageUrl)}
-                        alt={`${member.name} — ${member.role}`}
-                        className="h-full w-full object-contain object-bottom"
-                        loading="lazy"
-                      />
-                    </div>
-                    <div className="p-5">
-                      <h3 className="font-display text-base font-extrabold text-navy uppercase">{member.name}</h3>
-                      <p className="mt-1 text-sm text-slate">{member.role}</p>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </div>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-7">
+            {teamMembers.map((member, idx) => (
+              <article
+                key={`${member.name}-${idx}`}
+                className="flex flex-col rounded-none border-2 border-navy bg-white shadow-[6px_6px_0_0_#111827]"
+              >
+                <div className="aspect-[5/6] w-full overflow-hidden rounded-none border-b-2 border-navy bg-ice px-3 pt-4">
+                  <img
+                    src={resolveMediaUrl(member.imageUrl)}
+                    alt={`${member.name} — ${member.role}`}
+                    className="h-full w-full object-contain object-bottom"
+                    loading="lazy"
+                  />
+                </div>
+                <div className="p-5">
+                  <h3 className="font-display text-base font-extrabold text-navy uppercase">{member.name}</h3>
+                  <p className="mt-1 text-sm text-slate">{member.role}</p>
+                </div>
+              </article>
+            ))}
           </div>
         </div>
       </section>

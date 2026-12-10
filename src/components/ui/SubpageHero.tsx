@@ -134,10 +134,10 @@ function HeroPatternGraphic({ pattern }: { pattern: HeroPattern }) {
 
 function formatHeroTitleLines(title: string): string[] {
   const parts = title
-    .split(/(?<=\.)\s+/)
-    .map((part) => part.trim())
+    .split(/\n+|(?<=\.)\s+/)
+    .map((part) => part.trim().replace(/(?<!\.\.)\.+$/, ''))
     .filter(Boolean)
-  return parts.length > 0 ? parts : [title]
+  return parts.length > 0 ? parts : [title.trim().replace(/(?<!\.\.)\.+$/, '')]
 }
 
 export function SubpageHero({

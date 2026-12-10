@@ -86,9 +86,12 @@ export async function listMediaFiles(): Promise<AdminMediaItem[]> {
 
 export async function deleteMediaByPath(path: string): Promise<void> {
   const client = getMediaClient()
-  const { error } = await client.storage.from('media').remove([path])
+  const { data, error } = await client.storage.from('media').remove([path])
   if (error) {
     throw new Error(error.message)
+  }
+  if (!data || data.length === 0) {
+    throw new Error('File tidak dapat dihapus dari Storage. Pastikan akun memiliki izin kelola media dan file masih ada.')
   }
 }
 

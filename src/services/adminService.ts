@@ -32,6 +32,28 @@ type SectionRow = Database['public']['Tables']['case_study_sections']['Row']
 type InsightRow = Database['public']['Tables']['insights']['Row']
 type PageRow = Database['public']['Tables']['page_contents']['Row']
 
+function formatAdminMutationError(rawMessage: string, entityLabel = 'data', slugValue?: string): Error {
+  const msg = rawMessage || `Gagal menyimpan ${entityLabel}.`
+  const lower = msg.toLowerCase()
+  if (lower.includes('duplicate key') || lower.includes('23505')) {
+    if (slugValue) {
+      return new Error(`Slug URL "${slugValue}" sudah digunakan ${entityLabel} lain. Gunakan slug yang berbeda.`)
+    }
+    return new Error(`Data duplikat ditemukan saat menyimpan ${entityLabel}.`)
+  }
+  if (
+    lower.includes('row-level security') ||
+    lower.includes('permission denied') ||
+    lower.includes('42501')
+  ) {
+    return new Error(`Akun Anda tidak memiliki izin untuk mengubah ${entityLabel}.`)
+  }
+  if (lower.includes('pgrst116') || lower.includes('0 rows') || lower.includes('multiple (or no) rows')) {
+    return new Error(`${entityLabel} tidak ditemukan atau Anda tidak memiliki izin akses.`)
+  }
+  return new Error(msg)
+}
+
 function getClient() {
   if (!hasSupabase() || !supabase) {
     throw new Error('Supabase is not configured.')
@@ -136,7 +158,7 @@ export async function getAdminHeaderNotifications(): Promise<AdminHeaderNotifica
     .order('created_at', { ascending: false })
     .limit(50)
 
-  if (error) throw new Error(error.message)
+  if (error) throw formatAdminMutationError(error.message, 'notifikasi leads')
 
   const contactLeads = (data ?? []).map(mapLead).filter((lead) => !isNewsletterLead(lead))
   const newCount = contactLeads.filter((lead) => lead.status === 'new').length
@@ -148,20 +170,32 @@ export async function getAdminHeaderNotifications(): Promise<AdminHeaderNotifica
 }
 
 // 1. Overview
-export async function getAdminOverviewStats(): Promise<AdminOverviewStats> {
+export async function getAdminOverviewStats(permissions?: {
+  leads?: boolean
+  projects?: boolean
+  insights?: boolean
+}): Promise<AdminOverviewStats> {
   const client = getClient()
+  const fetchLeads = permissions?.leads ?? true
+  const fetchProjects = permissions?.projects ?? true
+  const fetchInsights = permissions?.insights ?? true
 
-  const [leadStatusesRes, projectsRes, insightsRes, recentLeadsRes] = await Promise.all([
-    client.from('leads').select('status'),
-    client.from('projects').select('id, name, status, updated_at'),
-    client.from('insights').select('id, title, status, updated_at'),
-    client.from('leads').select('*').order('created_at', { ascending: false }).limit(5),
+  const emptyRes = { data: [] as never[], error: null as null }
+  const [leadsRes, projectsRes, insightsRes] = await Promise.all([
+    fetchLeads
+      ? client.from('leads').select('*').order('created_at', { ascending: false })
+      : Promise.resolve(emptyRes),
+    fetchProjects
+      ? client.from('projects').select('id, name, status, updated_at')
+      : Promise.resolve(emptyRes),
+    fetchInsights
+      ? client.from('insights').select('id, title, status, updated_at')
+      : Promise.resolve(emptyRes),
   ])
 
-  if (leadStatusesRes.error) throw new Error(leadStatusesRes.error.message)
+  if (leadsRes.error) throw new Error(leadsRes.error.message)
   if (projectsRes.error) throw new Error(projectsRes.error.message)
   if (insightsRes.error) throw new Error(insightsRes.error.message)
-  if (recentLeadsRes.error) throw new Error(recentLeadsRes.error.message)
 
   const leadPipeline: Record<LeadStatus, number> = {
     new: 0,
@@ -169,8 +203,8 @@ export async function getAdminOverviewStats(): Promise<AdminOverviewStats> {
     qualified: 0,
     archived: 0,
   }
-  const leadStatuses = leadStatusesRes.data ?? []
-  for (const row of leadStatuses) {
+  const contactLeads = (leadsRes.data ?? []).map(mapLead).filter((lead) => !isNewsletterLead(lead))
+  for (const row of contactLeads) {
     if (row.status in leadPipeline) {
       leadPipeline[row.status as LeadStatus] += 1
     }
@@ -189,13 +223,13 @@ export async function getAdminOverviewStats(): Promise<AdminOverviewStats> {
   ].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
 
   return {
-    totalLeads: leadStatuses.length,
+    totalLeads: contactLeads.length,
     newLeads: leadPipeline.new,
     publishedProjects: projects.filter((p) => p.status === 'published').length,
     draftProjects: projects.filter((p) => p.status === 'draft').length,
     publishedInsights: insights.filter((i) => i.status === 'published').length,
     draftInsights: insights.filter((i) => i.status === 'draft').length,
-    recentLeads: (recentLeadsRes.data ?? []).map(mapLead),
+    recentLeads: contactLeads.slice(0, 5),
     leadPipeline,
     draftItems,
   }
@@ -209,7 +243,7 @@ export async function listLeads(statusFilter?: LeadStatus | 'all'): Promise<Admi
     query = query.eq('status', statusFilter)
   }
   const { data, error } = await query
-  if (error) throw new Error(error.message)
+  if (error) throw formatAdminMutationError(error.message, 'daftar leads')
   return (data ?? []).map(mapLead)
 }
 
@@ -231,7 +265,7 @@ export async function updateLead(
     .eq('id', id)
     .select('*')
     .single()
-  if (error) throw new Error(error.message)
+  if (error) throw formatAdminMutationError(error.message, 'pesan leads')
   dispatchLeadsUpdatedEvent()
   return mapLead(data)
 }
@@ -239,7 +273,7 @@ export async function updateLead(
 export async function deleteLead(id: string): Promise<void> {
   const client = getClient()
   const { error } = await client.from('leads').delete().eq('id', id)
-  if (error) throw new Error(error.message)
+  if (error) throw formatAdminMutationError(error.message, 'pesan leads')
   dispatchLeadsUpdatedEvent()
 }
 
@@ -251,7 +285,7 @@ export async function listAllProjects(): Promise<AdminProject[]> {
     .select('*')
     .order('sort_order', { ascending: true })
     .order('created_at', { ascending: true })
-  if (error) throw new Error(error.message)
+  if (error) throw formatAdminMutationError(error.message, 'daftar proyek')
   return (data ?? []).map(mapProject)
 }
 
@@ -358,12 +392,17 @@ export async function saveProject(
     saveError = retryResult.error
   }
   if (saveError || !savedRowData) {
-    throw new Error(saveError?.message ?? 'Failed to save project.')
+    throw formatAdminMutationError(saveError?.message ?? 'Failed to save project.', 'proyek', payload.slug)
   }
   const savedRow = savedRowData
 
+  const { data: previousSections } = await client
+    .from('case_study_sections')
+    .select('project_id, section_key, section_label, heading, short_summary, text, deliverables, images, is_notice, sort_order')
+    .eq('project_id', savedRow.id)
+
   const { error: delSecErr } = await client.from('case_study_sections').delete().eq('project_id', savedRow.id)
-  if (delSecErr) throw new Error(delSecErr.message)
+  if (delSecErr) throw formatAdminMutationError(delSecErr.message, 'tahapan proyek')
 
   if (sections.length > 0) {
     const rowsToInsert = sections.map((s, idx) => ({
@@ -379,7 +418,12 @@ export async function saveProject(
       sort_order: idx + 1,
     }))
     const { error: insSecErr } = await client.from('case_study_sections').insert(rowsToInsert)
-    if (insSecErr) throw new Error(insSecErr.message)
+    if (insSecErr) {
+      if (previousSections && previousSections.length > 0) {
+        await client.from('case_study_sections').insert(previousSections).then(() => undefined, () => undefined)
+      }
+      throw formatAdminMutationError(insSecErr.message, 'tahapan proyek')
+    }
   }
 
   return mapProject(savedRow)
@@ -388,13 +432,13 @@ export async function saveProject(
 export async function deleteProject(id: string): Promise<void> {
   const client = getClient()
   const { error } = await client.from('projects').delete().eq('id', id)
-  if (error) throw new Error(error.message)
+  if (error) throw formatAdminMutationError(error.message, 'proyek')
 }
 
 export async function updateProjectStatus(id: string, status: PublishStatus): Promise<AdminProject> {
   const client = getClient()
   const { data, error } = await client.from('projects').update({ status }).eq('id', id).select('*').single()
-  if (error) throw new Error(error.message)
+  if (error) throw formatAdminMutationError(error.message, 'proyek')
   return mapProject(data)
 }
 
@@ -452,7 +496,7 @@ export async function listAllInsights(): Promise<AdminInsight[]> {
     .select('*')
     .order('sort_order', { ascending: true })
     .order('created_at', { ascending: true })
-  if (error) throw new Error(error.message)
+  if (error) throw formatAdminMutationError(error.message, 'daftar artikel')
   return (data ?? []).map(mapInsight)
 }
 
@@ -486,7 +530,7 @@ export async function saveInsight(input: AdminInsightInput): Promise<AdminInsigh
     if (res.error && res.error.message.includes('seo_config')) {
       res = await client.from('insights').update(basePayload).eq('id', input.id).select('*').single()
     }
-    if (res.error) throw new Error(res.error.message)
+    if (res.error) throw formatAdminMutationError(res.error.message, 'artikel', basePayload.slug)
     return mapInsight(res.data)
   }
 
@@ -494,27 +538,27 @@ export async function saveInsight(input: AdminInsightInput): Promise<AdminInsigh
   if (res.error && res.error.message.includes('seo_config')) {
     res = await client.from('insights').insert(basePayload).select('*').single()
   }
-  if (res.error) throw new Error(res.error.message)
+  if (res.error) throw formatAdminMutationError(res.error.message, 'artikel', basePayload.slug)
   return mapInsight(res.data)
 }
 
 export async function deleteInsight(id: string): Promise<void> {
   const client = getClient()
   const { error } = await client.from('insights').delete().eq('id', id)
-  if (error) throw new Error(error.message)
+  if (error) throw formatAdminMutationError(error.message, 'artikel')
 }
 
 export async function updateInsightStatus(id: string, status: PublishStatus): Promise<AdminInsight> {
   const client = getClient()
   const { data, error } = await client.from('insights').update({ status }).eq('id', id).select('*').single()
-  if (error) throw new Error(error.message)
+  if (error) throw formatAdminMutationError(error.message, 'artikel')
   return mapInsight(data)
 }
 
 export async function getActiveNewsletterSubscriberCount(): Promise<number> {
   const client = getClient()
   const { data, error } = await client.from('leads').select('email, status, lead_source, service, company, unsubscribed_at')
-  if (error) throw new Error(error.message)
+  if (error) throw formatAdminMutationError(error.message, 'pelanggan newsletter')
   const seen = new Set<string>()
   for (const row of data ?? []) {
     if (!isNewsletterLead(row)) continue
@@ -580,7 +624,7 @@ export async function sendInsightNewsletterManual(insightId: string): Promise<{
 export async function duplicateInsight(id: string): Promise<AdminInsight> {
   const client = getClient()
   const { data, error } = await client.from('insights').select('*').eq('id', id).single()
-  if (error) throw new Error(error.message)
+  if (error) throw formatAdminMutationError(error.message, 'artikel')
 
   const original = mapInsight(data)
   const suffix = Date.now().toString().slice(-4)
@@ -607,7 +651,7 @@ export async function duplicateInsight(id: string): Promise<AdminInsight> {
 export async function listPageContents(): Promise<AdminPageContentRecord[]> {
   const client = getClient()
   const { data, error } = await client.from('page_contents').select('*')
-  if (error) throw new Error(error.message)
+  if (error) throw formatAdminMutationError(error.message, 'daftar konten halaman')
 
   return (data ?? []).map((row: PageRow) => ({
     slug: row.slug as PageContentSlug,
@@ -619,7 +663,7 @@ export async function listPageContents(): Promise<AdminPageContentRecord[]> {
 export async function getAdminPageContent(slug: PageContentSlug): Promise<AdminPageContentRecord | null> {
   const client = getClient()
   const { data, error } = await client.from('page_contents').select('*').eq('slug', slug).maybeSingle()
-  if (error) throw new Error(error.message)
+  if (error) throw formatAdminMutationError(error.message, `konten halaman "${slug}"`)
   if (!data) return null
   return {
     slug: data.slug as PageContentSlug,
@@ -635,7 +679,7 @@ export async function savePageContent(slug: PageContentSlug, data: Record<string
     .upsert({ slug, data: data as Json }, { onConflict: 'slug' })
     .select('*')
     .single()
-  if (error) throw new Error(error.message)
+  if (error) throw formatAdminMutationError(error.message, `konten halaman "${slug}"`)
   return {
     slug: saved.slug as PageContentSlug,
     data: (saved.data && typeof saved.data === 'object' ? saved.data : {}) as Record<string, unknown>,
@@ -647,7 +691,7 @@ export async function savePageContent(slug: PageContentSlug, data: Record<string
 export async function getAdminSiteSettings(): Promise<SiteSettings> {
   const client = getClient()
   const { data, error } = await client.from('site_settings').select('*').eq('id', 1).maybeSingle()
-  if (error) throw new Error(error.message)
+  if (error) throw formatAdminMutationError(error.message, 'pengaturan situs')
   if (!data) {
     return {
       ...SITE_SETTINGS,
@@ -690,7 +734,7 @@ export async function saveSiteSettings(settings: SiteSettings): Promise<SiteSett
     office_address: (settings.officeAddress ?? SITE_SETTINGS.officeAddress ?? '').trim(),
     footer_copyright_tagline:
       (settings.footerCopyrightTagline ?? SITE_SETTINGS.footerCopyrightTagline ?? '').trim() ||
-      'Advertise Digital Choice.',
+      'Advertise Digital Choice',
     header_cta_label:
       (settings.headerCtaLabel ?? SITE_SETTINGS.headerCtaLabel ?? '').trim() || "Let's Talk",
     contact_email: settings.contactEmail.trim(),
@@ -709,6 +753,6 @@ export async function saveSiteSettings(settings: SiteSettings): Promise<SiteSett
   }
 
   const { error } = await client.from('site_settings').upsert(payload, { onConflict: 'id' })
-  if (error) throw new Error(error.message)
+  if (error) throw formatAdminMutationError(error.message, 'pengaturan situs')
   return getAdminSiteSettings()
 }

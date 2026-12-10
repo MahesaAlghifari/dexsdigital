@@ -35,7 +35,7 @@ export default function HomePage() {
 
       <section
         aria-label="Our Capabilities"
-        className="scroll-mt-20 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col lg:snap-start"
+        className="scroll-mt-16 sm:scroll-mt-20 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col lg:snap-start"
       >
         <MarqueeTicker leadText={t.home.marqueeCapLead} accentText={t.home.marqueeCapAccent} />
         <HomePillarsAccordion pillars={home.pillars} />
@@ -43,7 +43,7 @@ export default function HomePage() {
 
       <section
         aria-label="Trusted by Our Clients"
-        className="scroll-mt-20 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col lg:snap-start"
+        className="scroll-mt-16 sm:scroll-mt-20 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col lg:snap-start"
       >
         <MarqueeTicker leadText={t.home.marqueeClientsLead} accentText={t.home.marqueeClientsAccent} />
         <HomeLogosGrid logos={home.clientLogos} />
@@ -52,7 +52,7 @@ export default function HomePage() {
       {selected.length > 0 && (
         <section
           aria-label="Featured Work"
-          className="scroll-mt-20 border-t border-line/60 bg-white lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col lg:snap-start"
+          className="scroll-mt-16 border-t border-line/60 bg-white sm:scroll-mt-20 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col lg:snap-start"
         >
           <HomeWorkShowcaseGrid projects={selected} selectedWork={home.selectedWork} />
         </section>
@@ -61,19 +61,19 @@ export default function HomePage() {
       <HomeTestimonialBanner testimonials={home.testimonials} />
       <HomeBriefSection copy={home.briefSection} />
 
-      <section aria-label="Start a conversation" className="surface-dark border-t-4 border-blue bg-navy py-7 text-white">
-        <div className="shell flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-4">
-            <span className="inline-block rounded-none bg-blue px-3.5 py-1.5 font-display text-xs font-extrabold tracking-[0.14em] uppercase">
+      <section aria-label="Start a conversation" className="surface-dark border-t-4 border-blue bg-navy py-6 text-white sm:py-7">
+        <div className="shell flex flex-col items-start justify-between gap-3.5 sm:flex-row sm:items-center sm:gap-4">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-4">
+            <span className="inline-block rounded-none bg-blue px-3 py-1.5 font-display text-[11px] font-extrabold tracking-[0.14em] uppercase sm:px-3.5 sm:text-xs">
               {home.bottomCta?.badge?.trim() || t.home.bottomBadge}
             </span>
-            <p className="font-display text-base font-extrabold tracking-[-0.01em] text-white uppercase sm:text-lg">
+            <p className="font-display text-sm font-extrabold tracking-[-0.01em] text-white uppercase sm:text-lg">
               {home.bottomCta?.prompt?.trim() || t.home.bottomPrompt}
             </p>
           </div>
           <Link
             to="/contact"
-            className="inline-flex min-h-11 items-center rounded-none border border-white/25 px-5 py-2.5 font-display text-xs font-bold tracking-[0.14em] text-eyebrow-navy uppercase transition-colors hover:border-blue hover:bg-blue hover:text-white"
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-none border border-white/25 px-5 py-2.5 font-display text-xs font-bold tracking-[0.14em] text-eyebrow-navy uppercase transition-colors hover:border-blue hover:bg-blue hover:text-white sm:w-auto"
           >
             {home.bottomCta?.buttonLabel?.trim() || t.home.bottomCta}
           </Link>
