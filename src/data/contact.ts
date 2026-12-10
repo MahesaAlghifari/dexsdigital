@@ -14,6 +14,6 @@ export const CONTACT_DATA: ContactData = {
     responseLabel: 'RESPONSE TIME',
     responseTime: 'Within 1x24 hours.',
   },
-  serviceOptions: ['Web Development', 'Performance Marketing', 'Both Services'],
+  serviceOptions: ['Web Development', 'Performance Marketing'],
   budgetRanges: ['$10k–$25k', '$25k–$50k', '$50k+', 'Not sure yet'],
 }

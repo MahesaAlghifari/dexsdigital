@@ -24,7 +24,7 @@ export function FormField({
 
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={id} className="text-xs font-semibold">
+      <label htmlFor={id} className="font-display text-sm font-bold text-navy">
         {label}
       </label>
       <input
@@ -37,10 +37,10 @@ export function FormField({
         aria-required={required || undefined}
         aria-invalid={!!error || undefined}
         aria-describedby={error ? errId : undefined}
-        className="w-full rounded-none border border-line bg-white px-4 py-[15px] text-base focus:border-blue focus:shadow-[0_0_0_3px_rgba(36,91,219,0.08)] lg:text-sm"
+        className="w-full rounded-none border-2 border-navy/25 bg-ice/30 px-4 py-3.5 text-base font-medium text-navy placeholder:text-slate focus:border-blue focus:bg-white focus:outline-none"
       />
       {error && (
-        <small id={errId} role="alert" className="text-xs text-danger">
+        <small id={errId} role="alert" className="text-xs font-medium text-danger">
           {error}
         </small>
       )}

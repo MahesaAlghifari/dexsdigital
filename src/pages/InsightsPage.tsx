@@ -2,14 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import { useLoaderData, useNavigation, useSearchParams } from 'react-router'
 import { useAutoIntroScroll } from '@/hooks/useAutoIntroScroll'
 import { usePageMeta } from '@/hooks/usePageMeta'
-import { useLanguage } from '@/i18n'
+import { localizeInsightCategory, useLanguage } from '@/i18n'
 import type { InsightArticle } from '@/types'
 import { InsightArticleCard } from '@/components/insights/InsightArticleCard'
 import { CtaSection } from '@/components/ui/CtaSection'
 import { SubpageHero } from '@/components/ui/SubpageHero'
 
 export default function InsightsPage() {
-  const { t } = useLanguage()
+  const { lang, t } = useLanguage()
   usePageMeta(t.meta.insights.title, t.meta.insights.description)
   useAutoIntroScroll('insights-mvp')
   const articles = useLoaderData() as InsightArticle[]
@@ -79,7 +79,7 @@ export default function InsightsPage() {
                       : 'bg-white text-navy hover:border-blue hover:bg-blue hover:text-white'
                   }`}
                 >
-                  {category === 'All' ? t.insights.allCategory : category}
+                  {category === 'All' ? t.insights.allCategory : localizeInsightCategory(category, lang)}
                 </button>
               )
             })}

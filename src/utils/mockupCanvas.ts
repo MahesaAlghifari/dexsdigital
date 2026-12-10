@@ -481,7 +481,7 @@ export async function bakeMockupToFile(
 
         if (cleanBackdropText) {
           let fontPx = getVolcanicBackdropFontPx(cleanBackdropText.length, spec.width) * scale
-          const maxTextWidth = drawW * 0.9
+          const maxTextWidth = drawW * 0.88
           outCtx.save()
           const applyFont = (px: number) => {
             if ('letterSpacing' in outCtx) {
@@ -490,7 +490,11 @@ export async function bakeMockupToFile(
             outCtx.font = `800 ${px}px "Manrope", system-ui, sans-serif`
           }
           applyFont(fontPx)
-          const measured = outCtx.measureText(cleanBackdropText).width
+          const glyphsWidth = outCtx.measureText(cleanBackdropText).width
+          const measured =
+            'letterSpacing' in outCtx
+              ? glyphsWidth
+              : glyphsWidth + Math.max(0, cleanBackdropText.length - 1) * fontPx * 0.04
           if (measured > maxTextWidth && measured > 0) {
             fontPx = fontPx * (maxTextWidth / measured)
             applyFont(fontPx)

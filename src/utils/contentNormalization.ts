@@ -1,5 +1,6 @@
 import type {
   AboutTeamMember,
+  ClientLogoItem,
   HomePillarItem,
   HomeTestimonialItem,
   PrincipleItem,
@@ -230,7 +231,7 @@ export function normalizeAboutPhilosophy(
   }
 
   return {
-    eyebrow: 'OUR PHILOSOPHY',
+    eyebrow: philosophy.eyebrow?.trim() || 'OUR PHILOSOPHY',
     title: philosophy.title!.trim(),
     items,
   }
@@ -300,17 +301,51 @@ export function normalizeServicesData(
     rawWebPlans.some((plan) => LEGACY_WEB_PLAN_NAMES.has((plan.name ?? '').trim().toLowerCase())) ||
     rawWebPlans.every((plan) => !(plan.price ?? '').trim())
 
-  const webPlans = isLegacyWebPlans ? fallbackPlans.web : rawWebPlans
-  const marketingPlans =
-    Array.isArray(raw.plansByCategory?.marketing) && raw.plansByCategory.marketing.length > 0
-      ? raw.plansByCategory.marketing
-      : fallbackPlans.marketing
+  const webPlans = (isLegacyWebPlans ? fallbackPlans.web : rawWebPlans).map((plan) => ({
+    ...plan,
+    highlightBadge:
+      plan.name?.trim().toUpperCase() === 'PLUS' && plan.highlightBadge?.trim().toUpperCase() === 'PAKET 3'
+        ? 'PAKET 2'
+        : plan.highlightBadge,
+    techBadge:
+      plan.techBadge?.trim().toLowerCase() === 'wordpress based' ? 'Custom Coded' : plan.techBadge,
+    features: (plan.features ?? []).map((feat) =>
+      feat.trim().toLowerCase() === 'website management training'
+        ? 'Website Management User Manual'
+        : feat,
+    ),
+  }))
+  const rawMarketingPlans = raw.plansByCategory?.marketing
+  const hasLegacyMarketingPlanCopy =
+    !Array.isArray(rawMarketingPlans) ||
+    rawMarketingPlans.length === 0 ||
+    rawMarketingPlans.some((plan) =>
+      `${plan.summary ?? ''} ${(plan.features ?? []).join(' ')}`.toLowerCase().includes('creative'),
+    )
+  const marketingPlans = (hasLegacyMarketingPlanCopy ? fallbackPlans.marketing : rawMarketingPlans).map((plan) => ({
+    ...plan,
+    to: plan.to === '/contact?service=Both+Services' ? '/contact?service=Performance+Marketing' : plan.to,
+  }))
+
+  const rawMktConnected = raw.connectedGrowthByCategory?.marketing
+  const hasLegacyMktConnected =
+    !rawMktConnected ||
+    `${rawMktConnected.title ?? ''} ${rawMktConnected.text ?? ''} ${(rawMktConnected.nodes ?? []).map((n) => n.title).join(' ')}`
+      .toLowerCase()
+      .includes('creative')
+  const normalizedConnectedByCategory = {
+    web: raw.connectedGrowthByCategory?.web ?? fallback.connectedGrowthByCategory?.web ?? fallback.connectedGrowth,
+    marketing: hasLegacyMktConnected
+      ? (fallback.connectedGrowthByCategory?.marketing ?? fallback.connectedGrowth)
+      : rawMktConnected,
+  }
 
   const rawWebHighlights = raw.planHighlightsByCategory?.web
-  const webHighlights =
-    Array.isArray(rawWebHighlights) && rawWebHighlights.length > 0
-      ? rawWebHighlights
-      : fallbackHighlights.web
+  const hasLegacyWebHighlight =
+    !Array.isArray(rawWebHighlights) ||
+    rawWebHighlights.length === 0 ||
+    rawWebHighlights.some((h) => (h.subtitle ?? '').toLowerCase().includes('trusted platform'))
+  const webHighlights = hasLegacyWebHighlight ? fallbackHighlights.web : rawWebHighlights
 
   const rawMarketingHighlights = raw.planHighlightsByCategory?.marketing
   const marketingHighlights =
@@ -318,17 +353,74 @@ export function normalizeServicesData(
       ? rawMarketingHighlights
       : fallbackHighlights.marketing
 
+  const rawWebDisclaimer = raw.planDisclaimerByCategory?.web
+  const isLegacyWebDisclaimer =
+    typeof rawWebDisclaimer === 'string' &&
+    (rawWebDisclaimer.toLowerCase().includes('prices already include all services') ||
+      rawWebDisclaimer.toLowerCase().includes('harga sudah termasuk seluruh layanan'))
   const webDisclaimer =
-    raw.planDisclaimerByCategory?.web !== undefined
-      ? raw.planDisclaimerByCategory.web
+    rawWebDisclaimer !== undefined && !isLegacyWebDisclaimer
+      ? rawWebDisclaimer
       : fallbackDisclaimers.web
   const marketingDisclaimer =
     raw.planDisclaimerByCategory?.marketing !== undefined
       ? raw.planDisclaimerByCategory.marketing
       : fallbackDisclaimers.marketing
 
+  const showPriceByCategory: Record<'web' | 'marketing', boolean> = {
+    web: raw.planShowPriceByCategory?.web !== false,
+    marketing: raw.planShowPriceByCategory?.marketing !== false,
+  }
+
+  const normalizedOfferings = (raw.offerings ?? fallback.offerings).map((off) => {
+    const isMarketing = (off.eyebrow ?? '').toLowerCase().includes('marketing')
+    if (!isMarketing) {
+      return {
+        ...off,
+        features: (off.features ?? []).map((feat) =>
+          feat.trim().toLowerCase() === 'seo & analytics foundation'
+            ? 'Hosting setup & production publish'
+            : feat,
+        ),
+      }
+    }
+    const hasLegacyContentCopy =
+      (off.description ?? '').toLowerCase().includes('creative content') ||
+      (off.features ?? []).some((feat) => {
+        const low = feat.trim().toLowerCase()
+        return low === 'creative testing' || low.includes('short-form video')
+      })
+    if (hasLegacyContentCopy) {
+      const mktFallback = fallback.offerings.find((item) =>
+        (item.eyebrow ?? '').toLowerCase().includes('marketing'),
+      )
+      return mktFallback ?? off
+    }
+    return off
+  })
+
+  const rawMktProcess = raw.processByCategory?.marketing
+  const hasLegacyMktProcess =
+    !Array.isArray(rawMktProcess) ||
+    rawMktProcess.length === 0 ||
+    rawMktProcess.some(
+      (step) =>
+        (step.title ?? '').toLowerCase().includes('creative') ||
+        (step.description ?? '').toLowerCase().includes('short-form video'),
+    )
+
   return {
     ...raw,
+    offerings: normalizedOfferings,
+    connectedGrowthByCategory: normalizedConnectedByCategory,
+    processByCategory: raw.processByCategory
+      ? {
+          web: raw.processByCategory.web ?? fallback.processByCategory?.web ?? [],
+          marketing: hasLegacyMktProcess
+            ? (fallback.processByCategory?.marketing ?? [])
+            : rawMktProcess,
+        }
+      : fallback.processByCategory,
     plansByCategory: {
       web: webPlans,
       marketing: marketingPlans,
@@ -341,5 +433,29 @@ export function normalizeServicesData(
       web: webDisclaimer,
       marketing: marketingDisclaimer,
     },
+    planShowPriceByCategory: showPriceByCategory,
   }
+}
+
+/**
+ * Normalize homepage client logos when legacy Supabase JSONB lacks `clientLogos`,
+ * while preserving admin edits (visibility toggles, ordering, additions, deletions).
+ */
+export function normalizeClientLogos(
+  logos: ClientLogoItem[] | undefined | null,
+  fallback: ClientLogoItem[],
+): ClientLogoItem[] {
+  if (!Array.isArray(logos) || logos.length === 0) {
+    return fallback
+  }
+
+  return logos
+    .map((item, idx) => ({
+      id: (item.id ?? '').trim() || `client-${idx + 1}`,
+      name: (item.name ?? '').trim() || `Klien ${idx + 1}`,
+      logoUrl: (item.logoUrl ?? '').trim(),
+      active: Boolean(item.active),
+      ...(item.framed ? { framed: true } : {}),
+    }))
+    .filter((item) => item.logoUrl.length > 0)
 }

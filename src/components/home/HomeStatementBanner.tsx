@@ -102,7 +102,7 @@ export function HomeStatementBanner({ hero, intro, primaryCta }: HomeStatementBa
           >
             {hero?.titlePrefix ? (
               <>
-                <span className="block">{hero.titlePrefix}</span>
+                <span className="block">{hero.titlePrefix}</span>{' '}
                 <span className="mt-1 block text-eyebrow-light">{hero.titleEmphasis}</span>
               </>
             ) : (

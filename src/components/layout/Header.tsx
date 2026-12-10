@@ -116,7 +116,7 @@ export function Header({ settings, menuOpen, setMenuOpen, toggleButtonRef }: Hea
         <nav
           id="main-navigation"
           aria-label={t.chrome.navMainAria}
-          className={`fixed top-20 right-0 z-2 flex h-[calc(100svh-80px)] w-[min(430px,100%)] flex-col items-stretch justify-start gap-0 overflow-y-auto overscroll-contain bg-white px-10 pt-9 pb-11 shadow-[-24px_30px_60px_rgba(17,24,39,0.1)] transition-[transform,visibility] duration-300 ease-out lg:static lg:flex lg:h-auto lg:w-auto lg:translate-x-0 lg:visible lg:flex-row lg:items-center lg:justify-self-center lg:gap-1.5 lg:overflow-visible lg:bg-transparent lg:p-0 lg:shadow-none xl:gap-2.5 ${
+          className={`fixed top-20 right-0 z-2 flex h-[calc(100svh-80px)] w-[min(430px,84vw)] flex-col items-stretch justify-start gap-0 overflow-y-auto overscroll-contain bg-white px-7 pt-9 pb-11 shadow-[-24px_30px_60px_rgba(17,24,39,0.1)] transition-[transform,visibility] duration-300 ease-out sm:px-10 lg:static lg:flex lg:h-auto lg:w-auto lg:translate-x-0 lg:visible lg:flex-row lg:items-center lg:justify-self-center lg:gap-1.5 lg:overflow-visible lg:bg-transparent lg:p-0 lg:shadow-none xl:gap-2.5 ${
             menuOpen ? 'translate-x-0 visible' : 'translate-x-full invisible lg:translate-x-0 lg:visible'
           }`}
         >

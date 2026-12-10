@@ -245,6 +245,14 @@ export interface HomeBriefSectionCopy {
   buttonLabel: string
 }
 
+export interface ClientLogoItem {
+  id: string
+  name: string
+  logoUrl: string
+  active: boolean
+  framed?: boolean
+}
+
 export interface HomeData {
   hero: {
     code: string
@@ -267,6 +275,7 @@ export interface HomeData {
     text: string
   }
   pillars?: HomePillarItem[]
+  clientLogos?: ClientLogoItem[]
   testimonials?: HomeTestimonialItem[]
   briefSection?: HomeBriefSectionCopy
   approachHighlights?: Array<{ title: string; description: string }>
@@ -311,6 +320,7 @@ export interface ServicePlanItem {
   cadence: string
   summary: string
   price?: string
+  showPrice?: boolean
   highlightBadge?: string
   techBadge?: string
   featuresHeading?: string
@@ -341,6 +351,7 @@ export interface ServicesOverviewData {
   plansByCategory?: Record<'web' | 'marketing', ServicePlanItem[]>
   planHighlightsByCategory?: Record<'web' | 'marketing', ServicePlanHighlight[]>
   planDisclaimerByCategory?: Record<'web' | 'marketing', string>
+  planShowPriceByCategory?: Record<'web' | 'marketing', boolean>
   portfolioProof?: { eyebrow: string; title: string; ctaLabel: string }
   showcaseImageUrl?: string | null
   showcaseCaption?: string

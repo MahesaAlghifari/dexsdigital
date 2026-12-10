@@ -140,15 +140,21 @@ function PlanHighlightIcon({ icon }: { icon?: string }) {
   )
 }
 
-function WordPressMark({ featured }: { featured?: boolean }) {
+function CustomCodeMark({ featured }: { featured?: boolean }) {
   return (
     <svg
       className={`h-3.5 w-3.5 shrink-0 ${featured ? 'text-eyebrow-navy' : 'text-blue'}`}
       viewBox="0 0 24 24"
-      fill="currentColor"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="square"
+      strokeLinejoin="miter"
       aria-hidden="true"
     >
-      <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-8.2 10c0-1.2.26-2.34.72-3.37l3.97 10.88A8.22 8.22 0 0 1 3.8 12Zm8.2 8.2c-.8 0-1.57-.12-2.3-.34l2.44-7.1 2.5 6.86c.02.04.04.08.06.11a8.18 8.18 0 0 1-2.7.47Zm1.13-12.04c.49-.03.93-.08.93-.08.44-.05.39-.7-.05-.67 0 0-1.32.1-2.17.1-.8 0-2.14-.1-2.14-.1-.44-.03-.49.64-.05.67 0 0 .41.05.85.08l1.27 3.47-1.78 5.34L6.97 8.16c.49-.03.93-.08.93-.08.44-.05.39-.7-.05-.67 0 0-1.32.1-2.17.1-.15 0-.33 0-.52-.01A8.19 8.19 0 0 1 12 3.8c2.14 0 4.08.82 5.54 2.16h-.04c-.8 0-1.37.7-1.37 1.45 0 .67.39 1.24.8 1.91.31.54.67 1.24.67 2.25 0 .7-.27 1.51-.62 2.64l-.82 2.74-2.97-8.84-.06.05Zm4.17 10.57 2.38-6.89c.45-1.12.6-2.01.6-2.81 0-.29-.02-.56-.05-.8.53.97.83 2.09.83 3.27a8.2 8.2 0 0 1-3.76 7.23Z" />
+      <path d="m8 7-5 5 5 5" />
+      <path d="m16 7 5 5-5 5" />
+      <path d="m14 4-4 16" />
     </svg>
   )
 }
@@ -187,11 +193,11 @@ export default function ServicesPage() {
   }, [location.hash])
 
   const activeOffering =
-    data.offerings.find((item) =>
-      activeCategory === 'marketing'
-        ? item.eyebrow.toLowerCase().includes('marketing')
-        : !item.eyebrow.toLowerCase().includes('marketing'),
-    ) ?? data.offerings[0]
+    data.offerings.find((item) => {
+      const lower = item.eyebrow.toLowerCase()
+      const isMkt = lower.includes('marketing') || lower.includes('iklan')
+      return activeCategory === 'marketing' ? isMkt : !isMkt
+    }) ?? data.offerings[0]
 
   const activeSectionId = activeCategory === 'marketing' ? 'performance-marketing' : 'web-development'
   const connectedGrowth =
@@ -414,113 +420,118 @@ export default function ServicesPage() {
           )}
 
           <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-stretch">
-            {activePlans.map((plan) => (
-              <div
-                key={`${activeCategory}-${plan.name}`}
-                className={`relative flex flex-col justify-between rounded-none p-7 sm:p-8 ${
-                  plan.featured
-                    ? 'surface-dark border-2 border-blue bg-navy text-white shadow-[6px_6px_0_0_#245bdb] sm:shadow-[10px_10px_0_0_#245bdb]'
-                    : 'border-2 border-navy bg-white text-navy'
-                }`}
-              >
-                <div>
-                  {plan.highlightBadge && (
-                    <div className="mb-4">
-                      <span className="inline-flex rounded-none bg-blue px-3 py-1 font-display text-[11px] font-extrabold tracking-[0.14em] text-white uppercase">
-                        {plan.highlightBadge}
-                      </span>
-                    </div>
-                  )}
+            {activePlans.map((plan) => {
+              const categoryShowPrice = data.planShowPriceByCategory?.[activeCategory] !== false
+              const showPlanPrice = Boolean(plan.price?.trim()) && categoryShowPrice && plan.showPrice !== false
 
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span
-                      className={`inline-flex rounded-none px-3 py-1 font-display text-[11px] font-bold tracking-[0.1em] uppercase ${
+              return (
+                <div
+                  key={`${activeCategory}-${plan.name}`}
+                  className={`group relative flex flex-col justify-between rounded-none p-7 transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-1.5 sm:p-8 ${
+                    plan.featured
+                      ? 'surface-dark border-2 border-blue bg-navy text-white shadow-[6px_6px_0_0_#245bdb] hover:border-white hover:shadow-[10px_10px_0_0_#245bdb] sm:shadow-[10px_10px_0_0_#245bdb] sm:hover:shadow-[14px_14px_0_0_#245bdb]'
+                      : 'border-2 border-navy bg-white text-navy hover:border-blue hover:shadow-[8px_8px_0_0_#245bdb]'
+                  }`}
+                >
+                  <div>
+                    {plan.highlightBadge && (
+                      <div className="mb-4">
+                        <span className="inline-flex rounded-none bg-blue px-3 py-1 font-display text-[11px] font-extrabold tracking-[0.14em] text-white uppercase">
+                          {plan.highlightBadge}
+                        </span>
+                      </div>
+                    )}
+
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span
+                        className={`inline-flex rounded-none px-3 py-1 font-display text-[11px] font-bold tracking-[0.1em] uppercase ${
+                          plan.featured
+                            ? plan.highlightBadge
+                              ? 'border border-white/25 bg-white/10 text-eyebrow-light'
+                              : 'bg-blue text-white'
+                            : 'bg-navy text-white'
+                        }`}
+                      >
+                        {plan.cadence}
+                      </span>
+
+                      {plan.techBadge && (
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-none border px-2.5 py-1 text-[11px] font-semibold ${
+                            plan.featured
+                              ? 'border-white/20 bg-white/10 text-white/95'
+                              : 'border-line bg-ice text-navy'
+                          }`}
+                        >
+                          <CustomCodeMark featured={plan.featured} />
+                          <span>{plan.techBadge}</span>
+                        </span>
+                      )}
+                    </div>
+
+                    <h3 className="mt-5 font-display text-2xl font-extrabold tracking-[-0.02em] uppercase">
+                      {plan.name}
+                    </h3>
+                    <p className={`mt-2 text-sm leading-relaxed ${plan.featured ? 'text-white/80' : 'text-slate'}`}>
+                      {plan.summary}
+                    </p>
+
+                    {showPlanPrice && (
+                      <div className="mt-5 border-y border-current/15 py-4">
+                        <p
+                          className={`font-display text-3xl font-extrabold tracking-[-0.03em] tabular-nums sm:text-[34px] ${
+                            plan.featured ? 'text-white' : 'text-blue'
+                          }`}
+                        >
+                          {plan.price}
+                        </p>
+                      </div>
+                    )}
+
+                    <div className={showPlanPrice ? 'mt-5' : 'mt-7 border-t border-current/15 pt-6'}>
+                      {plan.featuresHeading && (
+                        <p
+                          className={`mb-3 font-display text-[11px] font-extrabold tracking-[0.16em] uppercase ${
+                            plan.featured ? 'text-eyebrow-navy' : 'text-blue'
+                          }`}
+                        >
+                          {plan.featuresHeading}
+                        </p>
+                      )}
+
+                      <ul className="space-y-2.5">
+                        {plan.features.map((feat) => (
+                          <li key={feat} className="flex items-start gap-2.5 text-sm leading-snug">
+                            <span
+                              aria-hidden="true"
+                              className={`mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-none text-[10px] font-bold ${
+                                plan.featured ? 'bg-blue text-white' : 'bg-navy text-white'
+                              }`}
+                            >
+                              ✓
+                            </span>
+                            <span className={plan.featured ? 'text-white/90' : 'text-navy'}>{feat}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+
+                  <div className="mt-8 pt-2">
+                    <Link
+                      to={plan.to}
+                      className={`inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-none px-6 py-3.5 font-display text-xs font-bold tracking-[0.14em] uppercase transition-all duration-200 hover:-translate-y-0.5 ${
                         plan.featured
-                          ? plan.highlightBadge
-                            ? 'border border-white/25 bg-white/10 text-eyebrow-light'
-                            : 'bg-blue text-white'
-                          : 'bg-navy text-white'
+                          ? 'bg-blue text-white hover:bg-white hover:text-navy'
+                          : 'border-2 border-navy bg-white text-navy group-hover:border-blue hover:border-blue hover:bg-blue hover:text-white'
                       }`}
                     >
-                      {plan.cadence}
-                    </span>
-
-                    {plan.techBadge && (
-                      <span
-                        className={`inline-flex items-center gap-1.5 rounded-none border px-2.5 py-1 text-[11px] font-semibold ${
-                          plan.featured
-                            ? 'border-white/20 bg-white/10 text-white/95'
-                            : 'border-line bg-ice text-navy'
-                        }`}
-                      >
-                        <WordPressMark featured={plan.featured} />
-                        <span>{plan.techBadge}</span>
-                      </span>
-                    )}
-                  </div>
-
-                  <h3 className="mt-5 font-display text-2xl font-extrabold tracking-[-0.02em] uppercase">
-                    {plan.name}
-                  </h3>
-                  <p className={`mt-2 text-sm leading-relaxed ${plan.featured ? 'text-white/80' : 'text-slate'}`}>
-                    {plan.summary}
-                  </p>
-
-                  {plan.price && (
-                    <div className="mt-5 border-y border-current/15 py-4">
-                      <p
-                        className={`font-display text-3xl font-extrabold tracking-[-0.03em] tabular-nums sm:text-[34px] ${
-                          plan.featured ? 'text-white' : 'text-blue'
-                        }`}
-                      >
-                        {plan.price}
-                      </p>
-                    </div>
-                  )}
-
-                  <div className={plan.price ? 'mt-5' : 'mt-7 border-t border-current/15 pt-6'}>
-                    {plan.featuresHeading && (
-                      <p
-                        className={`mb-3 font-display text-[11px] font-extrabold tracking-[0.16em] uppercase ${
-                          plan.featured ? 'text-eyebrow-navy' : 'text-blue'
-                        }`}
-                      >
-                        {plan.featuresHeading}
-                      </p>
-                    )}
-
-                    <ul className="space-y-2.5">
-                      {plan.features.map((feat) => (
-                        <li key={feat} className="flex items-start gap-2.5 text-sm leading-snug">
-                          <span
-                            aria-hidden="true"
-                            className={`mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-none text-[10px] font-bold ${
-                              plan.featured ? 'bg-blue text-white' : 'bg-navy text-white'
-                            }`}
-                          >
-                            ✓
-                          </span>
-                          <span className={plan.featured ? 'text-white/90' : 'text-navy'}>{feat}</span>
-                        </li>
-                      ))}
-                    </ul>
+                      {t.services.choosePlan} <ArrowIcon />
+                    </Link>
                   </div>
                 </div>
-
-                <div className="mt-8 pt-2">
-                  <Link
-                    to={plan.to}
-                    className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-none px-6 py-3.5 font-display text-xs font-bold tracking-[0.14em] uppercase transition-colors ${
-                      plan.featured
-                        ? 'bg-blue text-white hover:bg-white hover:text-navy'
-                        : 'border-2 border-navy bg-white text-navy hover:bg-navy hover:text-white'
-                    }`}
-                  >
-                    {t.services.choosePlan} <ArrowIcon />
-                  </Link>
-                </div>
-              </div>
-            ))}
+              )
+            })}
           </div>
 
           {activePlanDisclaimer && (

@@ -1,4 +1,5 @@
 import type {
+  ClientLogoItem,
   HomeBriefSectionCopy,
   HomeData,
   HomePillarItem,
@@ -104,6 +105,69 @@ export const HOME_SELECTED_WORK_DEFAULT = {
   title: 'Good work speaks through results.',
 }
 
+/**
+ * Default client logos shown in Admin & Homepage.
+ * The first 8 logos (active: true) match the running client marquee on https://dexsdigital.com/.
+ * The remaining 45 local logos stay ready in Admin (active: false) for one-click activation.
+ */
+export const HOME_CLIENT_LOGOS_DEFAULT: ClientLogoItem[] = [
+  // Active (8) — tampil di running marquee https://dexsdigital.com/
+  { id: 'bahari-outbound', name: 'Bahari Outbound & Event', logoUrl: '/media/clients/bahari-outbound.webp', active: true },
+  { id: 'estetikos', name: 'Estetikos', logoUrl: '/media/clients/estetikos.webp', active: true },
+  { id: 'nsi', name: 'Nadira Sejahtera Indonesia (NSI)', logoUrl: '/media/clients/nsi.webp', active: true },
+  { id: 'ar-rohmat', name: 'Masjid Ar-Rohmat Modernhill', logoUrl: '/media/clients/ar-rohmat.webp', active: true, framed: true },
+  { id: 'naratama', name: 'Naratama', logoUrl: '/media/clients/naratama.webp', active: true },
+  { id: 'mastah-properti', name: 'Mastah Properti', logoUrl: '/media/clients/mastah-properti.webp', active: true },
+  { id: 'dahlia-group', name: 'Dahlia Group', logoUrl: '/media/clients/dahlia-group.webp', active: true },
+  { id: 'agp', name: 'PT Alexandra Garmindo Perkasa (AGP)', logoUrl: '/media/clients/agp.webp', active: true },
+  // Inactive (45) — tersedia di Admin untuk dinyalakan kapan saja
+  { id: 'saudagar-properti', name: 'PT Saudagar Property Syariah', logoUrl: '/media/clients/saudagar-properti.webp', active: false },
+  { id: 'muco', name: 'PT Maju Usaha Kolaborasi (muco)', logoUrl: '/media/clients/muco.webp', active: false },
+  { id: 'baja-sumber-rezeki', name: 'PT Baja Sumber Rezeki', logoUrl: '/media/clients/baja-sumber-rezeki.webp', active: false },
+  { id: 'tasnim-garden', name: 'Tasnim Garden', logoUrl: '/media/clients/tasnim-garden.webp', active: false },
+  { id: 'tiga-cipta-estetika', name: 'PT Tiga Cipta Estetika', logoUrl: '/media/clients/tiga-cipta-estetika.webp', active: false },
+  { id: 'cdi-facility', name: 'CDI Facility Services', logoUrl: '/media/clients/cdi-facility.webp', active: false },
+  { id: 'organik-inti', name: 'PT Organik Inti Indonesia', logoUrl: '/media/clients/organik-inti.webp', active: false },
+  { id: 'punakawan', name: 'Punakawan Build', logoUrl: '/media/clients/punakawan.webp', active: false },
+  { id: 'dinar-multi-gemilang', name: 'PT Dinar Multi Gemilang', logoUrl: '/media/clients/dinar-multi-gemilang.webp', active: false },
+  { id: 'berkah-amanah', name: 'CV Berkah Amanah', logoUrl: '/media/clients/berkah-amanah.webp', active: false },
+  { id: 'pawon-arep', name: 'Pawon Arep', logoUrl: '/media/clients/pawon-arep.webp', active: false },
+  { id: 'talaga-hijau', name: 'Talaga Hijau Cianjur', logoUrl: '/media/clients/talaga-hijau.webp', active: false },
+  { id: 'enzo-room', name: 'Enzo Room', logoUrl: '/media/clients/enzo-room.webp', active: false },
+  { id: 'azkail', name: 'Azkail', logoUrl: '/media/clients/azkail.webp', active: false },
+  { id: 'zona-fried-chicken', name: 'Zona Fried Chicken', logoUrl: '/media/clients/zona-fried-chicken.webp', active: false },
+  { id: 'sa-ta-ra', name: 'Sa Ta Ra', logoUrl: '/media/clients/sa-ta-ra.webp', active: false },
+  { id: 'saudi-rental-mobil', name: 'SRM Saudi Rental Mobil', logoUrl: '/media/clients/saudi-rental-mobil.webp', active: false },
+  { id: 'toko-jaya', name: 'Toko Jaya', logoUrl: '/media/clients/toko-jaya.webp', active: false },
+  { id: 'tripitory', name: 'Tripitory', logoUrl: '/media/clients/tripitory.webp', active: false },
+  { id: 'usman-properties', name: 'Usman Properties', logoUrl: '/media/clients/usman-properties.webp', active: false },
+  { id: 'a-natural-brand', name: 'Organic Brand Partner', logoUrl: '/media/clients/a-natural-brand.webp', active: false },
+  { id: 'babyboo', name: 'Babyboo', logoUrl: '/media/clients/babyboo.webp', active: false },
+  { id: 'karya-verisa', name: 'CV Karya Verisa', logoUrl: '/media/clients/karya-verisa.webp', active: false },
+  { id: 'facilitator-competent', name: 'Facilitator to Competent', logoUrl: '/media/clients/facilitator-competent.webp', active: false },
+  { id: 'wisuda-id', name: 'Wisuda.id', logoUrl: '/media/clients/wisuda-id.webp', active: false },
+  { id: 'kabisa', name: 'Kabisa+', logoUrl: '/media/clients/kabisa.webp', active: false },
+  { id: 'kafidza-hijab', name: 'Kafidza Hijab', logoUrl: '/media/clients/kafidza-hijab.webp', active: false },
+  { id: 'kangen-water', name: 'Kangen Water (Enagic)', logoUrl: '/media/clients/kangen-water.webp', active: false },
+  { id: 'kavling-buah-tin', name: 'Kavling Buah Tin', logoUrl: '/media/clients/kavling-buah-tin.webp', active: false },
+  { id: 'apotek-kawi-jaya', name: 'Apotek Kawi Jaya', logoUrl: '/media/clients/apotek-kawi-jaya.webp', active: false },
+  { id: 'konsen', name: 'Konsen', logoUrl: '/media/clients/konsen.webp', active: false },
+  { id: 'mata-pena-news', name: 'Mata Pena News', logoUrl: '/media/clients/mata-pena-news.webp', active: false },
+  { id: 'mg-gold', name: 'MG', logoUrl: '/media/clients/mg-gold.webp', active: false },
+  { id: 'momo-coffee', name: 'Momo Coffee', logoUrl: '/media/clients/momo-coffee.webp', active: false },
+  { id: 'mahad-abu-bakar', name: "Ma'had Abu Bakar Bogor", logoUrl: '/media/clients/mahad-abu-bakar.webp', active: false },
+  { id: 'utsman-properti', name: 'Utsman Properti Indonesia', logoUrl: '/media/clients/utsman-properti.webp', active: false },
+  { id: 'roti-datoek', name: 'Roti Datoek', logoUrl: '/media/clients/roti-datoek.webp', active: false },
+  { id: 'al-muchtar-cimande', name: 'Yayasan Al-Muchtar Cimande', logoUrl: '/media/clients/al-muchtar-cimande.webp', active: false },
+  { id: 'karamiharjo', name: 'Karamiharjo', logoUrl: '/media/clients/karamiharjo.webp', active: false },
+  { id: 'be-lemonade', name: 'Be Lemonade', logoUrl: '/media/clients/be-lemonade.webp', active: false },
+  { id: 'ernoth-screenprinting', name: 'Ernoth Screenprinting', logoUrl: '/media/clients/ernoth-screenprinting.webp', active: false },
+  { id: 'kampoeng-salaf', name: 'Kampoeng Salaf', logoUrl: '/media/clients/kampoeng-salaf.webp', active: false },
+  { id: 'nazhif', name: 'Nazhif', logoUrl: '/media/clients/nazhif.webp', active: false },
+  { id: 'miniatur-madinah', name: 'Miniatur Madinah Al-Amien', logoUrl: '/media/clients/miniatur-madinah.webp', active: false },
+  { id: 'oh-my-chicken', name: 'OMC! Oh My Chicken!', logoUrl: '/media/clients/oh-my-chicken.webp', active: false },
+]
+
 export const HOME_DATA: HomeData = {
   hero: {
     code: 'DEXS / 001',
@@ -126,6 +190,7 @@ export const HOME_DATA: HomeData = {
     text: 'Without a clear strategy, advertising costs rise while conversions lag. We combine strategy, creative content, web engineering, and data-driven ads into one integrated system that grows quality leads and sales.',
   },
   pillars: HOME_PILLARS_DEFAULT,
+  clientLogos: HOME_CLIENT_LOGOS_DEFAULT,
   testimonials: HOME_TESTIMONIALS_DEFAULT,
   briefSection: HOME_BRIEF_DEFAULT,
   approachHighlights: HOME_APPROACH_HIGHLIGHTS_DEFAULT,
@@ -148,7 +213,7 @@ export const HOME_DATA: HomeData = {
         eyebrow: 'PERFORMANCE MARKETING',
         titleLines: ['Data-driven ads', 'built for sales.'],
         description:
-          'Integrated creative content, short-form video, and performance campaigns engineered to increase leads, reduce ad costs, and scale revenue.',
+          'Targeted paid advertising across Meta Ads, Google Ads, and TikTok Ads engineered to capture demand, lower CPL, and scale measurable sales.',
         linkLabel: 'Explore Performance Marketing',
         to: '/services#performance-marketing',
         variant: 'pale',
@@ -168,23 +233,23 @@ export const HOME_DATA: HomeData = {
       },
       {
         number: '02',
-        title: 'Data-Driven & Tailored Creative.',
+        title: 'Data-Driven & Audience Precision.',
         description:
-          'Market insights paired with creative production, short-form video, and copy tailored to your target audience.',
+          'Market insights paired with accurate conversion tracking, split testing, and bid optimization built for your target buyers.',
       },
       {
         number: '03',
         title: 'Specialist Team & Clear Reporting.',
         description:
-          'Dedicated ads, creative, copy, and web specialists backed by transparent real-time reporting.',
+          'Dedicated paid ads, analytics, and web specialists backed by transparent real-time reporting.',
       },
     ],
   },
   processSteps: [
-    { number: '01', title: 'Audit', description: 'Brand, market & ad funnel evaluation.' },
-    { number: '02', title: 'Strategize', description: 'Positioning, audience & KPI objective setting.' },
-    { number: '03', title: 'Produce & Launch', description: 'Tailored creative, landing build & campaign launch.' },
-    { number: '04', title: 'Scale & Report', description: 'CPL optimization, retargeting & transparent evaluation.' },
+    { number: '01', title: 'Audit', description: 'Market, tracking & ad funnel evaluation.' },
+    { number: '02', title: 'Strategize', description: 'Audience targeting, campaign structure & KPI goals.' },
+    { number: '03', title: 'Launch & Test', description: 'Campaign setup, website launch & split testing.' },
+    { number: '04', title: 'Optimize & Report', description: 'Budget pacing, retargeting & clear evaluation.' },
   ],
 }
 
@@ -200,13 +265,13 @@ export const SERVICES_CONNECTED_GROWTH_DEFAULT: Record<'web' | 'marketing', Serv
     ],
   },
   marketing: {
-    eyebrow: 'INTEGRATED SYSTEM',
-    title: 'Strategy, creative, and performance working together.',
-    text: 'We combine strategy, creative content, and data-driven advertising to increase leads & sales, reduce wasted ad costs, build engagement, and strengthen brand positioning.',
+    eyebrow: 'PAID ACQUISITION SYSTEM',
+    title: 'Targeting, ad setup, and optimization working together.',
+    text: 'We focus purely on paid advertising—combining audience research, conversion tracking, and budget optimization to drive qualified leads and lower ad cost.',
     nodes: [
-      { title: 'STRATEGY', subtitle: 'Market audit & lower CPL plan' },
-      { title: 'CREATIVE', subtitle: 'Tailored copy & short-form video' },
-      { title: 'PERFORMANCE', subtitle: 'High-quality leads & sales' },
+      { title: 'AUDIENCE & TRACKING', subtitle: 'Market research & pixel/GA4 setup' },
+      { title: 'AD EXECUTION', subtitle: 'Structured Meta & Google campaigns' },
+      { title: 'OPTIMIZATION', subtitle: 'Lower CPL & measurable leads' },
     ],
   },
 }
@@ -234,34 +299,34 @@ export const SERVICES_PROCESS_DEFAULT: Record<'web' | 'marketing', ServiceDelive
     {
       number: '04',
       title: 'Handover & Growth',
-      description: 'Visual user manual and analytics setup so your team scales content freely.',
-      tags: ['User Manual', 'Analytics Setup'],
+      description: 'Visual user manual and hosting handover so your team manages pages freely.',
+      tags: ['User Manual', 'Hosting Publish'],
     },
   ],
   marketing: [
     {
       number: '01',
-      title: 'Brand & Market Audit',
-      description: 'Evaluate brand positioning, past ad spend, and conversion leaks before scaling.',
-      tags: ['Brand Audit', 'Market Insights'],
+      title: 'Ad Account & Tracking Audit',
+      description: 'Audit historical ad spend, pixel/CAPI conversion events, and targeting leaks before scaling.',
+      tags: ['Ad Audit', 'Tracking Check'],
     },
     {
       number: '02',
-      title: 'Strategy & Objective Setting',
-      description: 'Define funnel angles and 30–180 day KPI targets across Leads, CPL, and CTR.',
-      tags: ['Funnel Strategy', 'KPI Targets'],
+      title: 'Audience & Offer Targeting',
+      description: 'Structure campaign funnels, search intent keywords, and retargeting pools with clear KPI targets.',
+      tags: ['Audience Research', 'Campaign Structure'],
     },
     {
       number: '03',
-      title: 'Creative & Campaign Launch',
-      description: 'Produce tailored short-form video, trust-building creatives, and structured ad launches.',
-      tags: ['Creative Production', 'Campaign Launch'],
+      title: 'Campaign Launch & Split Testing',
+      description: 'Launch structured Meta Ads, Google Ads, and TikTok Ads with controlled A/B testing across segments.',
+      tags: ['Ad Setup', 'Split Testing'],
     },
     {
       number: '04',
       title: 'Optimize & Report',
-      description: 'Retarget warm audiences, reduce CPL, and deliver clear real-time evaluation.',
-      tags: ['Optimization & Scaling', 'Live Reporting'],
+      description: 'Shift budget to top-converting ad sets, retarget warm audiences, reduce CPL, and deliver live reports.',
+      tags: ['Bid Optimization', 'Live Reporting'],
     },
   ],
 }
@@ -269,7 +334,7 @@ export const SERVICES_PROCESS_DEFAULT: Record<'web' | 'marketing', ServiceDelive
 export const SERVICES_PLAN_HIGHLIGHTS_DEFAULT: Record<'web' | 'marketing', ServicePlanHighlight[]> = {
   web: [
     { title: 'Modern Design', subtitle: 'Professional & responsive layout', icon: 'design' },
-    { title: 'Safe & Stable', subtitle: 'Built on a trusted platform', icon: 'shield' },
+    { title: 'Custom Coded', subtitle: 'Clean, scalable code from LP to ERP', icon: 'shield' },
     { title: 'Optimal Performance', subtitle: 'Fast loading & SEO friendly', icon: 'speed' },
     { title: 'Support', subtitle: 'Ongoing technical support', icon: 'support' },
   ],
@@ -277,7 +342,7 @@ export const SERVICES_PLAN_HIGHLIGHTS_DEFAULT: Record<'web' | 'marketing', Servi
 }
 
 export const SERVICES_PLAN_DISCLAIMER_DEFAULT: Record<'web' | 'marketing', string> = {
-  web: 'Prices already include all services listed above. No hidden additional fees.',
+  web: '',
   marketing: '',
 }
 
@@ -290,7 +355,7 @@ const WEB_SHARED_FEATURES = [
   'WhatsApp Integration',
   'Contact Form',
   'Google Analytics Setup',
-  'Website Management Training',
+  'Website Management User Manual',
   '30-Day Support Warranty',
 ]
 
@@ -301,18 +366,18 @@ export const SERVICES_PLANS_DEFAULT: Record<'web' | 'marketing', ServicePlanItem
       cadence: '3 PAGES',
       summary: 'Ideal for starter businesses',
       price: 'Rp 1.750.000',
-      techBadge: 'WordPress Based',
+      techBadge: 'Custom Coded',
       featuresHeading: 'INCLUDED',
       features: ['3 Pages (Home, About, Contact)', ...WEB_SHARED_FEATURES],
       to: '/contact?service=Web+Development',
     },
     {
       name: 'PLUS',
-      highlightBadge: 'PAKET 3',
+      highlightBadge: 'PAKET 2',
       cadence: '5 PAGES',
       summary: 'Ideal for growing businesses',
       price: 'Rp 2.750.000',
-      techBadge: 'WordPress Based',
+      techBadge: 'Custom Coded',
       featuresHeading: 'INCLUDED',
       features: ['5 Pages (Home, About, Service, Blog, Contact)', ...WEB_SHARED_FEATURES],
       to: '/contact?service=Web+Development',
@@ -323,7 +388,7 @@ export const SERVICES_PLANS_DEFAULT: Record<'web' | 'marketing', ServicePlanItem
       cadence: '7 PAGES',
       summary: 'Ideal for professional businesses',
       price: 'Rp 3.750.000',
-      techBadge: 'WordPress Based',
+      techBadge: 'Custom Coded',
       featuresHeading: 'INCLUDED',
       features: [
         '7 Pages (Home, About, Service, Portfolio, Blog, Testimonials, Contact)',
@@ -335,13 +400,13 @@ export const SERVICES_PLANS_DEFAULT: Record<'web' | 'marketing', ServicePlanItem
   marketing: [
     {
       name: 'Starter',
-      cadence: 'For Emerging Brands · Customizable',
+      cadence: 'For Growing Brands · Customizable',
       summary:
-        'Built for emerging brands establishing structured creative, verified tracking, and initial paid acquisition tailored to your budget.',
+        'Built for businesses starting paid ads with verified tracking, structured audience targeting, and controlled initial ad spend.',
       features: [
-        'Brand, market & tracking audit (Meta/GA4)',
+        'Market, competitor & tracking audit (Meta Pixel/GA4)',
         'Structured Meta Ads or Google Search setup',
-        'Core creative & ad copy angles',
+        'Audience targeting & campaign structure setup',
         'Clear monthly Leads, CPL & CTR report',
       ],
       to: '/contact?service=Performance+Marketing',
@@ -350,11 +415,11 @@ export const SERVICES_PLANS_DEFAULT: Record<'web' | 'marketing', ServicePlanItem
       name: 'Growth',
       cadence: 'Most Popular · Scale Leads & Sales',
       summary:
-        'Designed to scale high-quality leads and sales while cutting wasted ad spend through continuous creative testing.',
+        'Designed to scale high-quality leads and sales while cutting wasted ad spend through continuous bid and targeting optimization.',
       features: [
         'Ad funnel & retargeting optimization',
-        'Educational short-form video & creative testing',
-        'Dedicated offer page alignment',
+        'Split testing across audiences & ad placements',
+        'Campaign alignment with landing offer goals',
         '30–180 day KPI tracking & CPL reduction',
       ],
       to: '/contact?service=Performance+Marketing',
@@ -362,16 +427,16 @@ export const SERVICES_PLANS_DEFAULT: Record<'web' | 'marketing', ServicePlanItem
     },
     {
       name: 'Scale',
-      cadence: 'Full Digital Growth System',
+      cadence: 'Multi-Channel Paid Growth',
       summary:
-        'Complete growth partnership uniting multi-channel ads, specialist creative & copy production, and landing page CRO—customizable to budget.',
+        'Full paid media management uniting Meta Ads, Google Ads, TikTok Ads, and continuous bid optimization—customizable to budget.',
       features: [
-        'Full-funnel creative, ads & web CRO sprints',
-        'Specialist Ads, Creative & Copy team',
-        'Transparent real-time analytics monitoring',
-        'Executive growth reviews & KPI scaling',
+        'Multi-channel paid ads management & optimization',
+        'Dedicated Paid Ads Strategist & Performance Analyst',
+        'Server-side tracking & real-time analytics monitoring',
+        'Executive growth reviews & budget scaling',
       ],
-      to: '/contact?service=Both+Services',
+      to: '/contact?service=Performance+Marketing',
     },
   ],
 }
@@ -385,51 +450,51 @@ export const SERVICES_PORTFOLIO_PROOF_DEFAULT = {
 export const SERVICES_OVERVIEW: ServicesOverviewData = {
   hero: {
     eyebrow: 'OUR SERVICES',
-    title: 'Strategy, Creative & Performance Growth',
-    text: 'Packages are customizable based on your budget requirements—built to drive high-quality leads, sales, and long-term brand growth.',
+    title: 'Strategy, Websites & Paid Acquisition',
+    text: 'Custom-coded websites from landing pages to ERP systems and paid advertising tailored to your business goals and budget.',
   },
   offerings: [
     {
       number: '01',
       eyebrow: 'WEB DEVELOPMENT',
       title: 'Build the digital foundation your business deserves.',
-      description: 'We plan, design, and develop websites that clarify your value, strengthen credibility, and convert qualified leads.',
+      description: 'We engineer custom-coded websites and web applications—from high-converting landing pages to full business systems like ERP—built for speed, clarity, and ownership.',
       linkLabel: 'Explore Web Development',
       to: '/services#web-development',
       features: [
         'Digital strategy & planning',
         'UX and UI design',
-        'Responsive development',
+        'Custom coded (Landing Pages to ERP systems)',
         'Admin Dashboard Integration',
-        'SEO & analytics foundation',
+        'Hosting setup & production publish',
         'Ongoing optimization',
       ],
     },
     {
       number: '02',
       eyebrow: 'PERFORMANCE MARKETING',
-      title: 'Turn strategy and creative into qualified leads.',
-      description: 'We combine strategy, creative content, and data-driven advertising to increase sales, lower CPL, and grow brand equity.',
+      title: 'Turn ad spend into qualified leads and sales.',
+      description: 'We manage data-driven paid advertising across Meta Ads, Google Ads, and TikTok Ads to increase sales, lower CPL, and grow brand reach.',
       linkLabel: 'Explore Performance Marketing',
       to: '/services#performance-marketing',
       features: [
-        'Brand & market audit',
-        'Meta Ads & Google Analytics setup',
-        'Tailored creative & short-form video',
+        'Market & audience targeting research',
+        'Meta Pixel, CAPI & Google Analytics setup',
+        'Meta Ads, Google Search & TikTok Ads setup',
         'Ad funnel & retargeting optimization',
-        'CPL, CTR & conversion optimization',
-        'Transparent real-time reporting',
+        'CPL, CTR & budget pacing optimization',
+        'Transparent real-time ad reporting',
       ],
     },
   ],
   connectedGrowth: {
-    eyebrow: 'INTEGRATED SYSTEM',
-    title: 'Strategy, creative, and performance working together.',
-    text: 'We combine strategy, creative content, and performance marketing into one integrated system to increase leads & sales and reduce ad costs.',
+    eyebrow: 'PAID ACQUISITION SYSTEM',
+    title: 'Targeting, ad setup, and optimization working together.',
+    text: 'We focus purely on performance advertising—combining audience research, conversion tracking, and budget optimization to drive qualified leads and lower ad costs.',
     nodes: [
-      { title: 'STRATEGY', subtitle: 'Market audit & lower CPL plan' },
-      { title: 'CREATIVE', subtitle: 'Tailored copy & short-form video' },
-      { title: 'PERFORMANCE', subtitle: 'High-quality leads & sales' },
+      { title: 'AUDIENCE & TRACKING', subtitle: 'Market research & pixel/GA4 setup' },
+      { title: 'AD EXECUTION', subtitle: 'Structured Meta & Google campaigns' },
+      { title: 'OPTIMIZATION', subtitle: 'Lower CPL & measurable leads' },
     ],
   },
   connectedGrowthByCategory: SERVICES_CONNECTED_GROWTH_DEFAULT,
@@ -437,6 +502,7 @@ export const SERVICES_OVERVIEW: ServicesOverviewData = {
   plansByCategory: SERVICES_PLANS_DEFAULT,
   planHighlightsByCategory: SERVICES_PLAN_HIGHLIGHTS_DEFAULT,
   planDisclaimerByCategory: SERVICES_PLAN_DISCLAIMER_DEFAULT,
+  planShowPriceByCategory: { web: true, marketing: true },
   portfolioProof: SERVICES_PORTFOLIO_PROOF_DEFAULT,
   ctaTitle: "Let's design a smarter path to growth.",
 }

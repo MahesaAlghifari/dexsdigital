@@ -245,16 +245,51 @@ export function getVolcanicBackdropMetaFontPx(canvasWidth: number): number {
   return Math.max(8, Math.round(canvasWidth * 0.0118))
 }
 
+let cachedBackdropMeasureCtx: CanvasRenderingContext2D | null | undefined
+
 /**
  * Computes proportional Manrope display font size in px for a given canvas width
  * so 1..12 uppercase characters always fit cleanly behind the volcanic laptop lid.
  */
 export function getVolcanicBackdropFontPx(textLength: number, canvasWidth: number): number {
   const len = Math.max(1, Math.min(BACKDROP_TEXT_MAX_LENGTH, Math.floor(textLength)))
-  if (len <= 5) return Math.round(canvasWidth * 0.215)
-  if (len === 6) return Math.round(canvasWidth * 0.195)
-  const scale = Math.min(0.195, 1.12 / (len * 0.94))
+  if (len <= 5) return Math.round(canvasWidth * 0.21)
+  if (len === 6) return Math.round(canvasWidth * 0.175)
+  const scale = Math.min(0.175, 0.96 / (len * 0.94))
   return Math.round(canvasWidth * scale)
+}
+
+/**
+ * Measures real glyph width (including tracking-[0.04em]) so wide strings like
+ * "MAHESA" or "WWWWWW" never clip horizontally against the 1670px stage edges.
+ */
+export function measureVolcanicBackdropFontPx(rawText: string, canvasWidth: number): number {
+  const clean = sanitizeBackdropText(rawText)
+  if (!clean) return 0
+  let fontPx = getVolcanicBackdropFontPx(clean.length, canvasWidth)
+  const maxWidth = canvasWidth * 0.88
+
+  if (typeof document !== 'undefined') {
+    if (cachedBackdropMeasureCtx === undefined) {
+      try {
+        cachedBackdropMeasureCtx = document.createElement('canvas').getContext('2d')
+      } catch {
+        cachedBackdropMeasureCtx = null
+      }
+    }
+    const ctx = cachedBackdropMeasureCtx
+    if (ctx) {
+      ctx.font = `800 ${fontPx}px "Manrope", system-ui, sans-serif`
+      const glyphsWidth = ctx.measureText(clean).width
+      const trackingWidth = Math.max(0, clean.length - 1) * fontPx * 0.04
+      const totalWidth = glyphsWidth + trackingWidth
+      if (totalWidth > maxWidth && totalWidth > 0) {
+        fontPx = Math.floor(fontPx * (maxWidth / totalWidth))
+      }
+    }
+  }
+
+  return fontPx
 }
 
 /** Inverts a row-major 3x3 matrix for backward pixel-level canvas texture mapping. */

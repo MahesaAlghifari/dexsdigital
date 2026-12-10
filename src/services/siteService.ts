@@ -1,6 +1,11 @@
 import { ABOUT_DATA } from '@/data/about'
 import { CONTACT_DATA } from '@/data/contact'
-import { HOME_DATA, HOME_PILLARS_DEFAULT, SERVICES_OVERVIEW } from '@/data/services'
+import {
+  HOME_CLIENT_LOGOS_DEFAULT,
+  HOME_DATA,
+  HOME_PILLARS_DEFAULT,
+  SERVICES_OVERVIEW,
+} from '@/data/services'
 import { SITE_SETTINGS } from '@/data/site'
 import { hasSupabase, supabase } from '@/lib/supabase'
 import type {
@@ -16,6 +21,7 @@ import {
   normalizeAboutCapabilities,
   normalizeAboutPhilosophy,
   normalizeAboutTeamMembers,
+  normalizeClientLogos,
   normalizeHomeAboutBanner,
   normalizeHomePillars,
   normalizeServicesData,
@@ -84,6 +90,7 @@ export async function getHomeData(): Promise<HomeData> {
   return {
     ...data,
     pillars: normalizeHomePillars(data.pillars, HOME_PILLARS_DEFAULT),
+    clientLogos: normalizeClientLogos(data.clientLogos, HOME_CLIENT_LOGOS_DEFAULT),
     testimonials: [normalizeHomeAboutBanner(data.testimonials)],
   }
 }
@@ -106,11 +113,14 @@ export async function getAboutData(): Promise<AboutData> {
 export async function getContactData(): Promise<ContactData> {
   const data = await getPageContent('contact', CONTACT_DATA)
   const rawEmail = data.side?.email?.trim().toLowerCase()
+  const rawOptions = Array.isArray(data.serviceOptions) ? data.serviceOptions : CONTACT_DATA.serviceOptions
+  const filteredOptions = rawOptions.filter((opt) => opt.trim().toLowerCase() !== 'both services')
   return {
     ...data,
     side: {
       ...data.side,
       email: !rawEmail || rawEmail === 'hello@dexsdigital.com' ? OFFICIAL_CONTACT_EMAIL : data.side.email,
     },
+    serviceOptions: filteredOptions.length > 0 ? filteredOptions : CONTACT_DATA.serviceOptions,
   }
 }

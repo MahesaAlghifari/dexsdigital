@@ -1,7 +1,7 @@
 import { Link, useLoaderData } from 'react-router'
 import { useCopyFeedback } from '@/hooks/useCopyFeedback'
 import { usePageMeta } from '@/hooks/usePageMeta'
-import { localizeInsightDetail, localizeReadTimeLabel, useLanguage } from '@/i18n'
+import { localizeInsightCategory, localizeInsightDetail, localizeReadTimeLabel, useLanguage } from '@/i18n'
 import type { InsightDetail } from '@/types'
 import { getAuthorInitials, resolveReadTime } from '@/utils/insightMeta'
 import { resolveMediaUrl } from '@/utils/mediaUrl'
@@ -35,7 +35,6 @@ export default function InsightDetailPage() {
   )
   const headingBlocks = article.bodyBlocks.filter((block) => block.type === 'heading')
   const shareUrl = typeof window !== 'undefined' ? window.location.href : ''
-  const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(`${t.insights.shareWhatsappPrefix} "${article.title}"${shareUrl ? ` — ${shareUrl}` : ''}`)}`
 
   return (
     <>
@@ -61,7 +60,7 @@ export default function InsightDetailPage() {
 
           <div className="mt-6 flex flex-wrap items-center gap-2.5">
             <span className="rounded-none bg-blue px-3.5 py-1 text-[11px] font-semibold text-white">
-              {article.category}
+              {localizeInsightCategory(article.category, lang)}
             </span>
             <span className="rounded-none bg-white/12 px-3.5 py-1 text-[11px] font-semibold text-white">
               {readTime}
@@ -95,14 +94,6 @@ export default function InsightDetailPage() {
               >
                 {copied ? t.insights.linkCopied : t.insights.copyLink}
               </button>
-              <a
-                href={whatsappShareUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-10 items-center gap-2 rounded-none bg-[#25D366] px-4 text-xs font-semibold text-white transition hover:bg-[#1fb857]"
-              >
-                {t.insights.shareWhatsapp}
-              </a>
               <span className="sr-only" aria-live="polite">
                 {copied ? t.insights.linkCopiedAria : ''}
               </span>
@@ -126,7 +117,7 @@ export default function InsightDetailPage() {
 
       <section className="shell max-w-[820px] py-14 sm:py-20">
         {headingBlocks.length >= 2 && (
-          <nav aria-label="In this article" className="mb-12 rounded-none bg-ice p-4 sm:p-5">
+          <nav aria-label={t.insights.inThisArticle} className="mb-12 rounded-none bg-ice p-4 sm:p-5">
             <span className="block text-[11px] font-semibold tracking-[0.14em] text-blue uppercase">
               {t.insights.inThisArticle}
             </span>

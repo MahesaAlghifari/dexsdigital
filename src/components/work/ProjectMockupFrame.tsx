@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import graphiteLaptopBg from '@/assets/mockups/graphite-laptop.webp'
 import neonTabletHandsMask from '@/assets/mockups/neon-tablet-hands.webp'
 import neonTabletBg from '@/assets/mockups/neon-tablet.webp'
@@ -9,8 +9,8 @@ import type { MockupFitMode, ProjectMockupStyle } from '@/types'
 import {
   computeHomographyMatrix3d,
   getPerspectiveSourceSize,
-  getVolcanicBackdropFontPx,
   getVolcanicBackdropMetaFontPx,
+  measureVolcanicBackdropFontPx,
   PERSPECTIVE_MOCKUP_SPECS,
   type PerspectiveMockupKey,
   type Quad2D,
@@ -108,7 +108,24 @@ function PerspectiveMockupStage({
   const media = PERSPECTIVE_MEDIA[mockupKey]
   const { width: srcWidth, height: srcHeight } = getPerspectiveSourceSize(spec)
   const stageRef = useRef<HTMLDivElement>(null)
-  const [stageScale, setStageScale] = useState(0)
+  const [stageLayout, setStageLayout] = useState<{ scale: number; visibleWidth: number }>({
+    scale: 0,
+    visibleWidth: spec.width,
+  })
+  const stageScale = stageLayout.scale
+  const [fontReadyTick, setFontReadyTick] = useState(0)
+
+  useEffect(() => {
+    let active = true
+    document.fonts?.ready
+      .then(() => {
+        if (active) setFontReadyTick((n) => n + 1)
+      })
+      .catch(() => undefined)
+    return () => {
+      active = false
+    }
+  }, [])
 
   useLayoutEffect(() => {
     const el = stageRef.current
@@ -118,7 +135,9 @@ function PerspectiveMockupStage({
       const w = measuredW && measuredW > 0 ? measuredW : el.clientWidth
       const h = measuredH && measuredH > 0 ? measuredH : el.clientHeight
       if (w > 0 && h > 0) {
-        setStageScale(Math.max(w / spec.width, h / spec.height))
+        const nextScale = Math.max(w / spec.width, h / spec.height)
+        const visibleW = Math.min(spec.width, w / nextScale)
+        setStageLayout({ scale: nextScale, visibleWidth: visibleW })
       }
     }
     updateScale()
@@ -152,9 +171,12 @@ function PerspectiveMockupStage({
   const cleanBackdropText = isVolcanic ? sanitizeBackdropText(backdropText) : ''
   const cleanMetaLeft = isVolcanic ? sanitizeBackdropMeta(backdropMetaLeft) : ''
   const cleanMetaRight = isVolcanic ? sanitizeBackdropMeta(backdropMetaRight) : ''
-  const backdropFontPx = cleanBackdropText
-    ? Math.max(12, Math.round(getVolcanicBackdropFontPx(cleanBackdropText.length, spec.width) * stageScale))
-    : 0
+  const backdropFontPx = useMemo(() => {
+    if (!cleanBackdropText || stageScale <= 0) return 0
+    void fontReadyTick
+    const fitWidth = Math.max(240, stageLayout.visibleWidth)
+    return Math.max(12, Math.floor(measureVolcanicBackdropFontPx(cleanBackdropText, fitWidth) * stageScale))
+  }, [cleanBackdropText, stageLayout.visibleWidth, stageScale, fontReadyTick])
   const metaFontPx = Math.max(7, Math.round(getVolcanicBackdropMetaFontPx(spec.width) * stageScale))
   const coverW = stageScale > 0 ? spec.width * stageScale : undefined
   const coverH = stageScale > 0 ? spec.height * stageScale : undefined
@@ -212,7 +234,7 @@ function PerspectiveMockupStage({
         {stageScale > 0 && cleanBackdropText && backdropFontPx > 0 && (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 z-[1] max-w-[92%] -translate-x-1/2 select-none whitespace-nowrap text-center font-display font-extrabold leading-[0.92] tracking-[0.04em] uppercase"
+            className="pointer-events-none absolute left-1/2 z-[1] -translate-x-1/2 select-none whitespace-nowrap text-center font-display font-extrabold leading-[0.92] tracking-[0.04em] uppercase"
             style={{
               top: '7.0%',
               fontSize: `${backdropFontPx}px`,

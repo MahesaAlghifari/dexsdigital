@@ -46,7 +46,7 @@ export default function HomePage() {
         className="scroll-mt-20 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col lg:snap-start"
       >
         <MarqueeTicker leadText={t.home.marqueeClientsLead} accentText={t.home.marqueeClientsAccent} />
-        <HomeLogosGrid />
+        <HomeLogosGrid logos={home.clientLogos} />
       </section>
 
       {selected.length > 0 && (

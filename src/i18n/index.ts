@@ -9,6 +9,8 @@ export {
   localizeContactData,
   localizeHomeData,
   localizeInsightArticle,
+  localizeInsightCategory,
+  localizeInsightDate,
   localizeInsightDetail,
   localizeProject,
   localizeProjectDetail,

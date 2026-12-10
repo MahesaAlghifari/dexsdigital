@@ -46,20 +46,26 @@ export default function AboutPage() {
   const [email, setEmail] = useState('')
   const [details, setDetails] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const [formError, setFormError] = useState<string | null>(null)
-  const [formSuccess, setFormSuccess] = useState<string | null>(null)
+  const [errorKey, setErrorKey] = useState<'validation' | 'submit' | null>(null)
+  const [successName, setSuccessName] = useState<string | null>(null)
+
+  const formError =
+    errorKey === 'validation' ? t.about.errorValidation : errorKey === 'submit' ? t.about.errorSubmit : null
+  const formSuccess = successName
+    ? `${t.about.successPrefix} ${successName}. ${t.about.successBodyPrefix} ${siteSettings.responseTimeText.toLowerCase()}`
+    : null
 
   async function handleQuickInquiry(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setFormError(null)
-    setFormSuccess(null)
+    setErrorKey(null)
+    setSuccessName(null)
 
     const cleanName = name.trim()
     const cleanEmail = email.trim()
     const cleanDetails = details.trim()
 
     if (!cleanName || !cleanEmail || !EMAIL_RE.test(cleanEmail) || !service) {
-      setFormError(t.about.errorValidation)
+      setErrorKey('validation')
       return
     }
 
@@ -73,7 +79,7 @@ export default function AboutPage() {
         service,
         details: cleanDetails || 'Requested direct consultation from About page.',
       })
-      setFormSuccess(`${t.about.successPrefix} ${cleanName}. ${t.about.successBodyPrefix} ${siteSettings.responseTimeText.toLowerCase()}`)
+      setSuccessName(cleanName)
       setService('')
       setName('')
       setPhone('')
@@ -81,7 +87,7 @@ export default function AboutPage() {
       setEmail('')
       setDetails('')
     } catch {
-      setFormError(t.about.errorSubmit)
+      setErrorKey('submit')
     } finally {
       setSubmitting(false)
     }

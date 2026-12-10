@@ -29,7 +29,7 @@ export function ProjectCard({ project: rawProject, large = false }: { project: P
           </h3>
 
           <p className="font-display text-xs font-extrabold tracking-[0.1em] text-navy uppercase">
-            {project.category}
+            {t.work.filterLabels[project.category] ?? project.category}
           </p>
 
           <p className="line-clamp-3 text-sm leading-relaxed text-slate">{project.overview}</p>

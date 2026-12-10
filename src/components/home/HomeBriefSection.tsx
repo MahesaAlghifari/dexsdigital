@@ -13,17 +13,21 @@ export function HomeBriefSection({ copy }: { copy?: HomeBriefSectionCopy }) {
   const c = copy?.heading ? copy : HOME_BRIEF_DEFAULT
   const [email, setEmail] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const [errorMsg, setErrorMsg] = useState<string | null>(null)
-  const [successMsg, setSuccessMsg] = useState<string | null>(null)
+  const [errorKey, setErrorKey] = useState<'invalid' | 'failed' | null>(null)
+  const [subscribed, setSubscribed] = useState(false)
+
+  const errorMsg =
+    errorKey === 'invalid' ? t.home.briefErrorInvalid : errorKey === 'failed' ? t.home.briefErrorFailed : null
+  const successMsg = subscribed ? t.home.briefSuccess : null
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setErrorMsg(null)
-    setSuccessMsg(null)
+    setErrorKey(null)
+    setSubscribed(false)
 
     const cleanEmail = email.trim()
     if (!cleanEmail || !EMAIL_RE.test(cleanEmail)) {
-      setErrorMsg(t.home.briefErrorInvalid)
+      setErrorKey('invalid')
       return
     }
 
@@ -36,10 +40,10 @@ export function HomeBriefSection({ copy }: { copy?: HomeBriefSectionCopy }) {
         service: 'Digital Brief',
         details: 'Subscribed via Homepage Digital Brief form.',
       })
-      setSuccessMsg(t.home.briefSuccess)
+      setSubscribed(true)
       setEmail('')
     } catch {
-      setErrorMsg(t.home.briefErrorFailed)
+      setErrorKey('failed')
     } finally {
       setSubmitting(false)
     }
@@ -203,7 +207,7 @@ export function HomeBriefSection({ copy }: { copy?: HomeBriefSectionCopy }) {
                   value={email}
                   onChange={(e) => {
                     setEmail(e.target.value)
-                    if (errorMsg) setErrorMsg(null)
+                    if (errorKey) setErrorKey(null)
                   }}
                   placeholder={c.emailPlaceholder}
                   autoComplete="email"

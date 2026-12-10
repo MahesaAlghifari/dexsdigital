@@ -26,7 +26,7 @@ export function CustomCursor() {
   const visibleRef = useRef(false)
 
   useEffect(() => {
-    const mq = window.matchMedia('(hover: hover) and (pointer: fine)')
+    const mq = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 768px)')
     const sync = () => setEnabled(mq.matches && !prefersReducedMotion)
     sync()
     mq.addEventListener('change', sync)
@@ -91,8 +91,16 @@ export function CustomCursor() {
       resolveState(event.target)
     }
 
-    const onMouseDown = () => setPressed(true)
-    const onMouseUp = () => setPressed(false)
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') {
+        visibleRef.current = false
+        setVisible(false)
+        setPressed(false)
+        return
+      }
+      setPressed(true)
+    }
+    const onPointerUp = () => setPressed(false)
     const onLeaveWindow = () => {
       visibleRef.current = false
       setVisible(false)
@@ -112,8 +120,8 @@ export function CustomCursor() {
 
     rafId.current = window.requestAnimationFrame(tick)
     window.addEventListener('pointermove', onPointerMove, { passive: true })
-    window.addEventListener('mousedown', onMouseDown, { passive: true })
-    window.addEventListener('mouseup', onMouseUp, { passive: true })
+    window.addEventListener('pointerdown', onPointerDown, { passive: true })
+    window.addEventListener('pointerup', onPointerUp, { passive: true })
     document.addEventListener('mouseleave', onLeaveWindow)
     window.addEventListener('blur', onLeaveWindow)
 
@@ -121,8 +129,8 @@ export function CustomCursor() {
       document.documentElement.classList.remove('has-custom-cursor')
       if (rafId.current !== null) window.cancelAnimationFrame(rafId.current)
       window.removeEventListener('pointermove', onPointerMove)
-      window.removeEventListener('mousedown', onMouseDown)
-      window.removeEventListener('mouseup', onMouseUp)
+      window.removeEventListener('pointerdown', onPointerDown)
+      window.removeEventListener('pointerup', onPointerUp)
       document.removeEventListener('mouseleave', onLeaveWindow)
       window.removeEventListener('blur', onLeaveWindow)
     }

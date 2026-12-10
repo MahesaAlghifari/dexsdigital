@@ -81,7 +81,7 @@ export function ProjectGallery({
                 lastOpenedIndexRef.current = i
                 setActiveIndex(i)
               }}
-              aria-label={`Open ${projectName} image ${i + 1}${img.caption ? `: ${img.caption}` : ''}`}
+              aria-label={`${t.caseStudy.enlargePrefix} ${projectName} ${t.caseStudy.imageWord} ${i + 1}${img.caption ? `: ${img.caption}` : ''}`}
               className={`group block min-h-11 text-left ${spanFull ? 'md:col-span-full' : ''}`}
             >
               <div
@@ -126,7 +126,7 @@ export function ProjectGallery({
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={`${projectName} image preview`}
+          aria-label={`${projectName} ${t.caseStudy.imagePreviewSuffix}`}
           onClick={(e) => {
             if (e.target === e.currentTarget) closeModal()
           }}
@@ -141,7 +141,7 @@ export function ProjectGallery({
               ref={closeBtnRef}
               type="button"
               onClick={closeModal}
-              aria-label="Close image preview"
+              aria-label={t.caseStudy.closeImagePreviewAria}
               className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-none bg-white px-5 text-xs font-semibold text-navy transition hover:bg-soft"
             >
               {t.caseStudy.lightboxClose}
@@ -156,14 +156,14 @@ export function ProjectGallery({
           >
             <img
               src={resolveMediaUrl(activeImage.url)}
-              alt={activeImage.caption || `${projectName} preview ${activeIndex + 1}`}
+              alt={activeImage.caption || `${projectName} ${t.caseStudy.imagePreviewSuffix} ${activeIndex + 1}`}
               className="max-h-[76vh] max-w-full object-contain"
             />
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/20 pt-4">
             <p className="max-w-2xl text-xs leading-relaxed text-white/90 sm:text-sm">
-              {activeImage.caption || `${projectName} — Screen ${String(activeIndex + 1).padStart(2, '0')}`}
+              {activeImage.caption || `${projectName} — ${t.caseStudy.screenWord} ${String(activeIndex + 1).padStart(2, '0')}`}
             </p>
 
             {images.length > 1 && (

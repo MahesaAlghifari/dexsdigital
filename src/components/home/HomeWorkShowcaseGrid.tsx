@@ -8,7 +8,7 @@ import type { Project } from '@/types'
 
 function getCompactBadgeLabel(project: Project): string {
   const raw = (project.clientName || project.industry || '').trim()
-  return raw.replace(/\s*\(Internal Product\)\s*/i, '').trim() || project.industry
+  return raw.replace(/\s*\((Internal Product|Produk Internal)\)\s*/i, '').trim() || project.industry
 }
 
 function ProjectMediaFrame({
@@ -20,11 +20,12 @@ function ProjectMediaFrame({
   inView: boolean
   delayMs: number
 }) {
+  const { t } = useLanguage()
   return (
     <Link
       to={`/work/${project.slug}`}
       data-cursor="view"
-      aria-label={`View ${project.name} case study`}
+      aria-label={`${t.work.viewCaseStudyPrefix}${project.name}${t.work.viewCaseStudySuffix}`}
       className="block aspect-[16/10] w-full overflow-hidden rounded-none bg-ice"
     >
       <div
@@ -117,7 +118,7 @@ export function HomeWorkShowcaseGrid({ projects }: { projects: Project[] }) {
                   </h3>
 
                   <p className="font-display text-xs font-extrabold tracking-[0.1em] text-navy uppercase">
-                    {singleProject.category}
+                    {t.work.filterLabels[singleProject.category] ?? singleProject.category}
                   </p>
                 </div>
 
@@ -190,7 +191,7 @@ export function HomeWorkShowcaseGrid({ projects }: { projects: Project[] }) {
                         </h3>
 
                         <p className="font-display text-xs font-extrabold tracking-[0.1em] text-navy uppercase">
-                          {project.category}
+                          {t.work.filterLabels[project.category] ?? project.category}
                         </p>
 
                         <p className="line-clamp-1 text-[11px] font-medium tracking-[0.06em] text-slate uppercase">

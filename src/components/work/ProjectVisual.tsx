@@ -4,7 +4,7 @@ import { ProjectMockupFrame } from './ProjectMockupFrame'
 export function ProjectVisual({ project, large = false }: { project: Project; large?: boolean }) {
   if (project.coverImageUrl) {
     return (
-      <div className={`project-visual ${project.tone} ${large ? 'large' : ''} !p-0`}>
+      <div className={`project-visual ${project.tone} ${large ? 'large' : ''} !h-auto aspect-[16/10] w-full !p-0`}>
         <ProjectMockupFrame
           imageUrl={project.coverImageUrl}
           alt={project.name}

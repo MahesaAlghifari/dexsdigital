@@ -72,7 +72,7 @@ function StageImageGrid({
             key={`${img.url}-${idx}`}
             type="button"
             onClick={() => onSelect(frameId)}
-            aria-label={`Enlarge ${sectionTitle} image ${idx + 1}${img.caption ? `: ${img.caption}` : ''}`}
+            aria-label={`${t.caseStudy.enlargePrefix} ${sectionTitle} ${t.caseStudy.imageWord} ${idx + 1}${img.caption ? `: ${img.caption}` : ''}`}
             className={`group flex w-full flex-col overflow-hidden rounded-none bg-ice text-left transition hover:-translate-y-0.5 ${
               isWide
                 ? `min-h-[230px] sm:aspect-[16/9] sm:min-h-0 ${count === 3 ? 'md:col-span-2' : ''}`
@@ -224,7 +224,7 @@ export default function CaseStudyPage() {
   const overviewHeading = project.overviewTitle?.trim() || project.name
   const overviewRightText =
     overviewHeading.toLowerCase() === project.overview.trim().toLowerCase()
-      ? `Built for ${project.industry.toLowerCase()} — ${project.services}.`
+      ? `${t.caseStudy.builtForPrefix} ${project.industry.toLowerCase()} — ${project.services}.`
       : project.overview
 
   const overviewVisualUrl = project.overviewImageUrl?.trim() || project.coverImageUrl?.trim() || null
@@ -377,8 +377,8 @@ export default function CaseStudyPage() {
             <div>
               <span className="inline-flex rounded-none bg-white/10 px-4 py-1.5 text-xs font-medium tracking-[0.12em] text-eyebrow-light">
                 {project.isFictional
-                  ? `${project.category.toUpperCase()} / ${t.caseStudy.conceptShowcase}`
-                  : project.category.toUpperCase()}
+                  ? `${(t.work.filterLabels[project.category] ?? project.category).toUpperCase()} / ${t.caseStudy.conceptShowcase}`
+                  : (t.work.filterLabels[project.category] ?? project.category).toUpperCase()}
               </span>
             </div>
 
@@ -481,7 +481,7 @@ export default function CaseStudyPage() {
           <button
             type="button"
             onClick={() => openLightboxById('overview-hero')}
-            aria-label={`Enlarge ${project.name} overview visual`}
+            aria-label={`${t.caseStudy.enlargePrefix} ${project.name} ${t.caseStudy.overviewVisualSuffix}`}
             className="group relative block aspect-[16/9] w-full overflow-hidden rounded-none bg-ice text-left shadow-[0_20px_50px_-24px_rgba(17,24,39,0.18)]"
           >
             <ProjectMockupFrame

@@ -1,7 +1,6 @@
 import type { CaseStudySection, Project, ProjectCategory } from '@/types'
 
-export const WORK_FILTERS: Array<'All Projects' | ProjectCategory> = [
-  'All Projects',
+export const WORK_FILTERS: ProjectCategory[] = [
   'Web Development',
   'Performance Marketing',
   'Digital Experience',

@@ -18,16 +18,16 @@ export default function WorkPage() {
   const rawProjects = useLoaderData() as Project[]
   const projects = rawProjects.map((item) => localizeProject(item, lang))
   const [searchParams, setSearchParams] = useSearchParams()
-  const rawCategory = searchParams.get('category') ?? 'All Projects'
+  const rawCategory = searchParams.get('category') ?? ''
   const visibleFilters = WORK_FILTERS.filter(
     (item) =>
       item !== 'Digital Experience' ||
       projects.some((p) => p.category === 'Digital Experience') ||
       rawCategory === 'Digital Experience',
   )
-  const activeFilter = (visibleFilters as string[]).includes(rawCategory) ? rawCategory : 'All Projects'
+  const activeFilter = (visibleFilters as string[]).includes(rawCategory) ? rawCategory : null
 
-  const visible = activeFilter === 'All Projects' ? projects : projects.filter((p) => p.category === activeFilter)
+  const visible = activeFilter ? projects.filter((p) => p.category === activeFilter) : projects
   const navigation = useNavigation()
   const resultsRef = useRef<HTMLElement>(null)
   const pendingScrollRef = useRef(false)
@@ -47,7 +47,7 @@ export default function WorkPage() {
 
   function selectFilter(next: string) {
     pendingScrollRef.current = true
-    if (next === 'All Projects') {
+    if (next === activeFilter) {
       setSearchParams({}, { preventScrollReset: true })
     } else {
       setSearchParams({ category: next }, { preventScrollReset: true })
@@ -125,16 +125,9 @@ export default function WorkPage() {
                 <div className="my-12 rounded-none border-2 border-navy bg-ice p-10 text-center">
                   <p className="text-sm text-slate">
                     {t.work.emptyCategoryPrefix}
-                    {t.work.filterLabels[activeFilter] ?? activeFilter}
+                    {activeFilter ? (t.work.filterLabels[activeFilter] ?? activeFilter) : ''}
                     {t.work.emptyCategorySuffix}
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => selectFilter('All Projects')}
-                    className="mt-5 inline-flex min-h-11 items-center rounded-none bg-blue px-6 font-display text-xs font-bold tracking-[0.14em] text-white uppercase transition-colors hover:bg-navy"
-                  >
-                    {t.work.showAllProjects}
-                  </button>
                 </div>
               ) : visible.length === 1 ? (
                 (() => {
@@ -143,7 +136,7 @@ export default function WorkPage() {
                     <article className="mt-10 grid grid-cols-1 items-center gap-7 border-2 border-navy bg-ice/40 p-5 sm:gap-9 sm:p-8 lg:mt-12 lg:grid-cols-[1.25fr_1fr] lg:gap-10">
                       <Link
                         to={`/work/${project.slug}`}
-                        aria-label={`View ${project.name} case study`}
+                        aria-label={`${t.work.viewCaseStudyPrefix}${project.name}${t.work.viewCaseStudySuffix}`}
                         className="group block overflow-hidden rounded-none"
                       >
                         <ProjectVisual project={project} large />
@@ -163,7 +156,7 @@ export default function WorkPage() {
                             </Link>
                           </h2>
                           <p className="font-display text-xs font-extrabold tracking-[0.1em] text-navy uppercase">
-                            {project.category}
+                            {t.work.filterLabels[project.category] ?? project.category}
                           </p>
                         </div>
 

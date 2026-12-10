@@ -4,6 +4,7 @@ import { ABOUT_DATA, ABOUT_TEAM_DEFAULT } from '@/data/about'
 import { CONTACT_DATA } from '@/data/contact'
 import {
   HOME_BRIEF_DEFAULT,
+  HOME_CLIENT_LOGOS_DEFAULT,
   HOME_DATA,
   HOME_PILLARS_DEFAULT,
   SERVICES_CONNECTED_GROWTH_DEFAULT,
@@ -18,12 +19,14 @@ import { listPageContents, savePageContent } from '@/services/adminService'
 import {
   normalizeAboutPhilosophy,
   normalizeAboutTeamMembers,
+  normalizeClientLogos,
   normalizeHomeAboutBanner,
   normalizeServicesData,
 } from '@/utils/contentNormalization'
 import type {
   AboutData,
   AboutTeamMember,
+  ClientLogoItem,
   ContactData,
   HomeBriefSectionCopy,
   HomeData,
@@ -33,6 +36,7 @@ import type {
 } from '@/types'
 import { resolveMediaUrl } from '@/utils/mediaUrl'
 import { ArrowIcon } from '@/components/ui/ArrowIcon'
+import { ClientLogosEditorSection } from '@/components/admin/ClientLogosEditorSection'
 import {
   ADMIN_CARD_CLASS,
   ADMIN_INPUT_CLASS,
@@ -47,7 +51,7 @@ import {
 } from '@/components/admin/AdminUi'
 
 const PAGE_TABS: Array<{ slug: PageContentSlug; label: string; publicPath: string; description: string }> = [
-  { slug: 'home', label: 'Home', publicPath: '/', description: 'Showreel hero, statement banner, capability pillars, testimonials & Digital Brief' },
+  { slug: 'home', label: 'Home', publicPath: '/', description: 'Showreel hero, statement banner, capability pillars, About Dexs, Logo Klien & Digital Brief' },
   { slug: 'services', label: 'Services', publicPath: '/services', description: 'Offerings, delivery process & connected growth' },
   { slug: 'about', label: 'About', publicPath: '/about', description: 'Studio identity, mission, philosophy & capabilities' },
   { slug: 'contact', label: 'Contact', publicPath: '/contact', description: 'Contact hero, sidebar info & inquiry dropdown options' },
@@ -340,6 +344,19 @@ function ReadOnlyServicesDetail({ data: rawData }: { data: ServicesOverviewData 
       </DetailSectionCard>
 
       <DetailSectionCard badge="05 · View Plan" title="Engagement Plan Cards">
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
+              data.planShowPriceByCategory?.[cat] !== false
+                ? 'bg-emerald-50 text-emerald-700'
+                : 'bg-ice text-slate'
+            }`}
+          >
+            {data.planShowPriceByCategory?.[cat] !== false
+              ? 'Harga Paket: Tampil di Website'
+              : 'Harga Paket: Disembunyikan'}
+          </span>
+        </div>
         {planHighlights.length > 0 && (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {planHighlights.map((hl) => (
@@ -367,7 +384,16 @@ function ReadOnlyServicesDetail({ data: rawData }: { data: ServicesOverviewData 
                 </div>
               </div>
               <h3 className="font-display text-base font-bold text-navy">{plan.name}</h3>
-              {plan.price && <p className="font-display text-lg font-extrabold text-blue">{plan.price}</p>}
+              {plan.price && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="font-display text-lg font-extrabold text-blue">{plan.price}</p>
+                  {(data.planShowPriceByCategory?.[cat] === false || plan.showPrice === false) && (
+                    <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-slate">
+                      Disembunyikan di Web
+                    </span>
+                  )}
+                </div>
+              )}
               {plan.techBadge && <p className="text-[11px] font-semibold text-navy">{plan.techBadge}</p>}
               <p className="text-xs text-slate">{plan.summary}</p>
               <DetailBadgeList label={plan.featuresHeading || 'Included Features'} items={plan.features} />
@@ -394,6 +420,9 @@ function ReadOnlyPageDetail({ slug, data }: { slug: PageContentSlug; data: Recor
     const pillars = d.pillars && d.pillars.length > 0 ? d.pillars : HOME_PILLARS_DEFAULT
     const aboutBanner = normalizeHomeAboutBanner(d.testimonials)
     const brief = d.briefSection?.heading ? d.briefSection : HOME_BRIEF_DEFAULT
+    const clientLogos = normalizeClientLogos(d.clientLogos, HOME_CLIENT_LOGOS_DEFAULT)
+    const activeLogos = clientLogos.filter((item) => item.active)
+    const hiddenLogos = clientLogos.filter((item) => !item.active)
 
     return (
       <div className="space-y-6">
@@ -450,6 +479,47 @@ function ReadOnlyPageDetail({ slug, data }: { slug: PageContentSlug; data: Recor
             <DetailField label="Email Placeholder" value={brief.emailPlaceholder} />
             <DetailField label="Submit Button" value={brief.buttonLabel} />
           </div>
+        </DetailSectionCard>
+
+        <DetailSectionCard badge="06 · Logo Klien" title="Logo Klien (Tampil di Beranda)">
+          <p className="text-xs text-slate">
+            Semua logo tampil di Beranda; logo yang ditandai Prioritas Atas otomatis muncul di baris teratas.
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+              {activeLogos.length} Prioritas Atas · Baris Teratas
+            </span>
+            <span className="inline-flex rounded-full bg-ice px-3 py-1 text-xs font-semibold text-slate">
+              {hiddenLogos.length} Urutan Reguler · Tampil di Bawah
+            </span>
+          </div>
+
+          {activeLogos.length > 0 && (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+              {activeLogos.map((logo) => (
+                <div key={logo.id} className="space-y-2 rounded-xl border border-line/60 bg-white p-3 text-center">
+                  <div className="flex h-12 items-center justify-center">
+                    <img
+                      src={resolveMediaUrl(logo.logoUrl)}
+                      alt={logo.name}
+                      className="max-h-10 w-auto max-w-full object-contain"
+                      loading="lazy"
+                    />
+                  </div>
+                  <p className="truncate text-[11px] font-semibold text-navy">{logo.name}</p>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {hiddenLogos.length > 0 && (
+            <div className="border-t border-line/60 pt-4">
+              <DetailBadgeList
+                label={`Urutan Reguler (${hiddenLogos.length})`}
+                items={hiddenLogos.map((item) => item.name)}
+              />
+            </div>
+          )}
         </DetailSectionCard>
       </div>
     )
@@ -593,8 +663,20 @@ function ServicesEditorSection({
   const activeHighlights = highlightsByCat[cat] ?? []
   const disclaimersByCat = data.planDisclaimerByCategory ?? { web: '', marketing: '' }
   const activeDisclaimer = disclaimersByCat[cat] ?? ''
+  const showPriceByCat = data.planShowPriceByCategory ?? { web: true, marketing: true }
+  const activeCategoryShowPrice = showPriceByCat[cat] !== false
 
   const proof = data.portfolioProof ?? SERVICES_PORTFOLIO_PROOF_DEFAULT
+
+  function updateShowPriceByCategory(show: boolean) {
+    onChange({
+      ...data,
+      planShowPriceByCategory: {
+        ...showPriceByCat,
+        [cat]: show,
+      },
+    })
+  }
 
   function updateConnected(patch: Partial<typeof activeConnected>) {
     onChange({
@@ -805,12 +887,30 @@ function ServicesEditorSection({
       </section>
 
       <section className={`${ADMIN_CARD_CLASS} space-y-5 p-6 sm:p-8`}>
-        <div>
-          <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">
-            05 · View Plan ({cat === 'web' ? 'Web Development' : 'Performance Marketing'})
-          </span>
-          <h2 className="mt-3 font-display text-lg font-bold text-navy">Engagement Plan Cards</h2>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">
+              05 · View Plan ({cat === 'web' ? 'Web Development' : 'Performance Marketing'})
+            </span>
+            <h2 className="mt-3 font-display text-lg font-bold text-navy">Engagement Plan Cards</h2>
+          </div>
+
+          <label className="inline-flex cursor-pointer items-center gap-2.5 rounded-2xl border border-line bg-ice/70 px-4 py-2.5 text-xs font-semibold text-navy">
+            <input
+              type="checkbox"
+              checked={activeCategoryShowPrice}
+              onChange={(e) => updateShowPriceByCategory(e.target.checked)}
+              className="h-4 w-4 accent-blue"
+            />
+            <span>Tampilkan Harga di Website</span>
+          </label>
         </div>
+
+        <p className="text-xs text-slate">
+          {activeCategoryShowPrice
+            ? 'Harga paket saat ini ditampilkan di halaman Layanan. Matikan centang di atas bila ingin menyembunyikan seluruh harga di kategori ini tanpa menghapus angkanya.'
+            : 'Harga paket di kategori ini sedang disembunyikan di halaman Layanan. Angka harga di bawah tetap aman tersimpan untuk ditampilkan kembali kapan saja.'}
+        </p>
 
         {activeHighlights.length > 0 && (
           <div className="space-y-3 rounded-2xl border border-line/50 bg-ice/40 p-4">
@@ -874,12 +974,23 @@ function ServicesEditorSection({
                 />
               </div>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <FieldInput
-                  id={`svc-plan-price-${cat}-${pIdx}`}
-                  label="Price (Optional)"
-                  value={plan.price ?? ''}
-                  onChange={(price) => updatePlan(pIdx, { price })}
-                />
+                <div className="space-y-1.5">
+                  <FieldInput
+                    id={`svc-plan-price-${cat}-${pIdx}`}
+                    label="Price (Optional)"
+                    value={plan.price ?? ''}
+                    onChange={(price) => updatePlan(pIdx, { price })}
+                  />
+                  <label className="inline-flex cursor-pointer items-center gap-2 text-[11px] font-semibold text-navy">
+                    <input
+                      type="checkbox"
+                      checked={plan.showPrice !== false}
+                      onChange={(e) => updatePlan(pIdx, { showPrice: e.target.checked })}
+                      className="h-3.5 w-3.5 accent-blue"
+                    />
+                    Tampilkan Harga Kartu Ini
+                  </label>
+                </div>
                 <FieldInput
                   id={`svc-plan-tech-${cat}-${pIdx}`}
                   label="Tech Badge (Optional)"
@@ -1104,7 +1215,7 @@ export default function AdminPagesPage() {
       setSavedPagesMap((prev) => ({ ...prev, [activeSlug]: saved.data }))
       setUpdatedAtMap((prev) => ({ ...prev, [activeSlug]: saved.updatedAt }))
       setDraftSlug(null)
-      setNotice({ type: 'success', message: `Saved "${activeSlug}" page content.` })
+      setNotice({ type: 'success', message: `Perubahan halaman "${validTab?.label ?? activeSlug}" berhasil disimpan.` })
       unsavedGuard.runWithoutGuard(() => setSearchParams({ slug: activeSlug }))
     } catch (err) {
       setNotice({ type: 'error', message: err instanceof Error ? err.message : 'Failed to save page content.' })
@@ -1274,6 +1385,7 @@ export default function AdminPagesPage() {
               const pillars: HomePillarItem[] =
                 d.pillars && d.pillars.length > 0 ? d.pillars : HOME_PILLARS_DEFAULT
               const brief: HomeBriefSectionCopy = d.briefSection?.heading ? d.briefSection : HOME_BRIEF_DEFAULT
+              const clientLogos: ClientLogoItem[] = normalizeClientLogos(d.clientLogos, HOME_CLIENT_LOGOS_DEFAULT)
 
               return (
                 <>
@@ -1516,6 +1628,11 @@ export default function AdminPagesPage() {
                       }
                     />
                   </section>
+
+                  <ClientLogosEditorSection
+                    logos={clientLogos}
+                    onChange={(nextLogos) => updateDraft({ ...d, clientLogos: nextLogos })}
+                  />
                 </>
               )
             })()}
@@ -1763,10 +1880,10 @@ export default function AdminPagesPage() {
 
         <div className={`${ADMIN_CARD_CLASS} flex flex-wrap items-center justify-between gap-3 p-5 sm:px-8`}>
           <button type="button" onClick={handleCancelEdit} className={ADMIN_PILL_BTN_SECONDARY}>
-            Cancel
+            Batal
           </button>
           <button type="submit" disabled={saving} className={`${ADMIN_PILL_BTN_PRIMARY} min-h-12 px-8`}>
-            <span>{saving ? 'Saving...' : `Save "${activeSlug}"`}</span>
+            <span>{saving ? 'Menyimpan...' : 'Simpan Perubahan'}</span>
             <ArrowIcon />
           </button>
         </div>

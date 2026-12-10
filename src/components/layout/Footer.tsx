@@ -110,10 +110,10 @@ export function Footer({ settings, inert = false }: { settings: SiteSettings; in
                 className="group inline-flex w-fit flex-col items-start rounded-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
               >
                 <span className="inline-block w-fit rounded-none bg-blue px-3 py-1 font-display text-lg leading-tight font-extrabold tracking-[0.04em] text-white uppercase transition-colors group-hover:bg-white group-hover:text-navy sm:text-xl">
-                  COME SAY
+                  LET&apos;S
                 </span>
                 <span className="mt-2 inline-block w-fit rounded-none bg-blue px-4 py-1.5 font-display text-4xl leading-none font-extrabold tracking-[-0.04em] text-white uppercase transition-colors group-hover:bg-white group-hover:text-navy sm:text-5xl lg:text-[54px]">
-                  HELLO
+                  TALK
                 </span>
               </Link>
             </div>

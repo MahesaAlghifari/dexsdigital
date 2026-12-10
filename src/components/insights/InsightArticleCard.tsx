@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { localizeInsightArticle, useLanguage } from '@/i18n'
+import { localizeInsightArticle, localizeInsightCategory, useLanguage } from '@/i18n'
 import type { InsightArticle } from '@/types'
 import { getAuthorInitials, resolveReadTime } from '@/utils/insightMeta'
 import { resolveMediaUrl } from '@/utils/mediaUrl'
@@ -40,7 +40,7 @@ export function InsightArticleCard({
         />
         <div className="absolute inset-x-4 top-4 flex flex-wrap items-start justify-between gap-2">
           <span className="rounded-none bg-navy px-3 py-1 font-display text-[10px] font-bold tracking-[0.1em] text-white uppercase sm:text-[11px] sm:tracking-[0.12em]">
-            {article.category}
+            {localizeInsightCategory(article.category, lang)}
           </span>
           <span className="rounded-none bg-blue px-3 py-1 font-display text-[10px] font-bold tracking-[0.08em] text-white uppercase sm:text-[11px] sm:tracking-[0.1em]">
             {readTime}
