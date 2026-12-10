@@ -25,16 +25,19 @@ function mapInsightRow(row: InsightRow): InsightArticle {
 
 export async function getInsights(): Promise<InsightArticle[]> {
   if (hasSupabase() && supabase) {
-    const { data, error } = await supabase
-      .from('insights')
-      .select('*')
-      .eq('status', 'published')
-      .order('sort_order', { ascending: true })
+    try {
+      const { data, error } = await supabase
+        .from('insights')
+        .select('*')
+        .eq('status', 'published')
+        .order('sort_order', { ascending: true })
 
-    if (error) {
-      throw error
+      if (!error && data) {
+        return data.map(mapInsightRow)
+      }
+    } catch {
+      // Fall back to static seed articles when Supabase is unreachable or lacks table privileges.
     }
-    return (data ?? []).map(mapInsightRow)
   }
 
   return INSIGHT_ARTICLES
@@ -42,40 +45,41 @@ export async function getInsights(): Promise<InsightArticle[]> {
 
 export async function getInsightBySlug(slug: string): Promise<InsightDetail | null> {
   if (hasSupabase() && supabase) {
-    const { data: articleRow, error } = await supabase
-      .from('insights')
-      .select('*')
-      .eq('status', 'published')
-      .eq('slug', slug)
-      .maybeSingle()
+    try {
+      const { data: articleRow, error } = await supabase
+        .from('insights')
+        .select('*')
+        .eq('status', 'published')
+        .eq('slug', slug)
+        .maybeSingle()
 
-    if (error) {
-      throw error
-    }
-    if (!articleRow) {
-      return null
-    }
+      if (!error) {
+        if (!articleRow) {
+          return null
+        }
 
-    const { data: relatedRows, error: relError } = await supabase
-      .from('insights')
-      .select('*')
-      .eq('status', 'published')
-      .neq('slug', slug)
-      .order('sort_order', { ascending: true })
-      .limit(2)
+        const { data: relatedRows, error: relError } = await supabase
+          .from('insights')
+          .select('*')
+          .eq('status', 'published')
+          .neq('slug', slug)
+          .order('sort_order', { ascending: true })
+          .limit(2)
 
-    if (relError) {
-      throw relError
-    }
+        if (!relError) {
+          const bodyBlocks = Array.isArray(articleRow.body_blocks)
+            ? (articleRow.body_blocks as unknown as ContentBlock[])
+            : []
 
-    const bodyBlocks = Array.isArray(articleRow.body_blocks)
-      ? (articleRow.body_blocks as unknown as ContentBlock[])
-      : []
-
-    return {
-      ...mapInsightRow(articleRow),
-      bodyBlocks,
-      related: (relatedRows ?? []).map(mapInsightRow),
+          return {
+            ...mapInsightRow(articleRow),
+            bodyBlocks,
+            related: (relatedRows ?? []).map(mapInsightRow),
+          }
+        }
+      }
+    } catch {
+      // Fall back to static seed article below.
     }
   }
 

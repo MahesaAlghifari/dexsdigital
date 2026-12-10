@@ -53,24 +53,27 @@ function mapProjectRow(row: ProjectRow): Project {
 
 export async function getProjects(category?: string): Promise<Project[]> {
   if (hasSupabase() && supabase) {
-    let query = supabase
-      .from('projects')
-      .select('*')
-      .eq('status', 'published')
-      .order('sort_order', { ascending: true })
+    try {
+      let query = supabase
+        .from('projects')
+        .select('*')
+        .eq('status', 'published')
+        .order('sort_order', { ascending: true })
 
-    if (category && category !== 'All Projects') {
-      if (!isProjectCategory(category)) {
-        return []
+      if (category && category !== 'All Projects') {
+        if (!isProjectCategory(category)) {
+          return []
+        }
+        query = query.eq('category', category)
       }
-      query = query.eq('category', category)
-    }
 
-    const { data, error } = await query
-    if (error) {
-      throw error
+      const { data, error } = await query
+      if (!error && data) {
+        return data.map(mapProjectRow)
+      }
+    } catch {
+      // Fall back to static seed projects when Supabase is unreachable or lacks table privileges.
     }
-    return (data ?? []).map(mapProjectRow)
   }
 
   if (!category || category === 'All Projects') return PROJECTS
@@ -79,51 +82,53 @@ export async function getProjects(category?: string): Promise<Project[]> {
 
 export async function getProjectBySlug(slug: string): Promise<ProjectDetail | null> {
   if (hasSupabase() && supabase) {
-    const { data: projectRow, error } = await supabase
-      .from('projects')
-      .select('*')
-      .eq('status', 'published')
-      .eq('slug', slug)
-      .maybeSingle()
-
-    if (error) {
-      throw error
-    }
-    if (!projectRow) {
-      return null
-    }
-
-    const [{ data: sectionRows, error: secError }, { data: relatedRows, error: relError }] = await Promise.all([
-      supabase
-        .from('case_study_sections')
-        .select('*')
-        .eq('project_id', projectRow.id)
-        .order('sort_order', { ascending: true }),
-      supabase
+    try {
+      const { data: projectRow, error } = await supabase
         .from('projects')
         .select('*')
         .eq('status', 'published')
-        .neq('slug', slug)
-        .order('sort_order', { ascending: true })
-        .limit(2),
-    ])
+        .eq('slug', slug)
+        .maybeSingle()
 
-    if (secError) throw secError
-    if (relError) throw relError
+      if (!error) {
+        if (!projectRow) {
+          return null
+        }
 
-    return {
-      ...mapProjectRow(projectRow),
-      sections: (sectionRows ?? []).map((s: SectionRow) => ({
-        sectionKey: s.section_key,
-        sectionLabel: s.section_label,
-        heading: s.heading,
-        shortSummary: s.short_summary,
-        text: s.text,
-        deliverables: parseDeliverables(s.deliverables),
-        images: parseGalleryImages(s.images),
-        isNotice: s.is_notice,
-      })),
-      related: (relatedRows ?? []).map(mapProjectRow),
+        const [{ data: sectionRows, error: secError }, { data: relatedRows, error: relError }] = await Promise.all([
+          supabase
+            .from('case_study_sections')
+            .select('*')
+            .eq('project_id', projectRow.id)
+            .order('sort_order', { ascending: true }),
+          supabase
+            .from('projects')
+            .select('*')
+            .eq('status', 'published')
+            .neq('slug', slug)
+            .order('sort_order', { ascending: true })
+            .limit(2),
+        ])
+
+        if (!secError && !relError) {
+          return {
+            ...mapProjectRow(projectRow),
+            sections: (sectionRows ?? []).map((s: SectionRow) => ({
+              sectionKey: s.section_key,
+              sectionLabel: s.section_label,
+              heading: s.heading,
+              shortSummary: s.short_summary,
+              text: s.text,
+              deliverables: parseDeliverables(s.deliverables),
+              images: parseGalleryImages(s.images),
+              isNotice: s.is_notice,
+            })),
+            related: (relatedRows ?? []).map(mapProjectRow),
+          }
+        }
+      }
+    } catch {
+      // Fall back to static seed project below.
     }
   }
 
@@ -138,52 +143,52 @@ export async function getProjectBySlug(slug: string): Promise<ProjectDetail | nu
 
 export async function getPublishedProjectsWithSections(): Promise<ProjectDetail[]> {
   if (hasSupabase() && supabase) {
-    const { data: projectRows, error } = await supabase
-      .from('projects')
-      .select('*')
-      .eq('status', 'published')
-      .order('sort_order', { ascending: true })
+    try {
+      const { data: projectRows, error } = await supabase
+        .from('projects')
+        .select('*')
+        .eq('status', 'published')
+        .order('sort_order', { ascending: true })
 
-    if (error) {
-      throw error
+      if (!error && projectRows) {
+        const rows = projectRows
+        if (rows.length === 0) return []
+
+        const ids = rows.map((row) => row.id)
+        const { data: sectionRows, error: secError } = await supabase
+          .from('case_study_sections')
+          .select('*')
+          .in('project_id', ids)
+          .order('sort_order', { ascending: true })
+
+        if (!secError) {
+          const sectionsByProject = new Map<string, ProjectDetail['sections']>()
+          for (const s of sectionRows ?? []) {
+            const list = sectionsByProject.get(s.project_id) ?? []
+            list.push({
+              sectionKey: s.section_key,
+              sectionLabel: s.section_label,
+              heading: s.heading,
+              shortSummary: s.short_summary,
+              text: s.text,
+              deliverables: parseDeliverables(s.deliverables),
+              images: parseGalleryImages(s.images),
+              isNotice: s.is_notice,
+            })
+            sectionsByProject.set(s.project_id, list)
+          }
+
+          const mappedProjects = rows.map(mapProjectRow)
+          return mappedProjects.map((project, index) => ({
+            ...project,
+            sections: sectionsByProject.get(rows[index].id) ?? [],
+            related: mappedProjects.filter((item) => item.slug !== project.slug).slice(0, 2),
+          }))
+        }
+      }
+    } catch {
+      // Fall back to static seed projects below.
     }
-
-    const rows = projectRows ?? []
-    if (rows.length === 0) return []
-
-    const ids = rows.map((row) => row.id)
-    const { data: sectionRows, error: secError } = await supabase
-      .from('case_study_sections')
-      .select('*')
-      .in('project_id', ids)
-      .order('sort_order', { ascending: true })
-
-    if (secError) {
-      throw secError
-    }
-
-    const sectionsByProject = new Map<string, ProjectDetail['sections']>()
-    for (const s of sectionRows ?? []) {
-      const list = sectionsByProject.get(s.project_id) ?? []
-      list.push({
-        sectionKey: s.section_key,
-        sectionLabel: s.section_label,
-        heading: s.heading,
-        shortSummary: s.short_summary,
-        text: s.text,
-        deliverables: parseDeliverables(s.deliverables),
-        images: parseGalleryImages(s.images),
-        isNotice: s.is_notice,
-      })
-      sectionsByProject.set(s.project_id, list)
-    }
-
-    const mappedProjects = rows.map(mapProjectRow)
-    return mappedProjects.map((project, index) => ({
-      ...project,
-      sections: sectionsByProject.get(rows[index].id) ?? [],
-      related: mappedProjects.filter((item) => item.slug !== project.slug).slice(0, 2),
-    }))
   }
 
   return PROJECTS.map((project) => ({
