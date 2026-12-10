@@ -174,9 +174,32 @@ export function normalizeAboutCapabilities(
   return hasLegacy ? fallback : capabilities
 }
 
+const TEAM_IMAGE_VERSION = '?v=2'
+
 const TEAM_IMAGE_REMAP: Record<string, string> = {
   '/media/team/falva-putra.webp': '/media/team/falva-fidellilah.webp',
   '/media/team/aditya-putra.webp': '/media/team/aditya-maulana.webp',
+}
+
+/** Normalize local team portrait paths and append cache-buster query for updated WebP assets. */
+function normalizeTeamImageUrl(rawImg: string, upperName: string): string {
+  const basePath = rawImg.split('?')[0].trim()
+  const remappedBase =
+    TEAM_IMAGE_REMAP[basePath] ??
+    (upperName === 'FALVA PUTRA' || upperName === 'FALVA FIDELLILAH'
+      ? basePath === '/media/team/falva-putra.webp' || !basePath
+        ? '/media/team/falva-fidellilah.webp'
+        : basePath
+      : upperName === 'ADITYA PUTRA' || upperName === 'ADITYA MAULANA'
+        ? basePath === '/media/team/aditya-putra.webp' || !basePath
+          ? '/media/team/aditya-maulana.webp'
+          : basePath
+        : rawImg)
+
+  if (remappedBase.startsWith('/media/team/')) {
+    return `${remappedBase.split('?')[0]}${TEAM_IMAGE_VERSION}`
+  }
+  return remappedBase
 }
 
 /** Normalize About team members (legacy Founder role + updated Falva & Aditya names/assets). */
@@ -195,35 +218,24 @@ export function normalizeAboutTeamMembers(
           ? 'ADITYA MAULANA'
           : member.name
     const rawImg = (member.imageUrl ?? '').trim()
-    const mappedImageUrl =
-      TEAM_IMAGE_REMAP[rawImg] ??
-      (upperName === 'FALVA PUTRA' || upperName === 'FALVA FIDELLILAH'
-        ? rawImg === '/media/team/falva-putra.webp' || !rawImg
-          ? '/media/team/falva-fidellilah.webp'
-          : rawImg
-        : upperName === 'ADITYA PUTRA' || upperName === 'ADITYA MAULANA'
-          ? rawImg === '/media/team/aditya-putra.webp' || !rawImg
-            ? '/media/team/aditya-maulana.webp'
-            : rawImg
-          : rawImg)
     return {
       ...member,
       name: mappedName,
       role: normalizeFounderRole(member.role),
-      imageUrl: mappedImageUrl,
+      imageUrl: normalizeTeamImageUrl(rawImg, upperName),
     }
   })
 
   const hasCfo = mapped.some(
     (m) =>
       m.name.trim().toUpperCase() === 'WAHYU HANDOKO' ||
-      (m.imageUrl ?? '').trim() === '/media/team/wahyu-handoko.webp',
+      (m.imageUrl ?? '').split('?')[0].trim() === '/media/team/wahyu-handoko.webp',
   )
   if (!hasCfo) {
     const cfoMember: AboutTeamMember = {
       name: 'WAHYU HANDOKO',
       role: 'Chief Finance Officer Dexs',
-      imageUrl: '/media/team/wahyu-handoko.webp',
+      imageUrl: `/media/team/wahyu-handoko.webp${TEAM_IMAGE_VERSION}`,
     }
     const ceoIdx = mapped.findIndex((m) => m.name.trim().toUpperCase().includes('AFRIZAR'))
     const insertAt = ceoIdx >= 0 ? ceoIdx + 1 : Math.min(1, mapped.length)

@@ -1208,7 +1208,7 @@ export default function AdminPagesPage() {
                               {
                                 name: 'NEW TEAM MEMBER',
                                 role: 'Specialist Role',
-                                imageUrl: '/media/team/afrizar-kumar.webp',
+                                imageUrl: '/media/team/afrizar-kumar.webp?v=2',
                               },
                             ],
                           })
