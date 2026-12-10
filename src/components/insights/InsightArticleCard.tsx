@@ -18,6 +18,8 @@ export function InsightArticleCard({
   const authorName = article.authorName || 'Dexs Editorial Team'
   const readTime = resolveReadTime(article.readTime, undefined, article.excerpt)
   const coverSrc = resolveMediaUrl(article.coverImageUrl)
+  const fallbackTone = article.tone ?? article.seo?.tone
+  const toneClass = fallbackTone ?? `bg-soft thumb-${index % 4}`
   const Heading = headingTag
 
   return (
@@ -25,14 +27,23 @@ export function InsightArticleCard({
       to={`/insights/${article.slug}`}
       className="group flex flex-col overflow-hidden rounded-none border-2 border-navy bg-white transition duration-200 hover:-translate-y-1 hover:shadow-[8px_8px_0_0_#245bdb]"
     >
-      <div className={`relative h-60 overflow-hidden bg-soft thumb-${index % 4} sm:h-64`}>
-        {coverSrc && (
+      <div className={`relative h-60 overflow-hidden ${coverSrc ? `bg-soft thumb-${index % 4}` : toneClass} sm:h-64`}>
+        {coverSrc ? (
           <img
             src={coverSrc}
-            alt={article.title}
+            alt={article.seo?.coverImageAlt?.trim() || article.title}
             className="cover-zoom-img h-full w-full object-cover"
             loading="lazy"
           />
+        ) : (
+          <div className="flex h-full items-center justify-center">
+            <span
+              aria-hidden="true"
+              className={`h-24 w-24 rounded-none border-[16px] shadow-lg ${
+                fallbackTone === 'visual-navy' ? 'border-blue' : 'border-navy/20'
+              }`}
+            />
+          </div>
         )}
         <div
           aria-hidden="true"

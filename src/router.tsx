@@ -9,8 +9,10 @@ import {
   getAboutData,
   getContactData,
   getHomeData,
+  getInsightsPageData,
   getServicesOverview,
   getSiteSettings,
+  getWorkPageData,
 } from '@/services/siteService'
 
 const HomePage = lazy(() => import('@/pages/HomePage'))
@@ -32,9 +34,11 @@ const AdminOverviewPage = lazy(() => import('@/pages/admin/AdminOverviewPage'))
 const AdminLeadsPage = lazy(() => import('@/pages/admin/AdminLeadsPage'))
 const AdminProjectsPage = lazy(() => import('@/pages/admin/AdminProjectsPage'))
 const AdminInsightsPage = lazy(() => import('@/pages/admin/AdminInsightsPage'))
+const AdminServicesPage = lazy(() => import('@/pages/admin/AdminServicesPage'))
 const AdminPagesPage = lazy(() => import('@/pages/admin/AdminPagesPage'))
 const AdminMediaPage = lazy(() => import('@/pages/admin/AdminMediaPage'))
 const AdminSettingsPage = lazy(() => import('@/pages/admin/AdminSettingsPage'))
+const AdminUsersPage = lazy(() => import('@/pages/admin/AdminUsersPage'))
 
 function withSuspense(node: React.ReactNode) {
   return <Suspense fallback={<RouteFallback />}>{node}</Suspense>
@@ -79,7 +83,10 @@ export const router = createBrowserRouter(
         },
         {
           path: 'work',
-          loader: () => getProjects(),
+          loader: async () => {
+            const [projects, page] = await Promise.all([getProjects(), getWorkPageData()])
+            return { projects, page }
+          },
           shouldRevalidate: ({ currentUrl, nextUrl }) => currentUrl.pathname !== nextUrl.pathname,
           element: withSuspense(<WorkPage />),
         },
@@ -95,7 +102,10 @@ export const router = createBrowserRouter(
         },
         {
           path: 'insights',
-          loader: () => getInsights(),
+          loader: async () => {
+            const [articles, page] = await Promise.all([getInsights(), getInsightsPageData()])
+            return { articles, page }
+          },
           shouldRevalidate: ({ currentUrl, nextUrl }) => currentUrl.pathname !== nextUrl.pathname,
           element: withSuspense(<InsightsPage />),
         },
@@ -150,6 +160,10 @@ export const router = createBrowserRouter(
           element: withSuspense(<AdminInsightsPage />),
         },
         {
+          path: 'services',
+          element: withSuspense(<AdminServicesPage />),
+        },
+        {
           path: 'pages',
           element: withSuspense(<AdminPagesPage />),
         },
@@ -160,6 +174,10 @@ export const router = createBrowserRouter(
         {
           path: 'settings',
           element: withSuspense(<AdminSettingsPage />),
+        },
+        {
+          path: 'users',
+          element: withSuspense(<AdminUsersPage />),
         },
         {
           path: '*',

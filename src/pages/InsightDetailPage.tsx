@@ -1,3 +1,4 @@
+import { type ReactNode, useMemo } from 'react'
 import { Link, useLoaderData } from 'react-router'
 import { useCopyFeedback } from '@/hooks/useCopyFeedback'
 import { usePageMeta } from '@/hooks/usePageMeta'
@@ -12,15 +13,104 @@ import { ReadingProgressBar } from '@/components/ui/ReadingProgressBar'
 import { SectionTitle } from '@/components/ui/SectionTitle'
 import NotFoundPage from './NotFoundPage'
 
+function renderInlineLinks(text: string): ReactNode {
+  const regex = /\[([^\]]+)\]\(([^)]+)\)/g
+  const parts: ReactNode[] = []
+  let lastIndex = 0
+  let match: RegExpExecArray | null
+
+  while ((match = regex.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      parts.push(text.slice(lastIndex, match.index))
+    }
+    const label = match[1]
+    const href = match[2].trim()
+    if (href.startsWith('/')) {
+      parts.push(
+        <Link key={`${match.index}-${href}`} to={href} className="font-semibold text-blue underline underline-offset-4 hover:text-navy">
+          {label}
+        </Link>,
+      )
+    } else if (/^https?:\/\//i.test(href)) {
+      parts.push(
+        <a
+          key={`${match.index}-${href}`}
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-semibold text-blue underline underline-offset-4 hover:text-navy"
+        >
+          {label}
+        </a>,
+      )
+    } else {
+      parts.push(match[0])
+    }
+    lastIndex = regex.lastIndex
+  }
+
+  if (parts.length === 0) return text
+  if (lastIndex < text.length) parts.push(text.slice(lastIndex))
+  return parts
+}
+
 export default function InsightDetailPage() {
   const rawArticle = useLoaderData() as InsightDetail | null
   const { lang, t } = useLanguage()
   const article = rawArticle ? localizeInsightDetail(rawArticle, lang) : null
-  usePageMeta(
-    article ? `${article.title} | Dexs Digital` : t.meta.notFound.title,
-    article?.excerpt,
-    { ogImage: article?.coverImageUrl ? resolveMediaUrl(article.coverImageUrl) : undefined },
-  )
+  const seo = article?.seo
+
+  const metaTitle = article
+    ? seo?.seoTitle?.trim() || `${article.title} | Dexs Digital`
+    : t.meta.notFound.title
+  const metaDescription = article ? seo?.metaDescription?.trim() || article.excerpt : undefined
+  const resolvedCover = article?.coverImageUrl ? resolveMediaUrl(article.coverImageUrl) : undefined
+
+  const jsonLdSchemas = useMemo(() => {
+    if (!article) return undefined
+    const pageUrl =
+      typeof window !== 'undefined'
+        ? `${window.location.origin}${window.location.pathname}`
+        : `https://dexsdigital.com/insights/${article.slug}`
+
+    const keywordsList = [seo?.focusKeyword, ...(seo?.relatedKeywords ?? [])]
+      .map((item) => item?.trim())
+      .filter((item): item is string => Boolean(item))
+
+    const articleSchema: Record<string, unknown> = {
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: seo?.seoTitle?.trim() || article.title,
+      description: seo?.metaDescription?.trim() || article.excerpt,
+      author: {
+        '@type': 'Person',
+        name: article.authorName || 'Dexs Editorial Team',
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: 'DEXS DIGITAL',
+      },
+      datePublished: article.date,
+      mainEntityOfPage: pageUrl,
+    }
+    if (resolvedCover) {
+      articleSchema.image = resolvedCover
+    }
+    if (keywordsList.length > 0) {
+      articleSchema.keywords = keywordsList.join(', ')
+    }
+
+    return [articleSchema]
+  }, [article, seo, resolvedCover])
+
+  usePageMeta(metaTitle, metaDescription, {
+    ogImage: resolvedCover,
+    ogTitle: metaTitle,
+    ogDescription: metaDescription,
+    ogType: article ? 'article' : 'website',
+    robotsDirective: article ? 'index, follow' : 'noindex, nofollow',
+    jsonLdSchemas,
+  })
   const { copied, copy } = useCopyFeedback()
 
   if (!article) {
@@ -102,15 +192,39 @@ export default function InsightDetailPage() {
         </div>
       </section>
 
-      {article.coverImageUrl && (
+      {article.coverImageUrl ? (
         <section className="shell relative z-20 -mt-6 max-w-[960px] pt-8 sm:pt-10">
           <div className="aspect-video overflow-hidden rounded-none bg-ice shadow-xl">
             <img
               src={resolveMediaUrl(article.coverImageUrl)}
-              alt={article.title}
+              alt={seo?.coverImageAlt?.trim() || article.title}
               className="h-full w-full object-cover"
               loading="eager"
             />
+          </div>
+        </section>
+      ) : (
+        <section className="shell relative z-20 -mt-6 max-w-[960px] pt-8 sm:pt-10">
+          <div
+            className={`relative flex aspect-[21/9] items-center justify-center overflow-hidden rounded-none border-2 border-navy shadow-xl ${
+              article.tone ?? seo?.tone ?? 'visual-blue'
+            }`}
+          >
+            <div className="flex flex-col items-center gap-3 px-6 text-center">
+              <span
+                aria-hidden="true"
+                className={`h-16 w-16 rounded-none border-[12px] ${
+                  (article.tone ?? seo?.tone) === 'visual-navy' ? 'border-blue' : 'border-navy/25'
+                }`}
+              />
+              <span
+                className={`font-display text-xs font-bold tracking-[0.18em] uppercase ${
+                  (article.tone ?? seo?.tone) === 'visual-navy' ? 'text-white/80' : 'text-navy/75'
+                }`}
+              >
+                {localizeInsightCategory(article.category, lang)} · DEXS INSIGHTS
+              </span>
+            </div>
           </div>
         </section>
       )}
@@ -140,7 +254,7 @@ export default function InsightDetailPage() {
             if (block.type === 'lead') {
               return (
                 <p key={block.id} className="text-xl leading-relaxed font-medium text-navy sm:text-2xl">
-                  {block.text}
+                  {renderInlineLinks(block.text)}
                 </p>
               )
             }
@@ -167,7 +281,7 @@ export default function InsightDetailPage() {
             }
             return (
               <p key={block.id} className="mt-5 text-base leading-[1.8] text-slate sm:text-[17px]">
-                {block.text}
+                {renderInlineLinks(block.text)}
               </p>
             )
           })}

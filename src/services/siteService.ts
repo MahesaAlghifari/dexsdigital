@@ -6,16 +6,18 @@ import {
   HOME_PILLARS_DEFAULT,
   SERVICES_OVERVIEW,
 } from '@/data/services'
-import { SITE_SETTINGS } from '@/data/site'
+import { INSIGHTS_PAGE_DEFAULT, SITE_SETTINGS, WORK_PAGE_DEFAULT } from '@/data/site'
 import { hasSupabase, supabase } from '@/lib/supabase'
 import type {
   AboutData,
   ContactData,
   HomeData,
+  InsightsPageData,
   NavItem,
   ServicesOverviewData,
   SiteSettings,
   SocialLink,
+  WorkPageData,
 } from '@/types'
 import {
   normalizeAboutCapabilities,
@@ -62,12 +64,16 @@ export async function getSiteSettings(): Promise<SiteSettings> {
         siteName: data.site_name || SITE_SETTINGS.siteName,
         tagline: data.tagline || SITE_SETTINGS.tagline,
         officeAddress:
-          ((data as Record<string, unknown>).office_address as string | undefined) ||
-          SITE_SETTINGS.officeAddress,
+          (data.office_address ?? '').trim() || SITE_SETTINGS.officeAddress,
+        footerCopyrightTagline:
+          (data.footer_copyright_tagline ?? '').trim() || SITE_SETTINGS.footerCopyrightTagline,
+        headerCtaLabel:
+          (data.header_cta_label ?? '').trim() || SITE_SETTINGS.headerCtaLabel,
         contactEmail:
           !data.contact_email || data.contact_email.trim().toLowerCase() === 'hello@dexsdigital.com'
             ? OFFICIAL_CONTACT_EMAIL
             : data.contact_email,
+        leadNotifyEmail: (data.lead_notify_email ?? '').trim(),
         whatsappNumber: normalizeWhatsappNumberValue(data.whatsapp_number),
         whatsappMessage: data.whatsapp_message ?? SITE_SETTINGS.whatsappMessage ?? '',
         responseTimeText: data.response_time_text || SITE_SETTINGS.responseTimeText,
@@ -122,5 +128,29 @@ export async function getContactData(): Promise<ContactData> {
       email: !rawEmail || rawEmail === 'hello@dexsdigital.com' ? OFFICIAL_CONTACT_EMAIL : data.side.email,
     },
     serviceOptions: filteredOptions.length > 0 ? filteredOptions : CONTACT_DATA.serviceOptions,
+  }
+}
+
+export async function getWorkPageData(): Promise<WorkPageData> {
+  const data = await getPageContent('work', WORK_PAGE_DEFAULT)
+  return {
+    hero: {
+      eyebrow: data.hero?.eyebrow?.trim() || WORK_PAGE_DEFAULT.hero.eyebrow,
+      title: data.hero?.title?.trim() || WORK_PAGE_DEFAULT.hero.title,
+      text: data.hero?.text?.trim() || WORK_PAGE_DEFAULT.hero.text,
+    },
+    ctaTitle: data.ctaTitle?.trim() || WORK_PAGE_DEFAULT.ctaTitle,
+  }
+}
+
+export async function getInsightsPageData(): Promise<InsightsPageData> {
+  const data = await getPageContent('insights', INSIGHTS_PAGE_DEFAULT)
+  return {
+    hero: {
+      eyebrow: data.hero?.eyebrow?.trim() || INSIGHTS_PAGE_DEFAULT.hero.eyebrow,
+      title: data.hero?.title?.trim() || INSIGHTS_PAGE_DEFAULT.hero.title,
+      text: data.hero?.text?.trim() || INSIGHTS_PAGE_DEFAULT.hero.text,
+    },
+    ctaTitle: data.ctaTitle?.trim() || INSIGHTS_PAGE_DEFAULT.ctaTitle,
   }
 }

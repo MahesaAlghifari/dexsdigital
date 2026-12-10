@@ -100,7 +100,7 @@ export const HOME_APPROACH_HIGHLIGHTS_DEFAULT: Array<{ title: string; descriptio
   },
 ]
 
-export const HOME_SELECTED_WORK_DEFAULT = {
+export const HOME_SELECTED_WORK_DEFAULT: NonNullable<HomeData['selectedWork']> = {
   eyebrow: 'SELECTED WORK',
   title: 'Good work speaks through results.',
 }

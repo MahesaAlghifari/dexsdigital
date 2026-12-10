@@ -6,16 +6,52 @@ import type {
   HomeData,
   InsightArticle,
   InsightDetail,
+  InsightsPageData,
   Project,
   ProjectDetail,
   ServicePlanHighlight,
   ServicePlanItem,
   ServicesOverviewData,
   SiteSettings,
+  WorkPageData,
 } from '@/types'
-import { HOME_BRIEF_DEFAULT, SERVICES_PORTFOLIO_PROOF_DEFAULT } from '@/data/services'
-import { SITE_SETTINGS } from '@/data/site'
+import { ABOUT_DATA } from '@/data/about'
+import { CONTACT_DATA } from '@/data/contact'
+import {
+  HOME_BRIEF_DEFAULT,
+  HOME_DATA,
+  HOME_PILLARS_DEFAULT,
+  HOME_SELECTED_WORK_DEFAULT,
+  SERVICES_CONNECTED_GROWTH_DEFAULT,
+  SERVICES_OVERVIEW,
+  SERVICES_PLAN_HIGHLIGHTS_DEFAULT,
+  SERVICES_PLANS_DEFAULT,
+  SERVICES_PORTFOLIO_PROOF_DEFAULT,
+  SERVICES_PROCESS_DEFAULT,
+} from '@/data/services'
+import { INSIGHTS_PAGE_DEFAULT, SITE_SETTINGS, WORK_PAGE_DEFAULT } from '@/data/site'
+import { OFFICIAL_ABOUT_PHILOSOPHY, OFFICIAL_HOME_ABOUT_BANNER } from '@/utils/contentNormalization'
 import type { SiteLang } from './ui'
+
+function matchesDefault(value: string | undefined | null, defaults: string | readonly string[]): boolean {
+  const clean = (value ?? '').trim().toLowerCase()
+  if (!clean) return true
+  const list = Array.isArray(defaults) ? defaults : [defaults]
+  return list.some((item) => item.trim().toLowerCase() === clean)
+}
+
+function pickLocalized(
+  current: string | undefined | null,
+  defaults: string | readonly string[],
+  indonesian: string,
+): string {
+  return matchesDefault(current, defaults) ? indonesian : (current ?? '').trim()
+}
+
+function sameStringList(current: string[] | undefined, factory: string[]): boolean {
+  if (!Array.isArray(current) || current.length !== factory.length) return false
+  return current.every((item, idx) => item.trim().toLowerCase() === factory[idx].trim().toLowerCase())
+}
 
 const NAV_LABELS_IN: Record<string, string> = {
   '/services': 'Layanan',
@@ -38,18 +74,21 @@ export function localizeSiteSettings(settings: SiteSettings, lang: SiteLang): Si
     tagLower.includes('digital marketing, web & creative agency helping brands') ||
     tagLower.includes('digital growth partner')
 
-  const isDefaultResponse =
-    settings.responseTimeText.trim().toLowerCase() === 'within 1x24 hours.'
-
-  const isDefaultWaMsg =
-    !settings.whatsappMessage ||
-    settings.whatsappMessage.trim() === SITE_SETTINGS.whatsappMessage?.trim()
+  const isDefaultResponse = matchesDefault(settings.responseTimeText, 'within 1x24 hours.')
+  const isDefaultWaMsg = matchesDefault(settings.whatsappMessage, SITE_SETTINGS.whatsappMessage ?? '')
+  const isDefaultHeaderCta = matchesDefault(settings.headerCtaLabel, ["let's talk", 'lets talk'])
+  const isDefaultFooterTagline = matchesDefault(
+    settings.footerCopyrightTagline,
+    SITE_SETTINGS.footerCopyrightTagline ?? 'Advertise Digital Choice.',
+  )
 
   return {
     ...settings,
     tagline: isDefaultTagline
       ? 'Agensi Digital Marketing, Web & Kreatif yang membantu brand meningkatkan leads berkualitas, penjualan, dan pertumbuhan merek jangka panjang melalui strategi, konten kreatif, dan iklan berbasis data.'
       : settings.tagline,
+    footerCopyrightTagline: isDefaultFooterTagline ? 'Advertise Digital Choice.' : settings.footerCopyrightTagline,
+    headerCtaLabel: isDefaultHeaderCta ? 'Konsultasi' : settings.headerCtaLabel,
     responseTimeText: isDefaultResponse ? 'Dalam 1x24 jam.' : settings.responseTimeText,
     whatsappMessage: isDefaultWaMsg
       ? 'Halo Dexs Digital, saya ingin berdiskusi tentang proyek.'
@@ -109,85 +148,129 @@ const HOME_PILLARS_IN: Record<string, { description: string; ctaLabel: string }>
 export function localizeHomeData(home: HomeData, lang: SiteLang): HomeData {
   if (lang === 'ENG') return home
 
-  const heroTitleLower = (home.hero?.titlePrefix ?? '').trim().toLowerCase()
-  const isDefaultHero =
-    !heroTitleLower ||
-    heroTitleLower.includes('we turn digital potential') ||
-    heroTitleLower.includes('beyond traffic')
-
-  const introTitleLower = (home.intro?.title ?? '').trim().toLowerCase()
-  const isDefaultIntro =
-    !introTitleLower ||
-    introTitleLower.includes('great digital experiences start') ||
-    introTitleLower.includes('the right strategy delivers')
-
-  const localizedTestimonials = (home.testimonials ?? []).map((item) => {
-    const quoteLower = (item.quote ?? '').toLowerCase()
-    const isDefaultAbout =
-      quoteLower.includes('uniting strategy, creative content, web engineering') ||
-      item.eyebrow.trim().toUpperCase() === 'ABOUT DEXS'
-    if (!isDefaultAbout) return item
-    return {
-      ...item,
-      eyebrow: 'ABOUT DEXS',
-      heading: item.heading || 'DEXS DIGITAL',
-      quote:
-        'Dexs Digital adalah agensi Digital Marketing, Website & Kreatif yang menggabungkan perencanaan yang jelas, materi visual menarik, pembuatan website, dan iklan berbasis data agar bisnis Anda terus mendapatkan calon pembeli potensial.',
-      author: 'LAYANAN TERPADU UNTUK PERTUMBUHAN',
-      role: 'Perencanaan · Kreatif · Website · Iklan Digital',
-    }
-  })
+  const localizedTestimonials = (home.testimonials ?? []).map((item) => ({
+    ...item,
+    eyebrow: pickLocalized(item.eyebrow, [OFFICIAL_HOME_ABOUT_BANNER.eyebrow, 'FOUNDER SAY', 'PARTNERS SAY'], 'ABOUT DEXS'),
+    heading: pickLocalized(item.heading, OFFICIAL_HOME_ABOUT_BANNER.heading, 'DEXS DIGITAL'),
+    quote: pickLocalized(
+      item.quote,
+      OFFICIAL_HOME_ABOUT_BANNER.quote,
+      'Dexs Digital adalah agensi Digital Marketing, Website & Kreatif yang menggabungkan perencanaan yang jelas, materi visual menarik, pembuatan website, dan iklan berbasis data agar bisnis Anda terus mendapatkan calon pembeli potensial.',
+    ),
+    author: pickLocalized(item.author, OFFICIAL_HOME_ABOUT_BANNER.author, 'LAYANAN TERPADU UNTUK PERTUMBUHAN'),
+    role: pickLocalized(item.role, OFFICIAL_HOME_ABOUT_BANNER.role, 'Perencanaan · Kreatif · Website · Iklan Digital'),
+  }))
 
   const rawBrief = home.briefSection?.heading ? home.briefSection : HOME_BRIEF_DEFAULT
-  const briefHeadingLower = (rawBrief.heading ?? '').toLowerCase()
-  const isDefaultBrief = !briefHeadingLower || briefHeadingLower.includes('digital brief')
+  const localizedBrief = {
+    ...rawBrief,
+    eyebrow: pickLocalized(rawBrief.eyebrow, HOME_BRIEF_DEFAULT.eyebrow, 'DAFTAR KE'),
+    heading: pickLocalized(rawBrief.heading, HOME_BRIEF_DEFAULT.heading, 'DIGITAL BRIEF'),
+    boxTitle: pickLocalized(rawBrief.boxTitle, HOME_BRIEF_DEFAULT.boxTitle, 'PANDUAN SINGKAT'),
+    boxBody: pickLocalized(
+      rawBrief.boxBody,
+      HOME_BRIEF_DEFAULT.boxBody,
+      'Dapatkan tips praktis seputar website yang menarik pembeli dan cara beriklan yang efektif untuk bisnis modern.',
+    ),
+    highlightText: pickLocalized(
+      rawBrief.highlightText,
+      HOME_BRIEF_DEFAULT.highlightText,
+      'Setiap edisi berisi panduan bisnis digital yang langsung bisa dipraktikkan, contoh studi kasus, dan catatan dari tim Dexs — tanpa spam.',
+    ),
+    emailPlaceholder: pickLocalized(rawBrief.emailPlaceholder, HOME_BRIEF_DEFAULT.emailPlaceholder, 'ALAMAT EMAIL ANDA'),
+    buttonLabel: pickLocalized(rawBrief.buttonLabel, HOME_BRIEF_DEFAULT.buttonLabel, 'DAFTAR'),
+  }
+
+  const rawSelectedWork = home.selectedWork
+  const localizedSelectedWork = rawSelectedWork
+    ? {
+        ...rawSelectedWork,
+        eyebrow: pickLocalized(rawSelectedWork.eyebrow, [HOME_SELECTED_WORK_DEFAULT.eyebrow, 'OUR WORK'], 'PORTOFOLIO KAMI'),
+        title: pickLocalized(rawSelectedWork.title, HOME_SELECTED_WORK_DEFAULT.title, 'Karya Pilihan Kami'),
+        subtitle: rawSelectedWork.subtitle
+          ? pickLocalized(
+              rawSelectedWork.subtitle,
+              ['Selected web builds and paid growth systems.', 'Website siap pakai dan iklan berbayar terstruktur yang fokus mendatangkan pelanggan.'],
+              'Website siap pakai dan iklan berbayar terstruktur yang fokus mendatangkan pelanggan.',
+            )
+          : undefined,
+        ctaLabel: rawSelectedWork.ctaLabel
+          ? pickLocalized(rawSelectedWork.ctaLabel, 'SEE MORE PROJECTS', 'LIHAT PROYEK LAINNYA')
+          : undefined,
+      }
+    : undefined
+
+  const rawBottomCta = home.bottomCta
+  const localizedBottomCta = rawBottomCta
+    ? {
+        ...rawBottomCta,
+        badge: pickLocalized(rawBottomCta.badge, 'COME SAY HELLO', 'MARI BERKENALAN'),
+        prompt: pickLocalized(
+          rawBottomCta.prompt,
+          ['Ready to build something measurable?', 'Siap membangun pertumbuhan usaha yang terukur?'],
+          'Siap membangun pertumbuhan usaha yang terukur?',
+        ),
+        buttonLabel: pickLocalized(rawBottomCta.buttonLabel, ["LET'S TALK →", 'START A CONVERSATION'], 'MULAI DISKUSI →'),
+      }
+    : undefined
 
   return {
     ...home,
-    hero: isDefaultHero
-      ? {
-          ...home.hero,
-          tag: 'PARTNER PERTUMBUHAN DIGITAL',
-          titlePrefix: 'Kami bantu ubah potensi digital menjadi',
-          titleEmphasis: 'penjualan yang nyata.',
-          description:
-            'Kami membangun website profesional dan menjalankan iklan strategis agar bisnis Anda lebih cepat dikenal dan dipercaya pembeli.',
-          primaryCta: { ...home.hero.primaryCta, label: 'HUBUNGI KAMI' },
-          secondaryCta: { ...home.hero.secondaryCta, label: 'Lihat Layanan Kami' },
-        }
-      : home.hero,
-    intro: isDefaultIntro
-      ? {
-          ...home.intro,
-          index: '01 / PENDEKATAN',
-          title: 'Rencana yang tepat membuat biaya iklan lebih hemat dan hasil lebih maksimal.',
-          text: 'Tanpa perencanaan yang jelas, biaya iklan mudah terbuang percuma. Kami menyatukan perencanaan, konten kreatif, pembuatan website, dan iklan berbasis data dalam satu layanan terpadu.',
-        }
-      : home.intro,
+    hero: {
+      ...home.hero,
+      tag: pickLocalized(home.hero?.tag, [HOME_DATA.hero.tag, 'DIGITAL GROWTH PARTNER'], 'PARTNER PERTUMBUHAN DIGITAL'),
+      titlePrefix: pickLocalized(
+        home.hero?.titlePrefix,
+        [HOME_DATA.hero.titlePrefix, 'We turn digital potential into'],
+        'Kami bantu ubah potensi digital menjadi',
+      ),
+      titleEmphasis: pickLocalized(
+        home.hero?.titleEmphasis,
+        [HOME_DATA.hero.titleEmphasis, 'measurable growth.'],
+        'penjualan yang nyata.',
+      ),
+      description: pickLocalized(
+        home.hero?.description,
+        HOME_DATA.hero.description,
+        'Kami membangun website profesional dan menjalankan iklan strategis agar bisnis Anda lebih cepat dikenal dan dipercaya pembeli.',
+      ),
+      primaryCta: {
+        ...home.hero.primaryCta,
+        label: pickLocalized(home.hero?.primaryCta?.label, HOME_DATA.hero.primaryCta.label, 'HUBUNGI KAMI'),
+      },
+      secondaryCta: {
+        ...home.hero.secondaryCta,
+        label: pickLocalized(home.hero?.secondaryCta?.label, HOME_DATA.hero.secondaryCta.label, 'Lihat Layanan Kami'),
+      },
+    },
+    intro: {
+      ...home.intro,
+      index: pickLocalized(home.intro?.index, [HOME_DATA.intro.index, '01 / STRATEGY & EXECUTION'], '01 / PENDEKATAN'),
+      title: pickLocalized(
+        home.intro?.title,
+        [HOME_DATA.intro.title, 'Great digital experiences start with a clear strategy.'],
+        'Rencana yang tepat membuat biaya iklan lebih hemat dan hasil lebih maksimal.',
+      ),
+      text: pickLocalized(
+        home.intro?.text,
+        HOME_DATA.intro.text,
+        'Tanpa perencanaan yang jelas, biaya iklan mudah terbuang percuma. Kami menyatukan perencanaan, konten kreatif, pembuatan website, dan iklan berbasis data dalam satu layanan terpadu.',
+      ),
+    },
     pillars: (home.pillars ?? []).map((pillar) => {
       const mapped = HOME_PILLARS_IN[pillar.id]
-      if (!mapped) return pillar
+      const factory = HOME_PILLARS_DEFAULT.find((item) => item.id === pillar.id)
+      if (!mapped || !factory) return pillar
       return {
         ...pillar,
-        description: mapped.description,
-        ctaLabel: mapped.ctaLabel,
+        description: pickLocalized(pillar.description, factory.description, mapped.description),
+        ctaLabel: pickLocalized(pillar.ctaLabel, factory.ctaLabel, mapped.ctaLabel),
       }
     }),
     testimonials: localizedTestimonials,
-    briefSection: isDefaultBrief
-      ? {
-          ...rawBrief,
-          eyebrow: 'DAFTAR KE',
-          heading: 'DIGITAL BRIEF',
-          boxTitle: 'PANDUAN SINGKAT',
-          boxBody:
-            'Dapatkan tips praktis seputar website yang menarik pembeli dan cara beriklan yang efektif untuk bisnis modern.',
-          highlightText:
-            'Setiap edisi berisi panduan bisnis digital yang langsung bisa dipraktikkan, contoh studi kasus, dan catatan dari tim Dexs — tanpa spam.',
-          emailPlaceholder: 'ALAMAT EMAIL ANDA',
-          buttonLabel: 'DAFTAR',
-        }
-      : rawBrief,
+    briefSection: localizedBrief,
+    selectedWork: localizedSelectedWork,
+    bottomCta: localizedBottomCta,
   }
 }
 
@@ -278,68 +361,164 @@ const WEB_HIGHLIGHTS_IN: ServicePlanHighlight[] = [
 export function localizeServicesData(data: ServicesOverviewData, lang: SiteLang): ServicesOverviewData {
   if (lang === 'ENG') return data
 
-  const heroEyebrowUpper = (data.hero?.eyebrow ?? '').trim().toUpperCase()
-  const heroTitleLower = (data.hero?.title ?? '').toLowerCase()
-  const isDefaultHero =
-    !heroTitleLower ||
-    heroEyebrowUpper === 'OUR SERVICES' ||
-    heroTitleLower.includes('strategy, creative') ||
-    heroTitleLower.includes('performance marketing')
+  const factoryWebOff = SERVICES_OVERVIEW.offerings[0]
+  const factoryMktOff = SERVICES_OVERVIEW.offerings[1]
+
+  const webInDefaults = {
+    title: 'Bangun website kustom yang meyakinkan bagi bisnis Anda.',
+    description:
+      'Kami membangun website dengan koding kustom mulai dari landing page promosi, company profile, hingga sistem aplikasi web kompleks seperti ERP — cepat, rapi, dan sepenuhnya Anda miliki.',
+    features: [
+      'Perencanaan alur & tampilan website',
+      'Desain rapi dan nyaman dilihat',
+      'Koding kustom (Landing Page hingga sistem ERP)',
+      'Halaman Admin untuk edit isi web sendiri',
+      'Penyiapan hosting, domain & publish hingga online',
+      'Pendampingan setelah website tayang',
+    ],
+  }
+
+  const mktInDefaults = {
+    title: 'Ubah anggaran iklan menjadi calon pembeli nyata.',
+    description:
+      'Kami fokus penuh mengelola iklan berbayar berbasis data di Meta Ads, Google Ads, dan TikTok Ads untuk menambah prospek penjualan serta menjaga biaya iklan tetap hemat.',
+    features: [
+      'Riset target pasar & penentuan audiens iklan',
+      'Pasang pelacak iklan (Meta Pixel, CAPI & GA4)',
+      'Pengaturan kampanye Meta Ads & Google Ads',
+      'Penjangkauan ulang (retargeting) calon pembeli',
+      'Optimasi anggaran agar biaya per prospek lebih hemat',
+      'Laporan hasil iklan yang jelas & transparan',
+    ],
+  }
+
+  const cgWebFactory = SERVICES_CONNECTED_GROWTH_DEFAULT.web
+  const cgMktFactory = SERVICES_CONNECTED_GROWTH_DEFAULT.marketing
+  const cgWebRaw = data.connectedGrowthByCategory?.web ?? cgWebFactory
+  const cgMktRaw = data.connectedGrowthByCategory?.marketing ?? cgMktFactory
+
+  const localizeConnectedBlock = (
+    raw: typeof cgWebRaw,
+    factory: typeof cgWebFactory,
+    ind: { eyebrow: string; title: string; text: string; nodes: Array<{ title: string; subtitle: string }> },
+  ) => ({
+    eyebrow: pickLocalized(raw.eyebrow, factory.eyebrow, ind.eyebrow),
+    title: pickLocalized(raw.title, factory.title, ind.title),
+    text: pickLocalized(raw.text, factory.text, ind.text),
+    nodes: (raw.nodes ?? factory.nodes).map((node, i) => {
+      const fNode = factory.nodes[i]
+      const iNode = ind.nodes[i]
+      if (!fNode || !iNode) return node
+      return {
+        title: pickLocalized(node.title, fNode.title, iNode.title),
+        subtitle: pickLocalized(node.subtitle, fNode.subtitle, iNode.subtitle),
+      }
+    }),
+  })
+
+  const webStepsIn = [
+    {
+      title: 'Riset & Perencanaan',
+      description: 'Memetakan tujuan bisnis, kebutuhan calon pembeli, dan susunan halaman atau fitur sistem yang dibutuhkan.',
+      tags: ['Riset Kebutuhan', 'Peta Alur'],
+    },
+    {
+      title: 'Desain Tampilan',
+      description: 'Menyusun tampilan bersih dan profesional yang meyakinkan pengunjung mengambil tindakan.',
+      tags: ['Desain Visual', 'Tata Letak'],
+    },
+    {
+      title: 'Koding Website & Fitur',
+      description: 'Membangun website atau sistem aplikasi lewat koding kustom yang cepat, aman, dan rapi di HP maupun laptop.',
+      tags: ['Custom Coding', 'Ramah HP'],
+    },
+    {
+      title: 'Hosting, Publish & Buku Panduan',
+      description: 'Penyiapan domain, hosting & HTTPS hingga website resmi online, disertai buku panduan lengkap untuk tim Anda.',
+      tags: ['Hosting & Publish', 'Buku Panduan'],
+    },
+  ]
+
+  const mktStepsIn = [
+    {
+      title: 'Cek Akun & Pelacak Iklan',
+      description: 'Memeriksa riwayat iklan sebelumnya, kebocoran anggaran, serta akurasi Meta Pixel & GA4.',
+      tags: ['Audit Iklan', 'Cek Pelacak'],
+    },
+    {
+      title: 'Riset Audiens & Struktur Iklan',
+      description: 'Menentukan segmen target pembeli, penawaran iklan, serta pembagian anggaran per kampanye.',
+      tags: ['Riset Audiens', 'Struktur Kampanye'],
+    },
+    {
+      title: 'Tayang Iklan & Uji Target',
+      description: 'Meluncurkan kampanye terstruktur di Meta Ads, Google Ads, atau TikTok Ads dengan pengujian penargetan.',
+      tags: ['Setup Iklan', 'Uji Target'],
+    },
+    {
+      title: 'Optimasi Anggaran & Laporan',
+      description: 'Menggeser anggaran ke iklan yang paling menghasilkan, menjangkau ulang calon pembeli, dan mengirim laporan jelas.',
+      tags: ['Optimasi Biaya', 'Laporan Jelas'],
+    },
+  ]
+
+  const localizeProcessSteps = (
+    rawSteps: typeof SERVICES_PROCESS_DEFAULT.web,
+    factorySteps: typeof SERVICES_PROCESS_DEFAULT.web,
+    indSteps: typeof webStepsIn,
+  ) =>
+    rawSteps.map((step, i) => {
+      const f = factorySteps[i]
+      const ind = indSteps[i]
+      if (!f || !ind) return step
+      return {
+        ...step,
+        title: pickLocalized(step.title, f.title, ind.title),
+        description: pickLocalized(step.description, f.description, ind.description),
+        tags: sameStringList(step.tags, f.tags) ? ind.tags : step.tags,
+      }
+    })
 
   const rawProof = data.portfolioProof?.title ? data.portfolioProof : SERVICES_PORTFOLIO_PROOF_DEFAULT
-  const isDefaultProof =
-    !rawProof.eyebrow ||
-    rawProof.eyebrow.trim().toUpperCase() === 'PORTFOLIO PROOF' ||
-    rawProof.title.toLowerCase().includes('see these processes')
 
   return {
     ...data,
-    hero: isDefaultHero
-      ? {
-          eyebrow: 'LAYANAN KAMI',
-          title: 'Pembuatan Website & Pengelolaan Iklan Berbayar',
-          text: 'Website custom coding mulai dari landing page hingga sistem bisnis seperti ERP, serta iklan berbayar terarah sesuai anggaran Anda.',
-        }
-      : data.hero,
+    hero: {
+      eyebrow: pickLocalized(data.hero?.eyebrow, [SERVICES_OVERVIEW.hero.eyebrow, 'OUR SERVICES'], 'LAYANAN KAMI'),
+      title: pickLocalized(
+        data.hero?.title,
+        [SERVICES_OVERVIEW.hero.title, 'Strategy, creative, and performance built for growth.'],
+        'Pembuatan Website & Pengelolaan Iklan Berbayar',
+      ),
+      text: pickLocalized(
+        data.hero?.text,
+        SERVICES_OVERVIEW.hero.text,
+        'Website custom coding mulai dari landing page hingga sistem bisnis seperti ERP, serta iklan berbayar terarah sesuai anggaran Anda.',
+      ),
+    },
     offerings: data.offerings.map((off) => {
       if (off.eyebrow.toUpperCase().includes('WEB')) {
         return {
           ...off,
-          eyebrow: 'PEMBUATAN WEBSITE',
-          title: 'Bangun website kustom yang meyakinkan bagi bisnis Anda.',
-          description:
-            'Kami membangun website dengan koding kustom mulai dari landing page promosi, company profile, hingga sistem aplikasi web kompleks seperti ERP — cepat, rapi, dan sepenuhnya Anda miliki.',
-          features: [
-            'Perencanaan alur & tampilan website',
-            'Desain rapi dan nyaman dilihat',
-            'Koding kustom (Landing Page hingga sistem ERP)',
-            'Halaman Admin untuk edit isi web sendiri',
-            'Penyiapan hosting, domain & publish hingga online',
-            'Pendampingan setelah website tayang',
-          ],
+          eyebrow: pickLocalized(off.eyebrow, factoryWebOff.eyebrow, 'PEMBUATAN WEBSITE'),
+          title: pickLocalized(off.title, factoryWebOff.title, webInDefaults.title),
+          description: pickLocalized(off.description, factoryWebOff.description, webInDefaults.description),
+          features: sameStringList(off.features, factoryWebOff.features) ? webInDefaults.features : off.features,
         }
       }
       if (off.eyebrow.toUpperCase().includes('MARKETING')) {
         return {
           ...off,
-          eyebrow: 'IKLAN BERBAYAR',
-          title: 'Ubah anggaran iklan menjadi calon pembeli nyata.',
-          description:
-            'Kami fokus penuh mengelola iklan berbayar berbasis data di Meta Ads, Google Ads, dan TikTok Ads untuk menambah prospek penjualan serta menjaga biaya iklan tetap hemat.',
-          features: [
-            'Riset target pasar & penentuan audiens iklan',
-            'Pasang pelacak iklan (Meta Pixel, CAPI & GA4)',
-            'Pengaturan kampanye Meta Ads & Google Ads',
-            'Penjangkauan ulang (retargeting) calon pembeli',
-            'Optimasi anggaran agar biaya per prospek lebih hemat',
-            'Laporan hasil iklan yang jelas & transparan',
-          ],
+          eyebrow: pickLocalized(off.eyebrow, factoryMktOff.eyebrow, 'IKLAN BERBAYAR'),
+          title: pickLocalized(off.title, factoryMktOff.title, mktInDefaults.title),
+          description: pickLocalized(off.description, factoryMktOff.description, mktInDefaults.description),
+          features: sameStringList(off.features, factoryMktOff.features) ? mktInDefaults.features : off.features,
         }
       }
       return off
     }),
     connectedGrowthByCategory: {
-      web: {
+      web: localizeConnectedBlock(cgWebRaw, cgWebFactory, {
         eyebrow: 'SISTEM WEBSITE TERPADU',
         title: 'Desain rapi, koding bersih, dan siap mendatangkan pelanggan.',
         text: 'Setiap halaman dibuat dengan koding kustom agar loading cepat, nyaman diakses di HP, dan mampu mendukung kebutuhan sederhana hingga sistem seperti ERP.',
@@ -348,8 +527,8 @@ export function localizeServicesData(data: ServicesOverviewData, lang: SiteLang)
           { title: 'KODING KUSTOM', subtitle: 'Landing page hingga sistem aplikasi web/ERP' },
           { title: 'SIAP BERKEMBANG', subtitle: 'Mudah dikelola & siap dihubungkan iklan' },
         ],
-      },
-      marketing: {
+      }),
+      marketing: localizeConnectedBlock(cgMktRaw, cgMktFactory, {
         eyebrow: 'SISTEM IKLAN BERBAYAR',
         title: 'Riset audiens, pengaturan iklan, dan optimasi anggaran berjalan bersama.',
         text: 'Fokus murni kami adalah mengelola iklan berbayar secara terstruktur — mulai dari pembacaan target pasar, pelacakan hasil yang akurat, hingga optimasi biaya agar prospek terus bertambah.',
@@ -358,74 +537,74 @@ export function localizeServicesData(data: ServicesOverviewData, lang: SiteLang)
           { title: 'KELOLA IKLAN', subtitle: 'Pengaturan Meta Ads & Google Ads' },
           { title: 'OPTIMASI HASIL', subtitle: 'Prospek naik & biaya lebih hemat' },
         ],
-      },
+      }),
     },
     processByCategory: {
-      web: [
-        {
-          number: '01',
-          title: 'Riset & Perencanaan',
-          description: 'Memetakan tujuan bisnis, kebutuhan calon pembeli, dan susunan halaman atau fitur sistem yang dibutuhkan.',
-          tags: ['Riset Kebutuhan', 'Peta Alur'],
-        },
-        {
-          number: '02',
-          title: 'Desain Tampilan',
-          description: 'Menyusun tampilan bersih dan profesional yang meyakinkan pengunjung mengambil tindakan.',
-          tags: ['Desain Visual', 'Tata Letak'],
-        },
-        {
-          number: '03',
-          title: 'Koding Website & Fitur',
-          description: 'Membangun website atau sistem aplikasi lewat koding kustom yang cepat, aman, dan rapi di HP maupun laptop.',
-          tags: ['Custom Coding', 'Ramah HP'],
-        },
-        {
-          number: '04',
-          title: 'Hosting, Publish & Buku Panduan',
-          description: 'Penyiapan domain, hosting & HTTPS hingga website resmi online, disertai buku panduan lengkap untuk tim Anda.',
-          tags: ['Hosting & Publish', 'Buku Panduan'],
-        },
-      ],
-      marketing: [
-        {
-          number: '01',
-          title: 'Cek Akun & Pelacak Iklan',
-          description: 'Memeriksa riwayat iklan sebelumnya, kebocoran anggaran, serta akurasi Meta Pixel & GA4.',
-          tags: ['Audit Iklan', 'Cek Pelacak'],
-        },
-        {
-          number: '02',
-          title: 'Riset Audiens & Struktur Iklan',
-          description: 'Menentukan segmen target pembeli, penawaran iklan, serta pembagian anggaran per kampanye.',
-          tags: ['Riset Audiens', 'Struktur Kampanye'],
-        },
-        {
-          number: '03',
-          title: 'Tayang Iklan & Uji Target',
-          description: 'Meluncurkan kampanye terstruktur di Meta Ads, Google Ads, atau TikTok Ads dengan pengujian penargetan.',
-          tags: ['Setup Iklan', 'Uji Target'],
-        },
-        {
-          number: '04',
-          title: 'Optimasi Anggaran & Laporan',
-          description: 'Menggeser anggaran ke iklan yang paling menghasilkan, menjangkau ulang calon pembeli, dan mengirim laporan jelas.',
-          tags: ['Optimasi Biaya', 'Laporan Jelas'],
-        },
-      ],
+      web: localizeProcessSteps(
+        data.processByCategory?.web ?? SERVICES_PROCESS_DEFAULT.web,
+        SERVICES_PROCESS_DEFAULT.web,
+        webStepsIn,
+      ),
+      marketing: localizeProcessSteps(
+        data.processByCategory?.marketing ?? SERVICES_PROCESS_DEFAULT.marketing,
+        SERVICES_PROCESS_DEFAULT.marketing,
+        mktStepsIn,
+      ),
     },
     plansByCategory: {
       web: (data.plansByCategory?.web ?? []).map((plan) => {
-        const patch = WEB_PLANS_IN[plan.name.trim().toUpperCase()]
-        return patch ? { ...plan, ...patch } : plan
+        const key = plan.name.trim().toUpperCase()
+        const patch = WEB_PLANS_IN[key]
+        const factory = SERVICES_PLANS_DEFAULT.web.find((p) => p.name.toUpperCase() === key)
+        if (!patch || !factory) return plan
+        return {
+          ...plan,
+          ...(patch.highlightBadge
+            ? {
+                highlightBadge: pickLocalized(
+                  plan.highlightBadge,
+                  [factory.highlightBadge ?? '', 'PAKET 3'],
+                  patch.highlightBadge,
+                ),
+              }
+            : {}),
+          cadence: pickLocalized(plan.cadence, factory.cadence, patch.cadence ?? plan.cadence),
+          summary: pickLocalized(plan.summary, factory.summary, patch.summary ?? plan.summary),
+          techBadge: patch.techBadge
+            ? pickLocalized(plan.techBadge, factory.techBadge ?? '', patch.techBadge)
+            : plan.techBadge,
+          featuresHeading: patch.featuresHeading
+            ? pickLocalized(plan.featuresHeading, factory.featuresHeading ?? '', patch.featuresHeading)
+            : plan.featuresHeading,
+          features:
+            patch.features && sameStringList(plan.features, factory.features) ? patch.features : plan.features,
+        }
       }),
       marketing: (data.plansByCategory?.marketing ?? []).map((plan) => {
-        const patch = MARKETING_PLANS_IN[plan.name.trim()]
-        return patch ? { ...plan, ...patch } : plan
+        const key = plan.name.trim()
+        const patch = MARKETING_PLANS_IN[key]
+        const factory = SERVICES_PLANS_DEFAULT.marketing.find((p) => p.name === key)
+        if (!patch || !factory) return plan
+        return {
+          ...plan,
+          cadence: pickLocalized(plan.cadence, factory.cadence, patch.cadence ?? plan.cadence),
+          summary: pickLocalized(plan.summary, factory.summary, patch.summary ?? plan.summary),
+          features:
+            patch.features && sameStringList(plan.features, factory.features) ? patch.features : plan.features,
+        }
       }),
     },
     planHighlightsByCategory: {
-      web: WEB_HIGHLIGHTS_IN,
+      web: (data.planHighlightsByCategory?.web ?? SERVICES_PLAN_HIGHLIGHTS_DEFAULT.web).map((hl, i) => {
+        const factory = SERVICES_PLAN_HIGHLIGHTS_DEFAULT.web[i]
+        const ind = WEB_HIGHLIGHTS_IN[i]
+        if (!factory || !ind) return hl
+        return {
+          ...hl,
+          title: pickLocalized(hl.title, factory.title, ind.title),
+          subtitle: pickLocalized(hl.subtitle, factory.subtitle, ind.subtitle),
+        }
+      }),
       marketing: data.planHighlightsByCategory?.marketing ?? [],
     },
     planDisclaimerByCategory: {
@@ -437,93 +616,111 @@ export function localizeServicesData(data: ServicesOverviewData, lang: SiteLang)
           : '',
       marketing: data.planDisclaimerByCategory?.marketing ?? '',
     },
-    portfolioProof: isDefaultProof
-      ? {
-          eyebrow: 'BUKTI PORTOFOLIO',
-          title: 'Ingin melihat penerapan proses ini pada proyek nyata?',
-          ctaLabel: 'LIHAT PORTOFOLIO',
-        }
-      : rawProof,
-    ctaTitle:
-      data.ctaTitle === "Let's design a smarter path to growth."
-        ? 'Mari rancang jalur pertumbuhan yang lebih cerdas.'
-        : data.ctaTitle,
+    portfolioProof: {
+      eyebrow: pickLocalized(rawProof.eyebrow, SERVICES_PORTFOLIO_PROOF_DEFAULT.eyebrow, 'BUKTI PORTOFOLIO'),
+      title: pickLocalized(
+        rawProof.title,
+        SERVICES_PORTFOLIO_PROOF_DEFAULT.title,
+        'Ingin melihat penerapan proses ini pada proyek nyata?',
+      ),
+      ctaLabel: pickLocalized(rawProof.ctaLabel, SERVICES_PORTFOLIO_PROOF_DEFAULT.ctaLabel, 'LIHAT PORTOFOLIO'),
+    },
+    ctaTitle: pickLocalized(
+      data.ctaTitle,
+      SERVICES_OVERVIEW.ctaTitle,
+      'Mari rancang jalur pertumbuhan yang lebih cerdas.',
+    ),
   }
 }
 
 export function localizeAboutData(data: AboutData, lang: SiteLang): AboutData {
   if (lang === 'ENG') return data
 
-  const heroTitleLower = (data.hero?.title ?? '').toLowerCase()
-  const heroEyebrowUpper = (data.hero?.eyebrow ?? '').trim().toUpperCase()
-  const isDefaultHero =
-    !heroTitleLower ||
-    heroEyebrowUpper === 'ABOUT DEXS' ||
-    heroEyebrowUpper === 'ABOUT DEXS DIGITAL' ||
-    heroTitleLower.includes('built on strategy')
+  const philInItems = [
+    {
+      title: 'Eksekusi Profesional',
+      description:
+        'Tim ahli yang mengerjakan perencanaan, pembuatan website, konten kreatif, dan iklan digital dengan standar kualitas yang terjaga.',
+    },
+    {
+      title: 'Integritas & Transparansi',
+      description:
+        'Laporan angka yang jujur, dapat dipantau secara langsung, serta pengelolaan biaya yang jelas berlandaskan rasa saling percaya.',
+    },
+    {
+      title: 'Layanan Terbaik',
+      description:
+        'Komunikasi yang cepat tanggap, solusi digital yang disesuaikan kebutuhan bisnis Anda, serta pendampingan jangka panjang.',
+    },
+  ]
 
-  const whoEyebrowUpper = (data.whoWeAre?.eyebrow ?? '').trim().toUpperCase()
-  const isDefaultWho =
-    !whoEyebrowUpper ||
-    whoEyebrowUpper === 'WHO WE ARE' ||
-    (data.whoWeAre?.title ?? '').toLowerCase().includes('one integrated system')
-
-  const missionEyebrowUpper = (data.mission?.eyebrow ?? '').trim().toUpperCase()
-  const isDefaultMission =
-    !missionEyebrowUpper ||
-    missionEyebrowUpper === 'OUR MISSION' ||
-    (data.mission?.title ?? '').toLowerCase().includes('right strategy turns ad spend')
+  const capHeading = data.capabilitiesHeading ?? {
+    eyebrow: 'OUR CAPABILITIES',
+    title: 'Strategy through execution.',
+  }
 
   return {
     ...data,
-    hero: isDefaultHero
-      ? {
-          eyebrow: 'TENTANG DEXS',
-          title: 'Berawal dari rencana yang tepat. Fokus pada hasil nyata.',
-          text: 'Kami adalah agensi Digital Marketing, Website & Kreatif yang membantu brand bertumbuh melalui perencanaan matang, konten menarik, dan iklan berbasis data.',
-        }
-      : data.hero,
-    whoWeAre: isDefaultWho
-      ? {
-          eyebrow: 'SIAPA KAMI',
-          title: 'Satu layanan terpadu yang fokus melampaui sekadar jumlah klik.',
-          text: 'Didukung tim khusus di bidang iklan digital, konten kreatif, penulisan penawaran, dan pembuatan website, kami fokus membantu Anda meraih calon pembeli potensial dan pertumbuhan usaha jangka panjang.',
-        }
-      : data.whoWeAre,
-    mission: isDefaultMission
-      ? {
-          eyebrow: 'MISI KAMI',
-          title: 'Rencana yang tepat membuat biaya iklan berkembang menjadi aset bisnis.',
-          text: 'Tanpa perencanaan yang jelas, biaya iklan mudah membengkak dan tidak efisien. Kami menyatukan perencanaan, materi iklan yang tepat sasaran, dan pengelolaan kampanye dalam satu sistem agar calon pembeli meningkat & biaya iklan lebih hemat.',
-        }
-      : data.mission,
+    hero: {
+      eyebrow: pickLocalized(data.hero?.eyebrow, [ABOUT_DATA.hero.eyebrow, 'ABOUT DEXS DIGITAL'], 'TENTANG DEXS'),
+      title: pickLocalized(
+        data.hero?.title,
+        ABOUT_DATA.hero.title,
+        'Berawal dari rencana yang tepat. Fokus pada hasil nyata.',
+      ),
+      text: pickLocalized(
+        data.hero?.text,
+        ABOUT_DATA.hero.text,
+        'Kami adalah agensi Digital Marketing, Website & Kreatif yang membantu brand bertumbuh melalui perencanaan matang, konten menarik, dan iklan berbasis data.',
+      ),
+    },
+    whoWeAre: {
+      eyebrow: pickLocalized(data.whoWeAre?.eyebrow, ABOUT_DATA.whoWeAre.eyebrow, 'SIAPA KAMI'),
+      title: pickLocalized(
+        data.whoWeAre?.title,
+        ABOUT_DATA.whoWeAre.title,
+        'Satu layanan terpadu yang fokus melampaui sekadar jumlah klik.',
+      ),
+      text: pickLocalized(
+        data.whoWeAre?.text,
+        ABOUT_DATA.whoWeAre.text,
+        'Didukung tim khusus di bidang iklan digital, konten kreatif, penulisan penawaran, dan pembuatan website, kami fokus membantu Anda meraih calon pembeli potensial dan pertumbuhan usaha jangka panjang.',
+      ),
+    },
+    mission: {
+      eyebrow: pickLocalized(data.mission?.eyebrow, ABOUT_DATA.mission.eyebrow, 'MISI KAMI'),
+      title: pickLocalized(
+        data.mission?.title,
+        ABOUT_DATA.mission.title,
+        'Rencana yang tepat membuat biaya iklan berkembang menjadi aset bisnis.',
+      ),
+      text: pickLocalized(
+        data.mission?.text,
+        ABOUT_DATA.mission.text,
+        'Tanpa perencanaan yang jelas, biaya iklan mudah membengkak dan tidak efisien. Kami menyatukan perencanaan, materi iklan yang tepat sasaran, dan pengelolaan kampanye dalam satu sistem agar calon pembeli meningkat & biaya iklan lebih hemat.',
+      ),
+    },
     philosophy: {
-      eyebrow: 'FILOSOFI KAMI',
-      title: 'Profesional, Berintegritas, dan Layanan Terbaik.',
-      items: [
-        {
-          number: '01',
-          title: 'Eksekusi Profesional',
-          description:
-            'Tim ahli yang mengerjakan perencanaan, pembuatan website, konten kreatif, dan iklan digital dengan standar kualitas yang terjaga.',
-        },
-        {
-          number: '02',
-          title: 'Integritas & Transparansi',
-          description:
-            'Laporan angka yang jujur, dapat dipantau secara langsung, serta pengelolaan biaya yang jelas berlandaskan rasa saling percaya.',
-        },
-        {
-          number: '03',
-          title: 'Layanan Terbaik',
-          description:
-            'Komunikasi yang cepat tanggap, solusi digital yang disesuaikan kebutuhan bisnis Anda, serta pendampingan jangka panjang.',
-        },
-      ],
+      eyebrow: pickLocalized(data.philosophy?.eyebrow, OFFICIAL_ABOUT_PHILOSOPHY.eyebrow, 'FILOSOFI KAMI'),
+      title: pickLocalized(
+        data.philosophy?.title,
+        OFFICIAL_ABOUT_PHILOSOPHY.title,
+        'Profesional, Berintegritas, dan Layanan Terbaik.',
+      ),
+      items: (data.philosophy?.items ?? OFFICIAL_ABOUT_PHILOSOPHY.items).map((item, i) => {
+        const f = OFFICIAL_ABOUT_PHILOSOPHY.items[i]
+        const ind = philInItems[i]
+        if (!f || !ind) return item
+        return {
+          ...item,
+          title: pickLocalized(item.title, f.title, ind.title),
+          description: pickLocalized(item.description, f.description ?? '', ind.description),
+        }
+      }),
     },
     capabilitiesHeading: {
-      eyebrow: 'KEAHLIAN KAMI',
-      title: 'Dari perencanaan hingga siap tayang.',
+      eyebrow: pickLocalized(capHeading.eyebrow, 'OUR CAPABILITIES', 'KEAHLIAN KAMI'),
+      title: pickLocalized(capHeading.title, 'Strategy through execution.', 'Dari perencanaan hingga siap tayang.'),
     },
   }
 }
@@ -533,18 +730,66 @@ export function localizeContactData(data: ContactData, lang: SiteLang): ContactD
   return {
     ...data,
     hero: {
-      eyebrow: 'KONTAK',
-      title: 'Mari diskusikan langkah berikutnya.',
-      text: 'Ceritakan kebutuhan bisnis, tujuan utama, serta tantangan yang ingin Anda selesaikan bersama tim kami.',
+      eyebrow: pickLocalized(data.hero?.eyebrow, CONTACT_DATA.hero.eyebrow, 'KONTAK'),
+      title: pickLocalized(data.hero?.title, CONTACT_DATA.hero.title, 'Mari diskusikan langkah berikutnya.'),
+      text: pickLocalized(
+        data.hero?.text,
+        CONTACT_DATA.hero.text,
+        'Ceritakan kebutuhan bisnis, tujuan utama, serta tantangan yang ingin Anda selesaikan bersama tim kami.',
+      ),
     },
     side: {
       ...data.side,
-      heading: 'Mulai diskusi.',
-      description: 'Bagikan sedikit konteks agar kami dapat menyiapkan saran dan langkah awal yang paling relevan.',
-      inquiriesLabel: 'PERTANYAAN UMUM',
-      responseLabel: 'WAKTU RESPON',
-      responseTime: 'Dalam 1x24 jam.',
+      heading: pickLocalized(data.side?.heading, CONTACT_DATA.side.heading, 'Mulai diskusi.'),
+      description: pickLocalized(
+        data.side?.description,
+        CONTACT_DATA.side.description,
+        'Bagikan sedikit konteks agar kami dapat menyiapkan saran dan langkah awal yang paling relevan.',
+      ),
+      inquiriesLabel: pickLocalized(data.side?.inquiriesLabel, CONTACT_DATA.side.inquiriesLabel, 'PERTANYAAN UMUM'),
+      responseLabel: pickLocalized(data.side?.responseLabel, CONTACT_DATA.side.responseLabel, 'WAKTU RESPON'),
+      responseTime: pickLocalized(data.side?.responseTime, CONTACT_DATA.side.responseTime, 'Dalam 1x24 jam.'),
     },
+  }
+}
+
+export function localizeWorkPageData(data: WorkPageData, lang: SiteLang): WorkPageData {
+  if (lang === 'ENG') return data
+  return {
+    hero: {
+      eyebrow: pickLocalized(data.hero?.eyebrow, WORK_PAGE_DEFAULT.hero.eyebrow, 'PORTOFOLIO KAMI'),
+      title: pickLocalized(data.hero?.title, WORK_PAGE_DEFAULT.hero.title, 'Setiap karya dibuat untuk hasil nyata.'),
+      text: pickLocalized(
+        data.hero?.text,
+        WORK_PAGE_DEFAULT.hero.text,
+        'Website siap pakai dan kampanye iklan terarah untuk membantu menarik lebih banyak pelanggan.',
+      ),
+    },
+    ctaTitle: pickLocalized(
+      data.ctaTitle,
+      WORK_PAGE_DEFAULT.ctaTitle,
+      'Keunggulan digital Anda berikutnya dimulai di sini.',
+    ),
+  }
+}
+
+export function localizeInsightsPageData(data: InsightsPageData, lang: SiteLang): InsightsPageData {
+  if (lang === 'ENG') return data
+  return {
+    hero: {
+      eyebrow: pickLocalized(data.hero?.eyebrow, INSIGHTS_PAGE_DEFAULT.hero.eyebrow, 'INSIGHT'),
+      title: pickLocalized(data.hero?.title, INSIGHTS_PAGE_DEFAULT.hero.title, 'Tips & wawasan bisnis digital.'),
+      text: pickLocalized(
+        data.hero?.text,
+        INSIGHTS_PAGE_DEFAULT.hero.text,
+        'Panduan praktis seputar website, iklan berbayar, dan cara membantu pengunjung lebih yakin membeli.',
+      ),
+    },
+    ctaTitle: pickLocalized(
+      data.ctaTitle,
+      INSIGHTS_PAGE_DEFAULT.ctaTitle,
+      'Langkah yang tepat membawa pertumbuhan usaha yang lebih baik.',
+    ),
   }
 }
 

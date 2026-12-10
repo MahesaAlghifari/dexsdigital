@@ -3,7 +3,6 @@ import type { CaseStudySection, Project, ProjectCategory } from '@/types'
 export const WORK_FILTERS: ProjectCategory[] = [
   'Web Development',
   'Performance Marketing',
-  'Digital Experience',
 ]
 
 export const PROJECTS: Project[] = [

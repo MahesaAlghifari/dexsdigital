@@ -10,7 +10,7 @@ export type ProjectMockupStyle =
 
 export type MockupFitMode = 'fill' | 'fit' | 'crop'
 
-export type ProjectCategory = 'Web Development' | 'Performance Marketing' | 'Digital Experience'
+export type ProjectCategory = 'Web Development' | 'Performance Marketing'
 
 export type ProjectStackKey =
   // Programming & Markup (12)
@@ -151,16 +151,47 @@ export interface ProjectDetail extends Project {
   related: Project[]
 }
 
+export type InsightRobotsDirective =
+  | 'index, follow'
+  | 'noindex, follow'
+  | 'index, nofollow'
+  | 'noindex, nofollow'
+
+export type InsightSchemaType = 'Article' | 'FAQ' | 'Article+FAQ'
+
+export interface InsightFaqItem {
+  question: string
+  answer: string
+}
+
+export interface InsightSeoConfig {
+  tone?: ProjectTone
+  focusKeyword?: string
+  relatedKeywords?: string[]
+  seoTitle?: string
+  metaDescription?: string
+  coverImageAlt?: string
+  ogTitle?: string
+  ogDescription?: string
+  ogImageUrl?: string | null
+  canonicalUrl?: string
+  robots?: InsightRobotsDirective
+  schemaType?: InsightSchemaType
+  faqItems?: InsightFaqItem[]
+}
+
 export interface InsightArticle {
   slug: string
   category: string
   date: string
   title: string
   excerpt: string
+  tone?: ProjectTone
   coverImageUrl?: string | null
   authorName?: string
   authorRole?: string
   readTime?: string
+  seo?: InsightSeoConfig
 }
 
 export interface InsightDetail extends InsightArticle {
@@ -182,7 +213,10 @@ export interface SiteSettings {
   siteName: string
   tagline: string
   officeAddress?: string
+  footerCopyrightTagline?: string
+  headerCtaLabel?: string
   contactEmail: string
+  leadNotifyEmail?: string
   whatsappNumber?: string
   whatsappMessage?: string
   responseTimeText: string
@@ -233,6 +267,7 @@ export interface HomeTestimonialItem {
   quote: string
   author: string
   role: string
+  imageUrl?: string | null
 }
 
 export interface HomeBriefSectionCopy {
@@ -295,6 +330,13 @@ export interface HomeData {
   selectedWork?: {
     eyebrow: string
     title: string
+    subtitle?: string
+    ctaLabel?: string
+  }
+  bottomCta?: {
+    badge: string
+    prompt: string
+    buttonLabel: string
   }
   whyDexs: {
     eyebrow: string
@@ -413,13 +455,49 @@ export interface LeadSubmissionResponse {
 
 export type LeadStatus = 'new' | 'contacted' | 'qualified' | 'archived'
 export type PublishStatus = 'draft' | 'published' | 'archived'
-export type PageContentSlug = 'home' | 'services' | 'about' | 'contact'
+export interface WorkPageData {
+  hero: { eyebrow: string; title: string; text: string }
+  ctaTitle: string
+}
+
+export interface InsightsPageData {
+  hero: { eyebrow: string; title: string; text: string }
+  ctaTitle: string
+}
+
+export type PageContentSlug = 'home' | 'services' | 'about' | 'contact' | 'work' | 'insights'
+
+export type AdminPermission =
+  | 'overview'
+  | 'leads'
+  | 'projects'
+  | 'services'
+  | 'insights'
+  | 'pages'
+  | 'media'
+  | 'settings'
+  | 'users'
+
+export type AdminRolePreset = 'super_admin' | 'writer_leads' | 'leads_only' | 'custom'
 
 export interface AdminSession {
   userId: string
   email: string
+  fullName: string
+  jobTitle: string
   role: string
+  isActive: boolean
+  permissions: AdminPermission[]
 }
+
+export interface AdminManagedUser extends AdminSession {
+  birthDate: string | null
+  lastSignInAt: string | null
+  createdAt: string | null
+  updatedAt: string | null
+}
+
+export type LeadSource = 'contact' | 'newsletter'
 
 export interface AdminLead {
   id: string
@@ -431,6 +509,8 @@ export interface AdminLead {
   service: string
   budget: string | null
   details: string
+  leadSource: LeadSource
+  unsubscribedAt: string | null
   status: LeadStatus
   adminNotes: string | null
   createdAt: string
@@ -520,11 +600,14 @@ export interface AdminInsight {
   publishedDate: string
   title: string
   excerpt: string
+  tone?: ProjectTone
   coverImageUrl: string | null
   authorName: string
   authorRole: string
   readTime: string
   bodyBlocks: ContentBlock[]
+  seo?: InsightSeoConfig
+  newsletterSentAt: string | null
   status: PublishStatus
   sortOrder: number
   createdAt: string
@@ -538,11 +621,13 @@ export interface AdminInsightInput {
   publishedDate: string
   title: string
   excerpt: string
+  tone?: ProjectTone
   coverImageUrl: string | null
   authorName?: string
   authorRole?: string
   readTime?: string
   bodyBlocks: ContentBlock[]
+  seo?: InsightSeoConfig
   status: PublishStatus
   sortOrder: number
 }

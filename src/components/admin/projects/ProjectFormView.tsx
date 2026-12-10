@@ -487,7 +487,7 @@ export function ProjectFormView({
                 <div>
                   <h3 className="font-display text-base font-bold text-navy">Identity &amp; Publish Status</h3>
                   <p className="mt-0.5 text-xs text-slate">
-                    Assign workspace category: Web Development and Digital Experience support Live &amp; Repo URLs, while Performance Marketing focuses on funnel metrics.
+                    Pilih kategori workspace: Web Development untuk website/sistem (mendukung Live URL), atau Performance Marketing untuk kampanye &amp; metrik funnel.
                   </p>
                 </div>
 
@@ -760,13 +760,15 @@ export function ProjectFormView({
                     </div>
                   </div>
 
-                  <AdminOptionCardGroup
-                    label="Fallback Visual Tone"
-                    options={TONE_OPTIONS}
-                    value={form.tone}
-                    onChange={(tone) => setForm((p) => ({ ...p, tone }))}
-                    columns={2}
-                  />
+                  {(!form.mockupStyle || form.mockupStyle === 'none') && (
+                    <AdminOptionCardGroup
+                      label="Fallback Visual Tone"
+                      options={TONE_OPTIONS}
+                      value={form.tone}
+                      onChange={(tone) => setForm((p) => ({ ...p, tone }))}
+                      columns={2}
+                    />
+                  )}
                 </div>
               </div>
             </section>

@@ -37,7 +37,6 @@ export const MAX_STAGE_DELIVERABLES = 3
 export const CATEGORY_FILTER_TABS: Array<{ value: CategoryFilterTab; label: string }> = [
   { value: 'Web Development', label: 'Web Development' },
   { value: 'Performance Marketing', label: 'Performance Marketing' },
-  { value: 'Digital Experience', label: 'Digital Experience' },
 ]
 
 export const STATUS_OPTIONS: Array<{ value: PublishStatus; title: string; subtitle: string }> = [
@@ -210,22 +209,19 @@ export function getAllowedStackGroups(category: ProjectCategory): StackGroup[] {
     : ['language', 'framework', 'backend', 'design']
 }
 
-export function categoryToQueryParam(category: ProjectCategory): 'web' | 'marketing' | 'digital' {
+export function categoryToQueryParam(category: ProjectCategory): 'web' | 'marketing' {
   if (category === 'Performance Marketing') return 'marketing'
-  if (category === 'Digital Experience') return 'digital'
   return 'web'
 }
 
 export function queryParamToCategory(param: string | null): ProjectCategory {
   if (param === 'marketing') return 'Performance Marketing'
-  if (param === 'digital') return 'Digital Experience'
   return 'Web Development'
 }
 
 export function getCategoryBadgeClass(category: ProjectCategory): string {
   if (category === 'Web Development') return 'bg-soft text-blue'
   if (category === 'Performance Marketing') return 'bg-[#ece8ff] text-violet'
-  if (category === 'Digital Experience') return 'bg-emerald-50 text-emerald-800'
   return 'bg-ice text-navy'
 }
 

@@ -7,20 +7,38 @@ export interface Database {
         Row: {
           user_id: string
           email: string
+          full_name: string
+          job_title: string
+          birth_date: string | null
           role: string
+          is_active: boolean
+          permissions: Json
           created_at: string
+          updated_at: string
         }
         Insert: {
           user_id: string
           email: string
+          full_name?: string
+          job_title?: string
+          birth_date?: string | null
           role?: string
+          is_active?: boolean
+          permissions?: Json
           created_at?: string
+          updated_at?: string
         }
         Update: {
           user_id?: string
           email?: string
+          full_name?: string
+          job_title?: string
+          birth_date?: string | null
           role?: string
+          is_active?: boolean
+          permissions?: Json
           created_at?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -29,7 +47,11 @@ export interface Database {
           id: number
           site_name: string
           tagline: string
+          office_address: string
+          footer_copyright_tagline: string
+          header_cta_label: string
           contact_email: string
+          lead_notify_email: string
           whatsapp_number: string
           whatsapp_message: string
           response_time_text: string
@@ -47,7 +69,11 @@ export interface Database {
           id?: number
           site_name: string
           tagline: string
+          office_address?: string
+          footer_copyright_tagline?: string
+          header_cta_label?: string
           contact_email: string
+          lead_notify_email?: string
           whatsapp_number?: string
           whatsapp_message?: string
           response_time_text: string
@@ -65,7 +91,11 @@ export interface Database {
           id?: number
           site_name?: string
           tagline?: string
+          office_address?: string
+          footer_copyright_tagline?: string
+          header_cta_label?: string
           contact_email?: string
+          lead_notify_email?: string
           whatsapp_number?: string
           whatsapp_message?: string
           response_time_text?: string
@@ -105,7 +135,7 @@ export interface Database {
           slug: string
           name: string
           industry: string
-          category: 'Web Development' | 'Performance Marketing' | 'Digital Experience'
+          category: 'Web Development' | 'Performance Marketing'
           services: string
           overview: string
           tone: 'visual-blue' | 'visual-cream' | 'visual-navy' | 'visual-violet'
@@ -143,7 +173,7 @@ export interface Database {
           slug: string
           name: string
           industry: string
-          category: 'Web Development' | 'Performance Marketing' | 'Digital Experience'
+          category: 'Web Development' | 'Performance Marketing'
           services: string
           overview: string
           tone?: 'visual-blue' | 'visual-cream' | 'visual-navy' | 'visual-violet'
@@ -181,7 +211,7 @@ export interface Database {
           slug?: string
           name?: string
           industry?: string
-          category?: 'Web Development' | 'Performance Marketing' | 'Digital Experience'
+          category?: 'Web Development' | 'Performance Marketing'
           services?: string
           overview?: string
           tone?: 'visual-blue' | 'visual-cream' | 'visual-navy' | 'visual-violet'
@@ -271,6 +301,8 @@ export interface Database {
           author_role: string
           read_time: string
           body_blocks: Json
+          seo_config?: Json | null
+          newsletter_sent_at: string | null
           status: 'draft' | 'published' | 'archived'
           sort_order: number
           created_at: string
@@ -288,6 +320,8 @@ export interface Database {
           author_role?: string
           read_time?: string
           body_blocks?: Json
+          seo_config?: Json | null
+          newsletter_sent_at?: string | null
           status?: 'draft' | 'published' | 'archived'
           sort_order?: number
           created_at?: string
@@ -305,6 +339,8 @@ export interface Database {
           author_role?: string
           read_time?: string
           body_blocks?: Json
+          seo_config?: Json | null
+          newsletter_sent_at?: string | null
           status?: 'draft' | 'published' | 'archived'
           sort_order?: number
           created_at?: string
@@ -323,6 +359,8 @@ export interface Database {
           service: string
           budget: string | null
           details: string
+          lead_source: 'contact' | 'newsletter'
+          unsubscribed_at: string | null
           status: 'new' | 'contacted' | 'qualified' | 'archived'
           admin_notes: string | null
           created_at: string
@@ -338,6 +376,8 @@ export interface Database {
           service: string
           budget?: string | null
           details: string
+          lead_source?: 'contact' | 'newsletter'
+          unsubscribed_at?: string | null
           status?: 'new' | 'contacted' | 'qualified' | 'archived'
           admin_notes?: string | null
           created_at?: string
@@ -353,6 +393,8 @@ export interface Database {
           service?: string
           budget?: string | null
           details?: string
+          lead_source?: 'contact' | 'newsletter'
+          unsubscribed_at?: string | null
           status?: 'new' | 'contacted' | 'qualified' | 'archived'
           admin_notes?: string | null
           created_at?: string

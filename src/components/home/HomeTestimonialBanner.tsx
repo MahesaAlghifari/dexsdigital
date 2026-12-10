@@ -114,7 +114,7 @@ export function HomeTestimonialBanner({ testimonials }: { testimonials?: HomeTes
 
                 <div className="relative z-10 aspect-[4/3] w-full overflow-hidden bg-navy">
                   <img
-                    src={resolveMediaUrl('/media/studio/studio-workspace.webp')}
+                    src={resolveMediaUrl(active.imageUrl?.trim() || '/media/studio/studio-workspace.webp')}
                     alt="Dexs Digital studio workspace — Web Development, Creative Content & Performance Marketing"
                     className={`dexs-founder-portrait h-full w-full object-cover object-center select-none ${
                       inView ? 'is-inview' : ''

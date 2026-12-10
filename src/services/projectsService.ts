@@ -8,11 +8,14 @@ import { parseDeliverables, parseGalleryImages, parseMetrics, parseStackKeys } f
 const VALID_CATEGORIES = new Set<ProjectCategory>([
   'Web Development',
   'Performance Marketing',
-  'Digital Experience',
 ])
 
 function isProjectCategory(value: string): value is ProjectCategory {
   return VALID_CATEGORIES.has(value as ProjectCategory)
+}
+
+function sanitizeProjectCategory(value: string): ProjectCategory {
+  return value === 'Performance Marketing' ? 'Performance Marketing' : 'Web Development'
 }
 
 type ProjectRow = Database['public']['Tables']['projects']['Row']
@@ -23,7 +26,7 @@ function mapProjectRow(row: ProjectRow): Project {
     slug: row.slug,
     name: row.name,
     industry: row.industry,
-    category: row.category,
+    category: sanitizeProjectCategory(row.category),
     services: row.services,
     overview: row.overview,
     tone: row.tone,

@@ -5,12 +5,47 @@ interface LeadRecord {
   id?: string
   name?: string
   email?: string
+  phone?: string | null
   company?: string
   website?: string | null
   service?: string
   budget?: string | null
   details?: string
   created_at?: string
+}
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+async function resolveRecipientEmail(): Promise<string> {
+  const supabaseUrl = Deno.env.get('SUPABASE_URL')?.trim()
+  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')?.trim()
+  if (supabaseUrl && serviceKey) {
+    try {
+      const res = await fetch(
+        `${supabaseUrl}/rest/v1/site_settings?id=eq.1&select=lead_notify_email,contact_email&limit=1`,
+        {
+          headers: {
+            apikey: serviceKey,
+            Authorization: `Bearer ${serviceKey}`,
+          },
+        },
+      )
+      if (res.ok) {
+        const rows = (await res.json()) as Array<{
+          lead_notify_email?: string | null
+          contact_email?: string | null
+        }>
+        const row = rows[0]
+        const notifyCandidate = row?.lead_notify_email?.trim() ?? ''
+        if (notifyCandidate && EMAIL_REGEX.test(notifyCandidate)) return notifyCandidate
+        const contactCandidate = row?.contact_email?.trim() ?? ''
+        if (contactCandidate && EMAIL_REGEX.test(contactCandidate)) return contactCandidate
+      }
+    } catch {
+      // Fallback cleanly to LEAD_NOTIFY_TO env secret if DB lookup fails transiently.
+    }
+  }
+  return Deno.env.get('LEAD_NOTIFY_TO')?.trim() ?? ''
 }
 
 interface WebhookPayload {
@@ -64,16 +99,22 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
 
   const resendApiKey = Deno.env.get('RESEND_API_KEY')?.trim()
-  const notifyTo = Deno.env.get('LEAD_NOTIFY_TO')?.trim()
+  const notifyTo = await resolveRecipientEmail()
   const notifyFrom = Deno.env.get('LEAD_NOTIFY_FROM')?.trim() || 'Dexs Digital <onboarding@resend.dev>'
 
   if (!resendApiKey || !notifyTo) {
-    return jsonResponse({ skipped: true, reason: 'RESEND_API_KEY or LEAD_NOTIFY_TO not configured' }, 200)
+    return jsonResponse({ skipped: true, reason: 'RESEND_API_KEY or recipient email not configured' }, 200)
   }
 
   const lead = payload.record
   const safeName = escapeHtml(lead.name)
   const safeEmail = escapeHtml(lead.email)
+  const safePhone = escapeHtml(lead.phone) || '—'
+  const digitsPhone = (lead.phone ?? '').replace(/[^\d]/g, '')
+  const phoneCell =
+    digitsPhone.length >= 8
+      ? `<a href="https://wa.me/${digitsPhone}" style="color: #245bdb; text-decoration: none; font-weight: 600;">${safePhone}</a>`
+      : safePhone
   const safeCompany = escapeHtml(lead.company)
   const safeWebsite = escapeHtml(lead.website) || '—'
   const safeService = escapeHtml(lead.service)
@@ -86,6 +127,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       <h2 style="margin: 0 0 20px; font-size: 24px;">${safeCompany} — ${safeName}</h2>
       <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px; font-size: 14px;">
         <tr><td style="padding: 8px 0; color: #5e6779; width: 140px;">Email</td><td style="padding: 8px 0;">${safeEmail}</td></tr>
+        <tr><td style="padding: 8px 0; color: #5e6779;">WhatsApp / Telepon</td><td style="padding: 8px 0;">${phoneCell}</td></tr>
         <tr><td style="padding: 8px 0; color: #5e6779;">Website</td><td style="padding: 8px 0;">${safeWebsite}</td></tr>
         <tr><td style="padding: 8px 0; color: #5e6779;">Service</td><td style="padding: 8px 0;">${safeService}</td></tr>
         <tr><td style="padding: 8px 0; color: #5e6779;">Budget</td><td style="padding: 8px 0;">${safeBudget}</td></tr>

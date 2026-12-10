@@ -202,7 +202,8 @@ export function Footer({ settings, inert = false }: { settings: SiteSettings; in
       <div className="w-full rounded-none bg-blue pt-4 pb-24 text-xs font-medium tracking-[0.04em] text-white/95 sm:py-4">
         <div className="shell flex flex-col items-start justify-between gap-3 pr-14 sm:flex-row sm:items-center sm:pr-20 lg:pr-24">
           <p className="leading-relaxed">
-            © {new Date().getFullYear()} {settings.siteName} — {t.chrome.footerCopyrightTagline}
+            © {new Date().getFullYear()} {settings.siteName} —{' '}
+            {settings.footerCopyrightTagline?.trim() || t.chrome.footerCopyrightTagline}
           </p>
 
           {activeLegal.length > 0 && (

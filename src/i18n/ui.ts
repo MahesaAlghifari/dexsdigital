@@ -412,7 +412,6 @@ export const UI_DICTIONARY: Record<SiteLang, UiDictionary> = {
       filterLabels: {
         'Web Development': 'Web Development',
         'Performance Marketing': 'Performance Marketing',
-        'Digital Experience': 'Digital Experience',
       },
       emptyPortfolioTag: 'PORTFOLIO IN PROGRESS',
       emptyPortfolioTitle: 'New case studies are on the way.',
@@ -772,7 +771,6 @@ export const UI_DICTIONARY: Record<SiteLang, UiDictionary> = {
       filterLabels: {
         'Web Development': 'Pembuatan Website',
         'Performance Marketing': 'Iklan Berbayar',
-        'Digital Experience': 'Pengalaman Digital',
       },
       emptyPortfolioTag: 'PORTOFOLIO DIPERBARUI',
       emptyPortfolioTitle: 'Portofolio proyek terbaru sedang disiapkan.',

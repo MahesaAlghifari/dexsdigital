@@ -32,7 +32,6 @@ interface ProjectListViewProps {
 
 function getNewProjectButtonLabel(category: CategoryFilterTab): string {
   if (category === 'Performance Marketing') return '+ New Marketing Project'
-  if (category === 'Digital Experience') return '+ New Digital Experience'
   return '+ New Web Project'
 }
 

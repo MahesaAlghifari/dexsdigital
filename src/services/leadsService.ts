@@ -1,8 +1,10 @@
 import { hasSupabase, supabase } from '@/lib/supabase'
 import type { LeadSubmissionPayload, LeadSubmissionResponse } from '@/types'
+import { classifyLeadSource } from '@/utils/leadClassification'
 
 export async function submitLead(payload: LeadSubmissionPayload): Promise<LeadSubmissionResponse> {
   if (hasSupabase() && supabase) {
+    const leadSource = classifyLeadSource(payload)
     // Do NOT chain .select() here: anon role lacks SELECT permission on leads under RLS.
     const { error } = await supabase.from('leads').insert({
       name: payload.name,
@@ -13,6 +15,7 @@ export async function submitLead(payload: LeadSubmissionPayload): Promise<LeadSu
       service: payload.service,
       budget: null,
       details: payload.details,
+      lead_source: leadSource,
     })
 
     if (error) {

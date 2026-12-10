@@ -151,7 +151,7 @@ export function Header({ settings, menuOpen, setMenuOpen, toggleButtonRef }: Hea
               className="inline-flex min-h-[54px] items-center justify-between gap-2.5 rounded-none bg-blue px-6 py-3 font-display text-xs font-bold tracking-[0.12em] whitespace-nowrap text-white uppercase transition-colors hover:bg-navy"
               onClick={() => setMenuOpen(false)}
             >
-              <span>{t.chrome.letsTalk}</span>
+              <span>{settings.headerCtaLabel?.trim() || t.chrome.letsTalk}</span>
               <ArrowIcon />
             </Link>
           </div>
@@ -170,7 +170,7 @@ export function Header({ settings, menuOpen, setMenuOpen, toggleButtonRef }: Hea
             className="inline-flex min-h-11 items-center justify-center gap-2.5 rounded-none bg-blue px-5 py-3 font-display text-xs font-bold tracking-[0.12em] whitespace-nowrap text-white uppercase transition-colors hover:bg-navy xl:px-6"
             onClick={() => setMenuOpen(false)}
           >
-            <span>{t.chrome.letsTalk}</span>
+            <span>{settings.headerCtaLabel?.trim() || t.chrome.letsTalk}</span>
             <ArrowIcon />
           </Link>
         </div>

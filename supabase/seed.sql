@@ -717,7 +717,7 @@ FROM stage_seed s
 JOIN public.projects p ON p.slug = s.slug
 ON CONFLICT (project_id, section_key) DO NOTHING;
 
--- 5. Insights (5 articles with body_blocks)
+-- 5. Insights (5 articles with body_blocks + seo_config)
 INSERT INTO public.insights (
   slug,
   category,
@@ -729,6 +729,7 @@ INSERT INTO public.insights (
   author_role,
   read_time,
   body_blocks,
+  seo_config,
   status,
   sort_order
 )
@@ -773,6 +774,25 @@ VALUES
         "text": "Analytics, user behavior, campaign context, and commercial data should inform ongoing improvements. Launch is not the end of the work. It is the beginning of better information."
       }
     ]'::jsonb,
+    '{
+      "focusKeyword": "business website",
+      "relatedKeywords": ["digital experience", "website conversion"],
+      "seoTitle": "Why Your Business Website Drives Long-Term Growth",
+      "metaDescription": "Discover why a strategic business website is more than a digital brochure and how clarity, UX, and analytics turn visitors into qualified client leads.",
+      "coverImageAlt": "Ilustrasi strategi website bisnis modern Dexs Digital untuk membangun kepercayaan klien",
+      "robots": "index, follow",
+      "schemaType": "Article+FAQ",
+      "faqItems": [
+        {
+          "question": "Why is a business website more than just a digital brochure?",
+          "answer": "A well-built business website actively builds credibility, explains your offer clearly, captures leads, and connects visitor analytics directly to sales growth."
+        },
+        {
+          "question": "When should a company redesign or upgrade its website?",
+          "answer": "When traffic grows from ads or search but visitors rarely inquire, or when your current site fails to communicate your positioning clearly on mobile."
+        }
+      ]
+    }'::jsonb,
     'published',
     1
   ),
@@ -816,6 +836,15 @@ VALUES
         "text": "Analytics, user behavior, campaign context, and commercial data should inform ongoing improvements. Launch is not the end of the work. It is the beginning of better information."
       }
     ]'::jsonb,
+    '{
+      "focusKeyword": "landing page",
+      "relatedKeywords": ["conversion optimization", "message clarity"],
+      "seoTitle": "What Makes a High-Converting Landing Page? | Dexs",
+      "metaDescription": "Learn what makes a landing page convert effectively through strong message hierarchy, fast mobile loading, social proof, and frictionless inquiry CTAs.",
+      "coverImageAlt": "Desain struktur landing page dengan konversi tinggi untuk kampanye digital",
+      "robots": "index, follow",
+      "schemaType": "Article"
+    }'::jsonb,
     'published',
     2
   ),
@@ -859,6 +888,15 @@ VALUES
         "text": "Analytics, user behavior, campaign context, and commercial data should inform ongoing improvements. Launch is not the end of the work. It is the beginning of better information."
       }
     ]'::jsonb,
+    '{
+      "focusKeyword": "paid advertising",
+      "relatedKeywords": ["campaign metrics", "ROAS", "cost per lead"],
+      "seoTitle": "Paid Advertising Metrics That Drive Real Business ROI",
+      "metaDescription": "Understand the paid advertising metrics that actually matter beyond clicks, from cost per qualified lead to ROAS and landing page conversion alignment.",
+      "coverImageAlt": "Grafik evaluasi performa iklan berbayar Meta Ads dan Google Ads",
+      "robots": "index, follow",
+      "schemaType": "Article"
+    }'::jsonb,
     'published',
     3
   ),
@@ -902,6 +940,15 @@ VALUES
         "text": "Analytics, user behavior, campaign context, and commercial data should inform ongoing improvements. Launch is not the end of the work. It is the beginning of better information."
       }
     ]'::jsonb,
+    '{
+      "focusKeyword": "design and performance",
+      "relatedKeywords": ["UX clarity", "website speed"],
+      "seoTitle": "Why Web Design and Performance Must Work Together",
+      "metaDescription": "See how combining crisp visual hierarchy with fast technical performance removes buyer friction and elevates brand trust across desktop and mobile devices.",
+      "coverImageAlt": "Kolaborasi desain UI/UX bersih dan kecepatan performa website",
+      "robots": "index, follow",
+      "schemaType": "Article"
+    }'::jsonb,
     'published',
     4
   ),
@@ -945,6 +992,15 @@ VALUES
         "text": "Analytics, user behavior, campaign context, and commercial data should inform ongoing improvements. Launch is not the end of the work. It is the beginning of better information."
       }
     ]'::jsonb,
+    '{
+      "focusKeyword": "website mistakes",
+      "relatedKeywords": ["business growth", "digital credibility"],
+      "seoTitle": "5 Common Website Mistakes Hurting Business Growth",
+      "metaDescription": "Avoid five common website mistakes that hurt business credibility, slow down mobile visitors, and cost your company valuable inbound leads every month.",
+      "coverImageAlt": "Daftar kesalahan umum website bisnis yang menghambat pertumbuhan leads",
+      "robots": "index, follow",
+      "schemaType": "Article"
+    }'::jsonb,
     'published',
     5
   )

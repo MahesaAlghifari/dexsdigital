@@ -1,12 +1,19 @@
 import { useEffect } from 'react'
+import type { InsightRobotsDirective } from '@/types'
 
 const DEFAULT_DESCRIPTION =
   'Dexs Digital combines digital strategy, web development, and performance marketing to help businesses grow.'
 
 export interface PageMetaOptions {
   noIndex?: boolean
+  robotsDirective?: InsightRobotsDirective
   ogImage?: string | null
+  ogTitle?: string
+  ogDescription?: string
+  ogType?: 'website' | 'article'
   canonicalPath?: string
+  canonicalUrl?: string
+  jsonLdSchemas?: Array<Record<string, unknown>>
 }
 
 function upsertMeta(attrName: 'name' | 'property', attrVal: string, content: string) {
@@ -29,7 +36,14 @@ function upsertCanonical(href: string) {
   link.href = href
 }
 
-function resolveCanonicalUrl(canonicalPath?: string): string {
+function resolveCanonicalUrl(canonicalUrl?: string, canonicalPath?: string): string {
+  const custom = canonicalUrl?.trim()
+  if (custom) {
+    if (/^https?:\/\//i.test(custom)) return custom
+    const base = import.meta.env.BASE_URL.replace(/\/+$/, '')
+    const cleanPath = custom.startsWith('/') ? custom : `/${custom}`
+    return `${window.location.origin}${base}${cleanPath}`
+  }
   if (!canonicalPath) {
     return `${window.location.origin}${window.location.pathname}`
   }
@@ -60,27 +74,76 @@ export function usePageMeta(
   options?: PageMetaOptions,
 ) {
   const noIndex = options?.noIndex
+  const robotsDirective = options?.robotsDirective
   const ogImage = options?.ogImage
+  const ogTitle = options?.ogTitle
+  const ogDescription = options?.ogDescription
+  const ogType = options?.ogType ?? 'website'
   const canonicalPath = options?.canonicalPath
+  const canonicalUrlOption = options?.canonicalUrl
+  const jsonLdSerialized = options?.jsonLdSchemas?.length
+    ? JSON.stringify(options.jsonLdSchemas)
+    : ''
 
   useEffect(() => {
     const resolvedDesc = description?.trim() || DEFAULT_DESCRIPTION
-    const canonicalUrl = resolveCanonicalUrl(canonicalPath)
+    const resolvedOgTitle = ogTitle?.trim() || title
+    const resolvedOgDesc = ogDescription?.trim() || resolvedDesc
+    const canonicalUrl = resolveCanonicalUrl(canonicalUrlOption, canonicalPath)
     const imageUrl = resolveOgImageUrl(ogImage)
 
     document.title = title
     upsertMeta('name', 'description', resolvedDesc)
-    upsertMeta('property', 'og:title', title)
-    upsertMeta('name', 'twitter:title', title)
-    upsertMeta('property', 'og:description', resolvedDesc)
-    upsertMeta('name', 'twitter:description', resolvedDesc)
+    upsertMeta('property', 'og:type', ogType)
+    upsertMeta('property', 'og:title', resolvedOgTitle)
+    upsertMeta('name', 'twitter:title', resolvedOgTitle)
+    upsertMeta('property', 'og:description', resolvedOgDesc)
+    upsertMeta('name', 'twitter:description', resolvedOgDesc)
     upsertMeta('property', 'og:url', canonicalUrl)
     upsertMeta('property', 'og:image', imageUrl)
     upsertMeta('name', 'twitter:image', imageUrl)
     upsertCanonical(canonicalUrl)
 
-    if (typeof noIndex === 'boolean') {
+    if (robotsDirective) {
+      upsertMeta('name', 'robots', robotsDirective)
+    } else if (typeof noIndex === 'boolean') {
       syncRobotsMeta(noIndex)
     }
-  }, [title, description, noIndex, ogImage, canonicalPath])
+  }, [
+    title,
+    description,
+    noIndex,
+    robotsDirective,
+    ogImage,
+    ogTitle,
+    ogDescription,
+    ogType,
+    canonicalPath,
+    canonicalUrlOption,
+  ])
+
+  useEffect(() => {
+    const existing = document.querySelectorAll('script[data-dexs-jsonld="true"]')
+    existing.forEach((node) => node.remove())
+
+    if (!jsonLdSerialized) {
+      return undefined
+    }
+
+    const parsed = JSON.parse(jsonLdSerialized) as Array<Record<string, unknown>>
+    const inserted: HTMLScriptElement[] = []
+
+    for (const schema of parsed) {
+      const script = document.createElement('script')
+      script.type = 'application/ld+json'
+      script.setAttribute('data-dexs-jsonld', 'true')
+      script.text = JSON.stringify(schema)
+      document.head.appendChild(script)
+      inserted.push(script)
+    }
+
+    return () => {
+      inserted.forEach((node) => node.remove())
+    }
+  }, [jsonLdSerialized])
 }

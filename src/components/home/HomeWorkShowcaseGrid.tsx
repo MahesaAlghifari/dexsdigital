@@ -4,7 +4,7 @@ import { ProjectVisual } from '@/components/work/ProjectVisual'
 import { StackLogoBadge } from '@/components/work/StackLogoRegistry'
 import { useSectionInView } from '@/hooks/useSectionInView'
 import { localizeProject, useLanguage } from '@/i18n'
-import type { Project } from '@/types'
+import type { HomeData, Project } from '@/types'
 
 function getCompactBadgeLabel(project: Project): string {
   const raw = (project.clientName || project.industry || '').trim()
@@ -62,10 +62,20 @@ function ProjectMediaFrame({
   )
 }
 
-export function HomeWorkShowcaseGrid({ projects }: { projects: Project[] }) {
+export function HomeWorkShowcaseGrid({
+  projects,
+  selectedWork,
+}: {
+  projects: Project[]
+  selectedWork?: HomeData['selectedWork']
+}) {
   const { ref, inView } = useSectionInView<HTMLDivElement>({ threshold: 0.08 })
   const { lang, t } = useLanguage()
   const showcaseProjects = projects.slice(0, 4).map((p) => localizeProject(p, lang))
+  const badgeText = selectedWork?.eyebrow?.trim() || t.home.ourWorkBadge
+  const headingText = selectedWork?.title?.trim() || t.home.ourWorkHeading
+  const subcopyText = selectedWork?.subtitle?.trim() || t.home.ourWorkSubcopy
+  const seeMoreLabel = selectedWork?.ctaLabel?.trim() || t.home.seeMoreProjects
 
   if (showcaseProjects.length === 0) {
     return null
@@ -77,7 +87,7 @@ export function HomeWorkShowcaseGrid({ projects }: { projects: Project[] }) {
   return (
     <div
       ref={ref}
-      aria-label={t.home.ourWorkBadge}
+      aria-label={badgeText}
       className="bg-white py-16 sm:py-20 lg:flex lg:flex-1 lg:flex-col lg:justify-center lg:py-24 2xl:py-28"
     >
       <div className="shell">
@@ -88,13 +98,13 @@ export function HomeWorkShowcaseGrid({ projects }: { projects: Project[] }) {
         >
           <div>
             <span className="inline-block rounded-none bg-blue px-3 py-1 font-display text-[11px] font-bold tracking-[0.16em] text-white uppercase">
-              {t.home.ourWorkBadge}
+              {badgeText}
             </span>
             <h2 className="mt-3 font-display text-2xl font-extrabold tracking-[-0.02em] text-navy uppercase sm:text-4xl">
-              {t.home.ourWorkHeading}
+              {headingText}
             </h2>
           </div>
-          <p className="max-w-md text-sm text-slate">{t.home.ourWorkSubcopy}</p>
+          <p className="max-w-md text-sm text-slate">{subcopyText}</p>
         </div>
 
         {singleProject ? (
@@ -218,7 +228,7 @@ export function HomeWorkShowcaseGrid({ projects }: { projects: Project[] }) {
             to="/work"
             className="inline-flex min-h-12 items-center rounded-none bg-navy px-9 py-3.5 font-display text-xs font-bold tracking-[0.16em] text-white uppercase transition-colors hover:bg-blue"
           >
-            {t.home.seeMoreProjects}
+            {seeMoreLabel}
           </Link>
         </div>
       </div>

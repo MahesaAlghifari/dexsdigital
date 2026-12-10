@@ -19,7 +19,9 @@ import type {
   SocialLink,
 } from '@/types'
 import { DEFAULT_MOCKUP_FIT, sanitizeBackdropMeta, sanitizeBackdropText, sanitizeMockupFit } from '@/utils/homography'
+import { sanitizeInsightSeoConfig } from '@/utils/insightSeoAnalyzer'
 import { normalizeSocialLinks, normalizeWhatsappNumberValue } from '@/utils/contentNormalization'
+import { classifyLeadSource, isNewsletterLead } from '@/utils/leadClassification'
 import type { Database, Json } from '@/types/database'
 import { parseDeliverables, parseGalleryImages, parseMetrics, parseStackKeys } from '@/utils/projectParsers'
 import { normalizeWhatsAppNumber } from '@/utils/whatsapp'
@@ -48,6 +50,8 @@ function mapLead(row: LeadRow): AdminLead {
     service: row.service,
     budget: row.budget,
     details: row.details,
+    leadSource: classifyLeadSource(row),
+    unsubscribedAt: row.unsubscribed_at ?? null,
     status: row.status,
     adminNotes: row.admin_notes,
     createdAt: row.created_at,
@@ -61,7 +65,7 @@ function mapProject(row: ProjectRow): AdminProject {
     slug: row.slug,
     name: row.name,
     industry: row.industry,
-    category: row.category,
+    category: row.category === 'Performance Marketing' ? 'Performance Marketing' : 'Web Development',
     services: row.services,
     overview: row.overview,
     tone: row.tone,
@@ -91,6 +95,7 @@ function mapProject(row: ProjectRow): AdminProject {
 }
 
 function mapInsight(row: InsightRow): AdminInsight {
+  const seo = sanitizeInsightSeoConfig((row as { seo_config?: unknown }).seo_config)
   return {
     id: row.id,
     slug: row.slug,
@@ -98,11 +103,14 @@ function mapInsight(row: InsightRow): AdminInsight {
     publishedDate: row.published_date,
     title: row.title,
     excerpt: row.excerpt,
+    tone: seo.tone ?? 'visual-blue',
     coverImageUrl: row.cover_image_url,
     authorName: row.author_name || 'Dexs Editorial Team',
     authorRole: row.author_role || 'Strategy & Growth Team',
     readTime: row.read_time || '4 min read',
     bodyBlocks: Array.isArray(row.body_blocks) ? (row.body_blocks as unknown as ContentBlock[]) : [],
+    seo,
+    newsletterSentAt: (row as { newsletter_sent_at?: string | null }).newsletter_sent_at ?? null,
     status: row.status,
     sortOrder: row.sort_order,
     createdAt: row.created_at,
@@ -122,17 +130,20 @@ function dispatchLeadsUpdatedEvent() {
 
 export async function getAdminHeaderNotifications(): Promise<AdminHeaderNotificationData> {
   const client = getClient()
-  const [newRes, recentRes] = await Promise.all([
-    client.from('leads').select('id', { count: 'exact', head: true }).eq('status', 'new'),
-    client.from('leads').select('*').order('created_at', { ascending: false }).limit(5),
-  ])
+  const { data, error } = await client
+    .from('leads')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(50)
 
-  if (newRes.error) throw new Error(newRes.error.message)
-  if (recentRes.error) throw new Error(recentRes.error.message)
+  if (error) throw new Error(error.message)
+
+  const contactLeads = (data ?? []).map(mapLead).filter((lead) => !isNewsletterLead(lead))
+  const newCount = contactLeads.filter((lead) => lead.status === 'new').length
 
   return {
-    newCount: newRes.count ?? 0,
-    recentLeads: (recentRes.data ?? []).map(mapLead),
+    newCount,
+    recentLeads: contactLeads.slice(0, 5),
   }
 }
 
@@ -204,12 +215,19 @@ export async function listLeads(statusFilter?: LeadStatus | 'all'): Promise<Admi
 
 export async function updateLead(
   id: string,
-  patch: { status: LeadStatus; adminNotes: string | null },
+  patch: { status: LeadStatus; adminNotes: string | null; isNewsletter?: boolean },
 ): Promise<AdminLead> {
   const client = getClient()
+  const updateBody: Database['public']['Tables']['leads']['Update'] = {
+    status: patch.status,
+    admin_notes: patch.adminNotes,
+  }
+  if (patch.isNewsletter) {
+    updateBody.unsubscribed_at = patch.status === 'archived' ? new Date().toISOString() : null
+  }
   const { data, error } = await client
     .from('leads')
-    .update({ status: patch.status, admin_notes: patch.adminNotes })
+    .update(updateBody)
     .eq('id', id)
     .select('*')
     .single()
@@ -440,7 +458,7 @@ export async function listAllInsights(): Promise<AdminInsight[]> {
 
 export async function saveInsight(input: AdminInsightInput): Promise<AdminInsight> {
   const client = getClient()
-  const payload = {
+  const basePayload = {
     slug: input.slug.trim(),
     category: input.category.trim(),
     published_date: input.publishedDate.trim(),
@@ -454,16 +472,30 @@ export async function saveInsight(input: AdminInsightInput): Promise<AdminInsigh
     status: input.status,
     sort_order: input.sortOrder,
   }
-
-  if (input.id) {
-    const { data, error } = await client.from('insights').update(payload).eq('id', input.id).select('*').single()
-    if (error) throw new Error(error.message)
-    return mapInsight(data)
+  const sanitizedSeo = sanitizeInsightSeoConfig({
+    ...input.seo,
+    tone: input.tone ?? input.seo?.tone,
+  })
+  const payloadWithSeo = {
+    ...basePayload,
+    seo_config: sanitizedSeo as unknown as Json,
   }
 
-  const { data, error } = await client.from('insights').insert(payload).select('*').single()
-  if (error) throw new Error(error.message)
-  return mapInsight(data)
+  if (input.id) {
+    let res = await client.from('insights').update(payloadWithSeo).eq('id', input.id).select('*').single()
+    if (res.error && res.error.message.includes('seo_config')) {
+      res = await client.from('insights').update(basePayload).eq('id', input.id).select('*').single()
+    }
+    if (res.error) throw new Error(res.error.message)
+    return mapInsight(res.data)
+  }
+
+  let res = await client.from('insights').insert(payloadWithSeo).select('*').single()
+  if (res.error && res.error.message.includes('seo_config')) {
+    res = await client.from('insights').insert(basePayload).select('*').single()
+  }
+  if (res.error) throw new Error(res.error.message)
+  return mapInsight(res.data)
 }
 
 export async function deleteInsight(id: string): Promise<void> {
@@ -477,6 +509,72 @@ export async function updateInsightStatus(id: string, status: PublishStatus): Pr
   const { data, error } = await client.from('insights').update({ status }).eq('id', id).select('*').single()
   if (error) throw new Error(error.message)
   return mapInsight(data)
+}
+
+export async function getActiveNewsletterSubscriberCount(): Promise<number> {
+  const client = getClient()
+  const { data, error } = await client.from('leads').select('email, status, lead_source, service, company, unsubscribed_at')
+  if (error) throw new Error(error.message)
+  const seen = new Set<string>()
+  for (const row of data ?? []) {
+    if (!isNewsletterLead(row)) continue
+    if (row.status === 'archived' || row.unsubscribed_at) continue
+    const normalized = row.email.trim().toLowerCase()
+    if (normalized) seen.add(normalized)
+  }
+  return seen.size
+}
+
+export async function sendInsightNewsletterManual(insightId: string): Promise<{
+  ok: boolean
+  sentCount: number
+  newsletterSentAt: string
+  warning?: string
+}> {
+  const client = getClient()
+  const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.replace(/\/+$/, '')
+  const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
+  if (!supabaseUrl || !anonKey) {
+    throw new Error('Konfigurasi koneksi server Supabase belum lengkap.')
+  }
+
+  const { data: sessionData, error: sessionErr } = await client.auth.getSession()
+  const token = sessionData.session?.access_token
+  if (sessionErr || !token) {
+    throw new Error('Sesi login habis. Silakan login ulang.')
+  }
+
+  const res = await fetch(`${supabaseUrl}/functions/v1/notify-insight-subscribers`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      apikey: anonKey,
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({
+      action: 'send_manual',
+      insightId,
+    }),
+  })
+
+  const payload = (await res.json().catch(() => ({}))) as {
+    ok?: boolean
+    sentCount?: number
+    newsletterSentAt?: string
+    warning?: string
+    error?: string
+  }
+
+  if (!res.ok) {
+    throw new Error(payload.error || `Gagal mengirim info artikel (${res.status}).`)
+  }
+
+  return {
+    ok: payload.ok === true,
+    sentCount: payload.sentCount ?? 0,
+    newsletterSentAt: payload.newsletterSentAt ?? new Date().toISOString(),
+    warning: payload.warning,
+  }
 }
 
 export async function duplicateInsight(id: string): Promise<AdminInsight> {
@@ -493,11 +591,13 @@ export async function duplicateInsight(id: string): Promise<AdminInsight> {
     publishedDate: original.publishedDate,
     title: `${original.title} (Copy)`,
     excerpt: original.excerpt,
+    tone: original.tone ?? original.seo?.tone ?? 'visual-blue',
     coverImageUrl: original.coverImageUrl,
     authorName: original.authorName,
     authorRole: original.authorRole,
     readTime: original.readTime,
     bodyBlocks: original.bodyBlocks.map((b) => ({ ...b })),
+    seo: sanitizeInsightSeoConfig(original.seo),
     status: 'draft',
     sortOrder: original.sortOrder + 1,
   })
@@ -514,6 +614,18 @@ export async function listPageContents(): Promise<AdminPageContentRecord[]> {
     data: (row.data && typeof row.data === 'object' ? row.data : {}) as Record<string, unknown>,
     updatedAt: row.updated_at,
   }))
+}
+
+export async function getAdminPageContent(slug: PageContentSlug): Promise<AdminPageContentRecord | null> {
+  const client = getClient()
+  const { data, error } = await client.from('page_contents').select('*').eq('slug', slug).maybeSingle()
+  if (error) throw new Error(error.message)
+  if (!data) return null
+  return {
+    slug: data.slug as PageContentSlug,
+    data: (data.data && typeof data.data === 'object' ? data.data : {}) as Record<string, unknown>,
+    updatedAt: data.updated_at,
+  }
 }
 
 export async function savePageContent(slug: PageContentSlug, data: Record<string, unknown>): Promise<AdminPageContentRecord> {
@@ -548,9 +660,13 @@ export async function getAdminSiteSettings(): Promise<SiteSettings> {
     siteName: data.site_name || SITE_SETTINGS.siteName,
     tagline: data.tagline || SITE_SETTINGS.tagline,
     officeAddress:
-      ((data as Record<string, unknown>).office_address as string | undefined) ||
-      SITE_SETTINGS.officeAddress,
+      (data.office_address ?? '').trim() || SITE_SETTINGS.officeAddress,
+    footerCopyrightTagline:
+      (data.footer_copyright_tagline ?? '').trim() || SITE_SETTINGS.footerCopyrightTagline,
+    headerCtaLabel:
+      (data.header_cta_label ?? '').trim() || SITE_SETTINGS.headerCtaLabel,
     contactEmail: data.contact_email || SITE_SETTINGS.contactEmail,
+    leadNotifyEmail: (data.lead_notify_email ?? '').trim(),
     whatsappNumber: normalizeWhatsappNumberValue(data.whatsapp_number),
     whatsappMessage: data.whatsapp_message ?? SITE_SETTINGS.whatsappMessage ?? '',
     responseTimeText: data.response_time_text || SITE_SETTINGS.responseTimeText,
@@ -571,7 +687,14 @@ export async function saveSiteSettings(settings: SiteSettings): Promise<SiteSett
     id: 1,
     site_name: settings.siteName.trim(),
     tagline: settings.tagline.trim(),
+    office_address: (settings.officeAddress ?? SITE_SETTINGS.officeAddress ?? '').trim(),
+    footer_copyright_tagline:
+      (settings.footerCopyrightTagline ?? SITE_SETTINGS.footerCopyrightTagline ?? '').trim() ||
+      'Advertise Digital Choice.',
+    header_cta_label:
+      (settings.headerCtaLabel ?? SITE_SETTINGS.headerCtaLabel ?? '').trim() || "Let's Talk",
     contact_email: settings.contactEmail.trim(),
+    lead_notify_email: (settings.leadNotifyEmail ?? '').trim(),
     whatsapp_number: normalizeWhatsAppNumber(settings.whatsappNumber),
     whatsapp_message: (settings.whatsappMessage ?? '').trim(),
     response_time_text: settings.responseTimeText.trim(),

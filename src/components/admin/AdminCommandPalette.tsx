@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { listAllInsights, listAllProjects, listLeads } from '@/services/adminService'
+import type { AdminPermission, AdminSession } from '@/types'
+import { hasAdminPermission } from '@/utils/adminPermissions'
 import { ADMIN_CARD_CLASS, AdminIcon, type AdminIconName } from './AdminUi'
 
 interface PaletteItem {
@@ -10,29 +12,47 @@ interface PaletteItem {
   group: string
   icon: AdminIconName
   to: string
+  permission: AdminPermission
 }
 
 const STATIC_ENTRIES: PaletteItem[] = [
-  { id: 'nav-overview', title: 'Overview', subtitle: 'Dashboard stats, pipeline & drafts', group: 'Navigation', icon: 'overview', to: '/admin' },
-  { id: 'nav-leads', title: 'Leads & Inquiries', subtitle: 'Client submissions & CSV/PDF export', group: 'Navigation', icon: 'leads', to: '/admin/leads' },
-  { id: 'nav-projects', title: 'Projects', subtitle: 'Portfolio work & case studies', group: 'Navigation', icon: 'projects', to: '/admin/projects' },
-  { id: 'nav-insights', title: 'Insights', subtitle: 'Editorial articles & blocks', group: 'Navigation', icon: 'insights', to: '/admin/insights' },
-  { id: 'nav-pages', title: 'Page Content', subtitle: 'Headlines, offerings & page sections', group: 'Navigation', icon: 'pages', to: '/admin/pages' },
-  { id: 'nav-media', title: 'Media Library', subtitle: 'Supabase Storage image assets', group: 'Navigation', icon: 'media', to: '/admin/media' },
-  { id: 'nav-settings', title: 'Site Settings', subtitle: 'Brand, navigation links & SEO', group: 'System', icon: 'settings', to: '/admin/settings' },
-  { id: 'page-home', title: 'Page: Home', subtitle: 'Landing hero, principles & steps (/)', group: 'Pages', icon: 'pages', to: '/admin/pages?slug=home' },
-  { id: 'page-services', title: 'Page: Services', subtitle: 'Offerings & connected growth (/services)', group: 'Pages', icon: 'pages', to: '/admin/pages?slug=services' },
-  { id: 'page-about', title: 'Page: About', subtitle: 'Identity, mission & philosophy (/about)', group: 'Pages', icon: 'pages', to: '/admin/pages?slug=about' },
-  { id: 'page-contact', title: 'Page: Contact', subtitle: 'Inquiry copy & dropdown options (/contact)', group: 'Pages', icon: 'pages', to: '/admin/pages?slug=contact' },
+  { id: 'nav-overview', title: 'Ringkasan', subtitle: 'Statistik dashboard, pipeline & draf', group: 'Navigasi', icon: 'overview', to: '/admin', permission: 'overview' },
+  { id: 'nav-leads', title: 'Leads', subtitle: 'Formulir kontak & ekspor CSV/PDF', group: 'Navigasi', icon: 'leads', to: '/admin/leads', permission: 'leads' },
+  { id: 'nav-projects', title: 'Portofolio Proyek', subtitle: 'Daftar proyek & studi kasus', group: 'Navigasi', icon: 'projects', to: '/admin/projects', permission: 'projects' },
+  { id: 'nav-insights', title: 'Artikel & Insights', subtitle: 'Artikel editorial, konten & skor SEO', group: 'Navigasi', icon: 'insights', to: '/admin/insights', permission: 'insights' },
+  { id: 'nav-services', title: 'Paket Layanan', subtitle: 'Kartu paket, harga & fitur Web Dev / Iklan (/services)', group: 'Navigasi', icon: 'services', to: '/admin/services', permission: 'services' },
+  { id: 'nav-pages', title: 'Konten Halaman', subtitle: 'Home, Services (Umum), Work, About, Insights & Contact', group: 'Navigasi', icon: 'pages', to: '/admin/pages', permission: 'pages' },
+  { id: 'nav-media', title: 'Galeri Media', subtitle: 'Aset gambar & file Supabase Storage', group: 'Navigasi', icon: 'media', to: '/admin/media', permission: 'media' },
+  { id: 'nav-settings', title: 'Pengaturan Situs', subtitle: 'Brand, kontak, media sosial & SEO', group: 'Sistem', icon: 'settings', to: '/admin/settings', permission: 'settings' },
+  { id: 'nav-users', title: 'Kelola Pengguna & Akses', subtitle: 'Tambah akun tim, atur hak akses & reset sandi', group: 'Sistem', icon: 'users', to: '/admin/users', permission: 'users' },
+  { id: 'page-home', title: 'Halaman: Home', subtitle: 'Hero beranda, prinsip & langkah kerja (/)', group: 'Halaman', icon: 'pages', to: '/admin/pages?slug=home', permission: 'pages' },
+  { id: 'page-services', title: 'Halaman: Services (Umum)', subtitle: 'Hero, Offerings, Connected Growth & Proses (/services)', group: 'Halaman', icon: 'pages', to: '/admin/pages?slug=services', permission: 'pages' },
+  { id: 'page-work', title: 'Halaman: Work', subtitle: 'Hero portofolio & CTA (/work)', group: 'Halaman', icon: 'pages', to: '/admin/pages?slug=work', permission: 'pages' },
+  { id: 'page-about', title: 'Halaman: About', subtitle: 'Identitas studio, tim & filosofi (/about)', group: 'Halaman', icon: 'pages', to: '/admin/pages?slug=about', permission: 'pages' },
+  { id: 'page-insights', title: 'Halaman: Insights', subtitle: 'Hero insights & CTA (/insights)', group: 'Halaman', icon: 'pages', to: '/admin/pages?slug=insights', permission: 'pages' },
+  { id: 'page-contact', title: 'Halaman: Contact', subtitle: 'Teks kontak & opsi formulir (/contact)', group: 'Halaman', icon: 'pages', to: '/admin/pages?slug=contact', permission: 'pages' },
 ]
 
-export function AdminCommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function AdminCommandPalette({
+  open,
+  session,
+  onClose,
+}: {
+  open: boolean
+  session: AdminSession
+  onClose: () => void
+}) {
   const navigate = useNavigate()
   const inputRef = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
   const [dynamicItems, setDynamicItems] = useState<PaletteItem[]>([])
   const [loading, setLoading] = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)
+
+  const allowedStaticEntries = useMemo(
+    () => STATIC_ENTRIES.filter((item) => hasAdminPermission(session, item.permission)),
+    [session],
+  )
 
   useEffect(() => {
     if (!open) return
@@ -41,9 +61,26 @@ export function AdminCommandPalette({ open, onClose }: { open: boolean; onClose:
 
     const focusTimer = window.setTimeout(() => inputRef.current?.focus(), 10)
     let active = true
+    const canProjects = hasAdminPermission(session, 'projects')
+    const canInsights = hasAdminPermission(session, 'insights')
+    const canLeads = hasAdminPermission(session, 'leads')
+
+    if (!canProjects && !canInsights && !canLeads) {
+      setDynamicItems([])
+      setLoading(false)
+      return () => {
+        active = false
+        window.clearTimeout(focusTimer)
+      }
+    }
+
     setLoading(true)
 
-    Promise.all([listAllProjects(), listAllInsights(), listLeads('all')])
+    Promise.all([
+      canProjects ? listAllProjects() : Promise.resolve([]),
+      canInsights ? listAllInsights() : Promise.resolve([]),
+      canLeads ? listLeads('all') : Promise.resolve([]),
+    ])
       .then(([projects, insights, leads]) => {
         if (!active) return
         const next: PaletteItem[] = [
@@ -51,17 +88,19 @@ export function AdminCommandPalette({ open, onClose }: { open: boolean; onClose:
             id: `proj-${p.id}`,
             title: p.name,
             subtitle: `${p.category} · ${p.status}`,
-            group: 'Projects',
+            group: 'Proyek',
             icon: 'projects' as const,
             to: `/admin/projects?id=${p.id}`,
+            permission: 'projects' as const,
           })),
           ...insights.map((a) => ({
             id: `ins-${a.id}`,
             title: a.title,
             subtitle: `${a.category} · ${a.status}`,
-            group: 'Insights',
+            group: 'Artikel',
             icon: 'insights' as const,
             to: `/admin/insights?id=${a.id}`,
+            permission: 'insights' as const,
           })),
           ...leads.slice(0, 20).map((l) => ({
             id: `lead-${l.id}`,
@@ -70,6 +109,7 @@ export function AdminCommandPalette({ open, onClose }: { open: boolean; onClose:
             group: 'Leads',
             icon: 'leads' as const,
             to: `/admin/leads?id=${l.id}`,
+            permission: 'leads' as const,
           })),
         ]
         setDynamicItems(next)
@@ -85,10 +125,10 @@ export function AdminCommandPalette({ open, onClose }: { open: boolean; onClose:
       active = false
       window.clearTimeout(focusTimer)
     }
-  }, [open])
+  }, [open, session])
 
   const results = useMemo(() => {
-    const all = [...STATIC_ENTRIES, ...dynamicItems]
+    const all = [...allowedStaticEntries, ...dynamicItems]
     const q = query.trim().toLowerCase()
     if (!q) return all.slice(0, 14)
     return all
@@ -99,7 +139,7 @@ export function AdminCommandPalette({ open, onClose }: { open: boolean; onClose:
           item.group.toLowerCase().includes(q),
       )
       .slice(0, 16)
-  }, [dynamicItems, query])
+  }, [allowedStaticEntries, dynamicItems, query])
 
   useEffect(() => {
     setActiveIndex(0)

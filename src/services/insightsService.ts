@@ -2,20 +2,24 @@ import { INSIGHT_ARTICLES, PROTOTYPE_INSIGHT_BLOCKS } from '@/data/insights'
 import { hasSupabase, supabase } from '@/lib/supabase'
 import type { ContentBlock, InsightArticle, InsightDetail } from '@/types'
 import type { Database } from '@/types/database'
+import { sanitizeInsightSeoConfig } from '@/utils/insightSeoAnalyzer'
 
 type InsightRow = Database['public']['Tables']['insights']['Row']
 
 function mapInsightRow(row: InsightRow): InsightArticle {
+  const seo = sanitizeInsightSeoConfig((row as { seo_config?: unknown }).seo_config)
   return {
     slug: row.slug,
     category: row.category,
     date: row.published_date,
     title: row.title,
     excerpt: row.excerpt,
+    tone: seo.tone ?? 'visual-blue',
     coverImageUrl: row.cover_image_url,
     authorName: row.author_name || 'Dexs Editorial Team',
     authorRole: row.author_role || 'Strategy & Growth Team',
     readTime: row.read_time || '4 min read',
+    seo,
   }
 }
 

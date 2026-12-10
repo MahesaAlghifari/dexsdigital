@@ -3,8 +3,8 @@ import { Link, useLoaderData, useNavigation, useSearchParams } from 'react-route
 import { WORK_FILTERS } from '@/data/projects'
 import { useAutoIntroScroll } from '@/hooks/useAutoIntroScroll'
 import { usePageMeta } from '@/hooks/usePageMeta'
-import { localizeProject, useLanguage } from '@/i18n'
-import type { Project } from '@/types'
+import { localizeProject, localizeWorkPageData, useLanguage } from '@/i18n'
+import type { Project, WorkPageData } from '@/types'
 import { CtaSection } from '@/components/ui/CtaSection'
 import { SubpageHero } from '@/components/ui/SubpageHero'
 import { ProjectCard } from '@/components/work/ProjectCard'
@@ -15,16 +15,12 @@ export default function WorkPage() {
   const { lang, t } = useLanguage()
   usePageMeta(t.meta.work.title, t.meta.work.description)
   useAutoIntroScroll('work-mvp')
-  const rawProjects = useLoaderData() as Project[]
+  const { projects: rawProjects, page: rawPage } = useLoaderData() as { projects: Project[]; page: WorkPageData }
   const projects = rawProjects.map((item) => localizeProject(item, lang))
+  const page = localizeWorkPageData(rawPage, lang)
   const [searchParams, setSearchParams] = useSearchParams()
   const rawCategory = searchParams.get('category') ?? ''
-  const visibleFilters = WORK_FILTERS.filter(
-    (item) =>
-      item !== 'Digital Experience' ||
-      projects.some((p) => p.category === 'Digital Experience') ||
-      rawCategory === 'Digital Experience',
-  )
+  const visibleFilters = WORK_FILTERS
   const activeFilter = (visibleFilters as string[]).includes(rawCategory) ? rawCategory : null
 
   const visible = activeFilter ? projects.filter((p) => p.category === activeFilter) : projects
@@ -59,9 +55,9 @@ export default function WorkPage() {
     <>
       <SubpageHero
         pattern="work"
-        eyebrow={t.work.heroEyebrow}
-        title={t.work.heroTitle}
-        text={t.work.heroText}
+        eyebrow={page.hero.eyebrow}
+        title={page.hero.title}
+        text={page.hero.text}
         showBottomNotch={false}
       />
 
@@ -212,7 +208,7 @@ export default function WorkPage() {
         </div>
       </section>
 
-      <CtaSection />
+      <CtaSection title={page.ctaTitle} />
     </>
   )
 }

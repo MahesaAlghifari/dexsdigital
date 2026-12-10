@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useLoaderData, useNavigation, useSearchParams } from 'react-router'
 import { useAutoIntroScroll } from '@/hooks/useAutoIntroScroll'
 import { usePageMeta } from '@/hooks/usePageMeta'
-import { localizeInsightCategory, useLanguage } from '@/i18n'
-import type { InsightArticle } from '@/types'
+import { localizeInsightCategory, localizeInsightsPageData, useLanguage } from '@/i18n'
+import type { InsightArticle, InsightsPageData } from '@/types'
 import { InsightArticleCard } from '@/components/insights/InsightArticleCard'
 import { CtaSection } from '@/components/ui/CtaSection'
 import { SubpageHero } from '@/components/ui/SubpageHero'
@@ -12,7 +12,8 @@ export default function InsightsPage() {
   const { lang, t } = useLanguage()
   usePageMeta(t.meta.insights.title, t.meta.insights.description)
   useAutoIntroScroll('insights-mvp')
-  const articles = useLoaderData() as InsightArticle[]
+  const { articles, page: rawPage } = useLoaderData() as { articles: InsightArticle[]; page: InsightsPageData }
+  const page = localizeInsightsPageData(rawPage, lang)
   const [searchParams, setSearchParams] = useSearchParams()
 
   const categories = ['All', ...new Set(articles.map((a) => a.category))]
@@ -51,9 +52,9 @@ export default function InsightsPage() {
     <>
       <SubpageHero
         pattern="insights"
-        eyebrow={t.insights.heroEyebrow}
-        title={t.insights.heroTitle}
-        text={t.insights.heroText}
+        eyebrow={page.hero.eyebrow}
+        title={page.hero.title}
+        text={page.hero.text}
         showBottomNotch={false}
       />
 
@@ -107,7 +108,7 @@ export default function InsightsPage() {
         </div>
       </section>
 
-      <CtaSection title={t.insights.ctaTitle} />
+      <CtaSection title={page.ctaTitle} />
     </>
   )
 }

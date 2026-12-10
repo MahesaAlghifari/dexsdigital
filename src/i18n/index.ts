@@ -12,9 +12,11 @@ export {
   localizeInsightCategory,
   localizeInsightDate,
   localizeInsightDetail,
+  localizeInsightsPageData,
   localizeProject,
   localizeProjectDetail,
   localizeReadTimeLabel,
   localizeServicesData,
   localizeSiteSettings,
+  localizeWorkPageData,
 } from './pages'
