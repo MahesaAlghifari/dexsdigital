@@ -395,6 +395,7 @@ export interface ServicesOverviewData {
   planDisclaimerByCategory?: Record<'web' | 'marketing', string>
   planShowPriceByCategory?: Record<'web' | 'marketing', boolean>
   packagesManaged?: boolean
+  contentManaged?: boolean
   portfolioProof?: { eyebrow: string; title: string; ctaLabel: string }
   showcaseImageUrl?: string | null
   showcaseCaption?: string
@@ -417,6 +418,7 @@ export interface AboutData {
   capabilitiesHeading?: { eyebrow: string; title: string }
   capabilities: string[]
   teamMembers?: AboutTeamMember[]
+  aboutManaged?: boolean
 }
 
 export interface ContactData {

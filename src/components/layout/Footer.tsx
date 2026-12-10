@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import { SITE_SETTINGS } from '@/data/site'
 import { useLanguage } from '@/i18n'
 import type { SiteSettings } from '@/types'
-import { normalizeSocialLinks } from '@/utils/contentNormalization'
+import { DEFAULT_SOCIAL_LINKS } from '@/utils/contentNormalization'
 import { buildWhatsAppUrl, formatWhatsAppDisplay } from '@/utils/whatsapp'
 
 function SocialIcon({ label }: { label: string }) {
@@ -78,7 +78,7 @@ function SocialIcon({ label }: { label: string }) {
 
 export function Footer({ settings, inert = false }: { settings: SiteSettings; inert?: boolean }) {
   const { t } = useLanguage()
-  const socialLinks = normalizeSocialLinks(settings.socialLinks)
+  const socialLinks = Array.isArray(settings.socialLinks) ? settings.socialLinks : DEFAULT_SOCIAL_LINKS
   const activeLegal = settings.legalLinks.filter((item) => item.href)
   const whatsappUrl = buildWhatsAppUrl(settings.whatsappNumber, settings.whatsappMessage)
   const whatsappLabel = formatWhatsAppDisplay(settings.whatsappNumber) || settings.whatsappNumber

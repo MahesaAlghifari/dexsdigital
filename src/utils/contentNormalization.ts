@@ -168,8 +168,11 @@ export function normalizeHomePillars(
 export function normalizeAboutCapabilities(
   capabilities: string[] | undefined | null,
   fallback: string[],
+  options?: { aboutManaged?: boolean },
 ): string[] {
-  if (!Array.isArray(capabilities) || capabilities.length === 0) return fallback
+  if (!Array.isArray(capabilities)) return fallback
+  if (options?.aboutManaged) return capabilities
+  if (capabilities.length === 0) return fallback
   const hasLegacy = capabilities.some((item) => LEGACY_ABOUT_CAPABILITIES.has(item.trim().toLowerCase()))
   return hasLegacy ? fallback : capabilities
 }
@@ -206,8 +209,15 @@ function normalizeTeamImageUrl(rawImg: string, upperName: string): string {
 export function normalizeAboutTeamMembers(
   members: AboutTeamMember[] | undefined | null,
   fallback: AboutTeamMember[],
+  options?: { aboutManaged?: boolean },
 ): AboutTeamMember[] {
-  const source = Array.isArray(members) && members.length > 0 ? members : fallback
+  const aboutManaged = Boolean(options?.aboutManaged)
+  const source = !Array.isArray(members)
+    ? fallback
+    : aboutManaged || members.length > 0
+      ? members
+      : fallback
+
   const mapped = source.map((member) => {
     const cleanName = member.name.trim()
     const upperName = cleanName.toUpperCase()
@@ -226,20 +236,22 @@ export function normalizeAboutTeamMembers(
     }
   })
 
-  const hasCfo = mapped.some(
-    (m) =>
-      m.name.trim().toUpperCase() === 'WAHYU HANDOKO' ||
-      (m.imageUrl ?? '').split('?')[0].trim() === '/media/team/wahyu-handoko.webp',
-  )
-  if (!hasCfo) {
-    const cfoMember: AboutTeamMember = {
-      name: 'WAHYU HANDOKO',
-      role: 'Chief Finance Officer Dexs',
-      imageUrl: `/media/team/wahyu-handoko.webp${TEAM_IMAGE_VERSION}`,
+  if (!aboutManaged) {
+    const hasCfo = mapped.some(
+      (m) =>
+        m.name.trim().toUpperCase() === 'WAHYU HANDOKO' ||
+        (m.imageUrl ?? '').split('?')[0].trim() === '/media/team/wahyu-handoko.webp',
+    )
+    if (!hasCfo) {
+      const cfoMember: AboutTeamMember = {
+        name: 'WAHYU HANDOKO',
+        role: 'Chief Finance Officer Dexs',
+        imageUrl: `/media/team/wahyu-handoko.webp${TEAM_IMAGE_VERSION}`,
+      }
+      const ceoIdx = mapped.findIndex((m) => m.name.trim().toUpperCase().includes('AFRIZAR'))
+      const insertAt = ceoIdx >= 0 ? ceoIdx + 1 : Math.min(1, mapped.length)
+      mapped.splice(insertAt, 0, cfoMember)
     }
-    const ceoIdx = mapped.findIndex((m) => m.name.trim().toUpperCase().includes('AFRIZAR'))
-    const insertAt = ceoIdx >= 0 ? ceoIdx + 1 : Math.min(1, mapped.length)
-    mapped.splice(insertAt, 0, cfoMember)
   }
 
   return mapped
@@ -260,13 +272,14 @@ export function normalizeHomeAboutBanner(
 
   const eyeLower = (raw.eyebrow ?? '').trim().toLowerCase()
   const authorLower = (raw.author ?? '').trim().toLowerCase()
-  if (!eyeLower || LEGACY_BANNER_EYEBROWS.has(eyeLower) || LEGACY_BANNER_AUTHORS.has(authorLower)) {
+  const isCompletelyEmpty = !(raw.heading ?? '').trim() && !(raw.quote ?? '').trim()
+  if (isCompletelyEmpty || LEGACY_BANNER_EYEBROWS.has(eyeLower) || LEGACY_BANNER_AUTHORS.has(authorLower)) {
     return OFFICIAL_HOME_ABOUT_BANNER
   }
 
   return {
     ...raw,
-    eyebrow: stripTrailingPeriod(raw.eyebrow.trim() || OFFICIAL_HOME_ABOUT_BANNER.eyebrow),
+    eyebrow: stripTrailingPeriod((raw.eyebrow ?? '').trim()),
     heading: stripTrailingPeriod(raw.heading?.trim() || OFFICIAL_HOME_ABOUT_BANNER.heading),
     quote: stripTrailingPeriod(raw.quote?.trim() || OFFICIAL_HOME_ABOUT_BANNER.quote),
     author: stripTrailingPeriod(raw.author?.trim() || OFFICIAL_HOME_ABOUT_BANNER.author),
@@ -278,11 +291,21 @@ export function normalizeHomeAboutBanner(
 export function normalizeAboutPhilosophy(
   philosophy: { eyebrow?: string; title?: string; items?: PrincipleItem[] } | undefined | null,
   fallback: { eyebrow: string; title: string; items: PrincipleItem[] } = OFFICIAL_ABOUT_PHILOSOPHY,
+  options?: { aboutManaged?: boolean },
 ): { eyebrow: string; title: string; items: PrincipleItem[] } {
   if (!philosophy) return fallback
+  const aboutManaged = Boolean(options?.aboutManaged)
+  const items = Array.isArray(philosophy.items) ? philosophy.items : []
+  if (aboutManaged) {
+    return {
+      eyebrow: stripTrailingPeriod((philosophy.eyebrow ?? '').trim() || 'OUR PHILOSOPHY'),
+      title: stripTrailingPeriod((philosophy.title ?? '').trim()),
+      items: stripPeriodsInData(items),
+    }
+  }
+
   const eyeLower = (philosophy.eyebrow ?? '').trim().toLowerCase()
   const titleLower = (philosophy.title ?? '').trim().toLowerCase()
-  const items = Array.isArray(philosophy.items) ? philosophy.items : []
   const hasLegacyItem =
     items.length === 0 ||
     items.some(
@@ -300,40 +323,63 @@ export function normalizeAboutPhilosophy(
   }
 }
 
-/** Upgrade empty or legacy placeholder WhatsApp numbers to the official DEXS Digital number. */
+/** Upgrade missing or legacy placeholder WhatsApp numbers to official DEXS number; preserve explicit empty string. */
 export function normalizeWhatsappNumberValue(raw?: string | null): string {
-  const digits = (raw ?? '').replace(/[^\d]/g, '')
+  if (raw === undefined || raw === null) {
+    return OFFICIAL_WHATSAPP_NUMBER
+  }
+  const trimmed = raw.trim()
+  if (!trimmed) {
+    return ''
+  }
+  const digits = trimmed.replace(/[^\d]/g, '')
   const normalized = digits.startsWith('0') ? `62${digits.slice(1)}` : digits
-  if (!normalized || LEGACY_WHATSAPP_NUMBERS.has(normalized)) {
+  if (LEGACY_WHATSAPP_NUMBERS.has(normalized)) {
     return OFFICIAL_WHATSAPP_NUMBER
   }
   return normalized
 }
 
-/** Merge saved social links with the 5 official footer social platforms (IG, Threads, LinkedIn, TikTok, FB). */
+/** Preserve admin-edited social links (including removals & ordering), while upgrading pre-v2 seeds. */
 export function normalizeSocialLinks(links?: SocialLink[] | null): SocialLink[] {
-  const source = Array.isArray(links) ? links : []
-  const matchedSourceIndices = new Set<number>()
+  if (!Array.isArray(links)) {
+    return DEFAULT_SOCIAL_LINKS.map((item) => ({ ...item }))
+  }
 
+  const cleaned = links
+    .filter((item) => (item.label ?? '').trim().length > 0)
+    .map((item) => ({ label: item.label.trim(), href: (item.href ?? '').trim() }))
+
+  if (cleaned.length === 0) {
+    return []
+  }
+
+  const hasModernPlatform = cleaned.some((item) =>
+    /instagram|threads|tiktok|facebook/i.test(item.label),
+  )
+  const hasLegacyDevSeed = cleaned.some((item) =>
+    ['github', 'dribbble', 'behance', 'x', 'twitter'].includes(item.label.toLowerCase()),
+  )
+  if (hasModernPlatform || !hasLegacyDevSeed) {
+    return cleaned
+  }
+
+  const matchedSourceIndices = new Set<number>()
   const merged = DEFAULT_SOCIAL_LINKS.map((def) => {
     const defKey = def.label.toLowerCase()
-    const matchIdx = source.findIndex((item, idx) => {
+    const matchIdx = cleaned.findIndex((item, idx) => {
       if (matchedSourceIndices.has(idx)) return false
-      const itemKey = (item.label ?? '').trim().toLowerCase()
+      const itemKey = item.label.toLowerCase()
       return itemKey === defKey || itemKey.includes(defKey)
     })
     if (matchIdx !== -1) {
       matchedSourceIndices.add(matchIdx)
-      return { label: def.label, href: (source[matchIdx]?.href ?? '').trim() }
+      return { label: def.label, href: cleaned[matchIdx]?.href ?? '' }
     }
     return { ...def }
   })
 
-  const extras = source
-    .filter((_, idx) => !matchedSourceIndices.has(idx))
-    .filter((item) => (item.label ?? '').trim().length > 0)
-    .map((item) => ({ label: item.label.trim(), href: (item.href ?? '').trim() }))
-
+  const extras = cleaned.filter((_, idx) => !matchedSourceIndices.has(idx))
   return [...merged, ...extras]
 }
 
@@ -357,6 +403,7 @@ export function normalizeServicesData(
   const fallbackHighlights = fallback.planHighlightsByCategory ?? { web: [], marketing: [] }
   const fallbackDisclaimers = fallback.planDisclaimerByCategory ?? { web: '', marketing: '' }
   const isAdminManagedPackages = raw.packagesManaged === true
+  const isAdminManagedContent = raw.contentManaged === true
 
   const rawWebPlans = raw.plansByCategory?.web
   const hasExplicitWebPlans = Array.isArray(rawWebPlans)
@@ -400,9 +447,10 @@ export function normalizeServicesData(
   const rawMktConnected = raw.connectedGrowthByCategory?.marketing
   const hasLegacyMktConnected =
     !rawMktConnected ||
-    `${rawMktConnected.title ?? ''} ${rawMktConnected.text ?? ''} ${(rawMktConnected.nodes ?? []).map((n) => n.title).join(' ')}`
-      .toLowerCase()
-      .includes('creative')
+    (!isAdminManagedContent &&
+      `${rawMktConnected.title ?? ''} ${rawMktConnected.text ?? ''} ${(rawMktConnected.nodes ?? []).map((n) => n.title).join(' ')}`
+        .toLowerCase()
+        .includes('creative'))
   const normalizedConnectedByCategory = {
     web: raw.connectedGrowthByCategory?.web ?? fallback.connectedGrowthByCategory?.web ?? fallback.connectedGrowth,
     marketing: hasLegacyMktConnected
@@ -443,6 +491,7 @@ export function normalizeServicesData(
   }
 
   const normalizedOfferings = (raw.offerings ?? fallback.offerings).map((off) => {
+    if (isAdminManagedContent) return off
     const isMarketing = (off.eyebrow ?? '').toLowerCase().includes('marketing')
     if (!isMarketing) {
       return {
@@ -472,12 +521,13 @@ export function normalizeServicesData(
   const rawMktProcess = raw.processByCategory?.marketing
   const hasLegacyMktProcess =
     !Array.isArray(rawMktProcess) ||
-    rawMktProcess.length === 0 ||
-    rawMktProcess.some(
-      (step) =>
-        (step.title ?? '').toLowerCase().includes('creative') ||
-        (step.description ?? '').toLowerCase().includes('short-form video'),
-    )
+    (!isAdminManagedContent &&
+      (rawMktProcess.length === 0 ||
+        rawMktProcess.some(
+          (step) =>
+            (step.title ?? '').toLowerCase().includes('creative') ||
+            (step.description ?? '').toLowerCase().includes('short-form video'),
+        )))
 
   return {
     ...raw,
@@ -485,7 +535,9 @@ export function normalizeServicesData(
     connectedGrowthByCategory: normalizedConnectedByCategory,
     processByCategory: raw.processByCategory
       ? {
-          web: raw.processByCategory.web ?? fallback.processByCategory?.web ?? [],
+          web: Array.isArray(raw.processByCategory.web)
+            ? raw.processByCategory.web
+            : (fallback.processByCategory?.web ?? []),
           marketing: hasLegacyMktProcess
             ? (fallback.processByCategory?.marketing ?? [])
             : rawMktProcess,
@@ -505,18 +557,19 @@ export function normalizeServicesData(
     },
     planShowPriceByCategory: showPriceByCategory,
     ...(isAdminManagedPackages ? { packagesManaged: true } : {}),
+    ...(isAdminManagedContent ? { contentManaged: true } : {}),
   }
 }
 
 /**
  * Normalize homepage client logos when legacy Supabase JSONB lacks `clientLogos`,
- * while preserving admin edits (visibility toggles, ordering, additions, deletions).
+ * while preserving admin edits (visibility toggles, ordering, additions, deletions, including empty lists).
  */
 export function normalizeClientLogos(
   logos: ClientLogoItem[] | undefined | null,
   fallback: ClientLogoItem[],
 ): ClientLogoItem[] {
-  if (!Array.isArray(logos) || logos.length === 0) {
+  if (!Array.isArray(logos)) {
     return fallback
   }
 

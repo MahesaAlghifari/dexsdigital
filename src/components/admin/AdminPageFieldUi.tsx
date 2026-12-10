@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { ADMIN_CARD_CLASS, ADMIN_INPUT_CLASS, ADMIN_TEXTAREA_CLASS } from '@/components/admin/AdminUi'
 
 export function DetailSectionCard({
@@ -129,6 +129,17 @@ export function LinesEditor({
   items: string[]
   onChange: (next: string[]) => void
 }) {
+  const joined = items.join('\n')
+  const [rawText, setRawText] = useState(joined)
+  const lastEmittedRef = useRef(joined)
+
+  useEffect(() => {
+    if (joined !== lastEmittedRef.current) {
+      lastEmittedRef.current = joined
+      setRawText(joined)
+    }
+  }, [joined])
+
   return (
     <div className="flex flex-col gap-2">
       <label htmlFor={id} className="text-xs font-semibold text-navy">
@@ -137,8 +148,20 @@ export function LinesEditor({
       <textarea
         id={id}
         rows={Math.max(4, items.length)}
-        value={items.join('\n')}
-        onChange={(e) => onChange(e.target.value.split('\n').map((s) => s.trimEnd()).filter(Boolean))}
+        value={rawText}
+        onChange={(e) => {
+          const nextText = e.target.value
+          setRawText(nextText)
+          const cleaned = nextText.split('\n').map((s) => s.trimEnd()).filter(Boolean)
+          lastEmittedRef.current = cleaned.join('\n')
+          onChange(cleaned)
+        }}
+        onBlur={() => {
+          const cleaned = rawText.split('\n').map((s) => s.trimEnd()).filter(Boolean)
+          const normalized = cleaned.join('\n')
+          lastEmittedRef.current = normalized
+          setRawText(normalized)
+        }}
         className={ADMIN_TEXTAREA_CLASS}
       />
     </div>

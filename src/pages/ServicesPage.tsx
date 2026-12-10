@@ -203,7 +203,7 @@ export default function ServicesPage() {
   const connectedGrowth =
     data.connectedGrowthByCategory?.[activeCategory] ?? SERVICES_CONNECTED_GROWTH_DEFAULT[activeCategory]
   const rawSteps = data.processByCategory?.[activeCategory]
-  const steps = rawSteps && rawSteps.length > 0 ? rawSteps : SERVICES_PROCESS_DEFAULT[activeCategory]
+  const steps = Array.isArray(rawSteps) ? rawSteps : SERVICES_PROCESS_DEFAULT[activeCategory]
   const rawPlans = data.plansByCategory?.[activeCategory]
   const activePlans = Array.isArray(rawPlans) ? rawPlans : SERVICES_PLANS_DEFAULT[activeCategory]
   const activePlanHighlights: ServicePlanHighlight[] =
@@ -351,6 +351,7 @@ export default function ServicesPage() {
             text={t.services.howWeDeliverText}
           />
 
+          {steps.length > 0 && (
           <div className="mt-14">
             <ProcessMilestoneTrack
               badgeText={activeCategory === 'web' ? t.services.processBadgeWeb : t.services.processBadgeMarketing}
@@ -364,6 +365,7 @@ export default function ServicesPage() {
               accent={activeCategory === 'web' ? 'blue' : 'violet'}
             />
           </div>
+          )}
 
           <div className="surface-dark mt-12 flex flex-col items-start justify-between gap-6 rounded-none bg-navy p-8 text-white sm:flex-row sm:items-center sm:p-10">
             <div>

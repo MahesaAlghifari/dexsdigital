@@ -35,9 +35,10 @@ export default function AboutPage() {
     ? data.capabilitiesHeading
     : { eyebrow: t.about.capabilitiesKicker, title: lang === 'IN' ? 'Dari strategi hingga eksekusi' : 'Strategy through execution' }
   const customShowcaseUrl = data.showcaseImageUrl?.trim() ? resolveMediaUrl(data.showcaseImageUrl) : null
-  const capabilities = normalizeAboutCapabilities(data.capabilities, ABOUT_DATA.capabilities)
-  const philosophy = normalizeAboutPhilosophy(data.philosophy, ABOUT_DATA.philosophy)
-  const teamMembers = normalizeAboutTeamMembers(data.teamMembers, ABOUT_TEAM_DEFAULT)
+  const aboutOpts = { aboutManaged: Boolean(data.aboutManaged) }
+  const capabilities = normalizeAboutCapabilities(data.capabilities, ABOUT_DATA.capabilities, aboutOpts)
+  const philosophy = normalizeAboutPhilosophy(data.philosophy, ABOUT_DATA.philosophy, aboutOpts)
+  const teamMembers = normalizeAboutTeamMembers(data.teamMembers, ABOUT_TEAM_DEFAULT, aboutOpts)
 
   const [service, setService] = useState('')
   const [name, setName] = useState('')
@@ -184,6 +185,7 @@ export default function AboutPage() {
                 ))}
               </div>
 
+              {capabilities.length > 0 && (
               <div>
                 <p className="font-display text-xs font-bold tracking-[0.16em] text-blue uppercase">
                   {capHeading.eyebrow}
@@ -204,11 +206,13 @@ export default function AboutPage() {
                   ))}
                 </div>
               </div>
+              )}
             </div>
           </div>
         </div>
       </section>
 
+      {teamMembers.length > 0 && (
       <section aria-label={t.about.teamHeadline} className="border-t border-line bg-white py-14 lg:min-h-[calc(100svh-80px)] lg:py-20">
         <div className="shell">
           <div className="mb-10">
@@ -242,6 +246,7 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+      )}
 
       <section
         aria-label={t.about.directSubBadge}

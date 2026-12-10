@@ -92,7 +92,8 @@ export function ReadOnlyServicesGeneralDetail({ data: rawData }: { data: Service
   const offIdx = getOfferingIndexForCategory(data.offerings, cat)
   const offering = data.offerings[offIdx] ?? data.offerings[0]
   const connected = data.connectedGrowthByCategory?.[cat] ?? SERVICES_CONNECTED_GROWTH_DEFAULT[cat]
-  const steps = data.processByCategory?.[cat]?.length ? data.processByCategory[cat] : SERVICES_PROCESS_DEFAULT[cat]
+  const rawSteps = data.processByCategory?.[cat]
+  const steps = Array.isArray(rawSteps) ? rawSteps : SERVICES_PROCESS_DEFAULT[cat]
   const proof = data.portfolioProof?.title ? data.portfolioProof : SERVICES_PORTFOLIO_PROOF_DEFAULT
 
   return (
@@ -173,12 +174,16 @@ export function ServicesGeneralEditorSection({
   const activeConnected = connectedByCat[cat] ?? SERVICES_CONNECTED_GROWTH_DEFAULT[cat]
 
   const processByCat = data.processByCategory ?? SERVICES_PROCESS_DEFAULT
-  const activeSteps = processByCat[cat]?.length ? processByCat[cat] : SERVICES_PROCESS_DEFAULT[cat]
+  const activeSteps = Array.isArray(processByCat[cat]) ? processByCat[cat] : SERVICES_PROCESS_DEFAULT[cat]
 
   const proof = data.portfolioProof ?? SERVICES_PORTFOLIO_PROOF_DEFAULT
 
+  function emitChange(next: ServicesOverviewData) {
+    onChange({ ...next, contentManaged: true })
+  }
+
   function updateConnected(patch: Partial<typeof activeConnected>) {
-    onChange({
+    emitChange({
       ...data,
       connectedGrowthByCategory: {
         ...connectedByCat,
@@ -189,7 +194,7 @@ export function ServicesGeneralEditorSection({
 
   function updateStep(stepIdx: number, patch: Partial<(typeof activeSteps)[number]>) {
     const nextSteps = activeSteps.map((s, idx) => (idx === stepIdx ? { ...s, ...patch } : s))
-    onChange({
+    emitChange({
       ...data,
       processByCategory: {
         ...processByCat,
@@ -202,7 +207,7 @@ export function ServicesGeneralEditorSection({
     <div className="space-y-6">
       <ServicesPackageRedirectBanner />
 
-      <StandardHeroCard prefix="svc" hero={data.hero} onChange={(hero) => onChange({ ...data, hero })} />
+      <StandardHeroCard prefix="svc" hero={data.hero} onChange={(hero) => emitChange({ ...data, hero })} />
 
       <CategorySelector value={cat} onChange={setCat} />
 
@@ -219,7 +224,7 @@ export function ServicesGeneralEditorSection({
             label="Judul Utama"
             value={offering.title}
             onChange={(title) =>
-              onChange({
+              emitChange({
                 ...data,
                 offerings: data.offerings.map((o, idx) => (idx === offIdx ? { ...o, title } : o)),
               })
@@ -230,7 +235,7 @@ export function ServicesGeneralEditorSection({
             label="Deskripsi Singkat"
             value={offering.description}
             onChange={(description) =>
-              onChange({
+              emitChange({
                 ...data,
                 offerings: data.offerings.map((o, idx) => (idx === offIdx ? { ...o, description } : o)),
               })
@@ -242,7 +247,7 @@ export function ServicesGeneralEditorSection({
             label="Daftar Keunggulan (Yang Anda Dapatkan)"
             items={offering.features}
             onChange={(features) =>
-              onChange({
+              emitChange({
                 ...data,
                 offerings: data.offerings.map((o, idx) => (idx === offIdx ? { ...o, features } : o)),
               })
@@ -359,26 +364,26 @@ export function ServicesGeneralEditorSection({
             id="svc-proof-eye"
             label="Eyebrow Portofolio"
             value={proof.eyebrow}
-            onChange={(eyebrow) => onChange({ ...data, portfolioProof: { ...proof, eyebrow } })}
+            onChange={(eyebrow) => emitChange({ ...data, portfolioProof: { ...proof, eyebrow } })}
           />
           <FieldInput
             id="svc-proof-cta"
             label="Teks Tombol Portofolio"
             value={proof.ctaLabel}
-            onChange={(ctaLabel) => onChange({ ...data, portfolioProof: { ...proof, ctaLabel } })}
+            onChange={(ctaLabel) => emitChange({ ...data, portfolioProof: { ...proof, ctaLabel } })}
           />
         </div>
         <FieldInput
           id="svc-proof-title"
           label="Judul Bukti Portofolio"
           value={proof.title}
-          onChange={(title) => onChange({ ...data, portfolioProof: { ...proof, title } })}
+          onChange={(title) => emitChange({ ...data, portfolioProof: { ...proof, title } })}
         />
         <FieldInput
           id="svc-cta"
           label="Judul Ajakan Bawah (CTA)"
           value={data.ctaTitle}
-          onChange={(ctaTitle) => onChange({ ...data, ctaTitle })}
+          onChange={(ctaTitle) => emitChange({ ...data, ctaTitle })}
         />
       </section>
     </div>

@@ -108,11 +108,12 @@ export async function getServicesOverview(): Promise<ServicesOverviewData> {
 
 export async function getAboutData(): Promise<AboutData> {
   const data = await getPageContent('about', ABOUT_DATA)
+  const aboutOpts = { aboutManaged: Boolean(data.aboutManaged) }
   return {
     ...data,
-    philosophy: normalizeAboutPhilosophy(data.philosophy, ABOUT_DATA.philosophy),
-    capabilities: normalizeAboutCapabilities(data.capabilities, ABOUT_DATA.capabilities),
-    teamMembers: normalizeAboutTeamMembers(data.teamMembers, ABOUT_DATA.teamMembers ?? []),
+    philosophy: normalizeAboutPhilosophy(data.philosophy, ABOUT_DATA.philosophy, aboutOpts),
+    capabilities: normalizeAboutCapabilities(data.capabilities, ABOUT_DATA.capabilities, aboutOpts),
+    teamMembers: normalizeAboutTeamMembers(data.teamMembers, ABOUT_DATA.teamMembers ?? [], aboutOpts),
   }
 }
 

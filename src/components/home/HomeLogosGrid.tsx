@@ -12,7 +12,7 @@ export function HomeLogosGrid({ logos }: { logos?: ClientLogoItem[] }) {
   const { lang } = useLanguage()
   const [showAllMobile, setShowAllMobile] = useState(false)
 
-  const sourceList = Array.isArray(logos) && logos.length > 0 ? logos : HOME_CLIENT_LOGOS_DEFAULT
+  const sourceList = Array.isArray(logos) ? logos : HOME_CLIENT_LOGOS_DEFAULT
   const validLogos = sourceList.filter((client) => client.logoUrl?.trim())
   const priorityLogos = validLogos.filter((client) => client.active)
   const regularLogos = validLogos.filter((client) => !client.active)

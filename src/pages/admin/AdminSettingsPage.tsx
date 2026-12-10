@@ -440,6 +440,13 @@ export default function AdminSettingsPage() {
 
       {notice && <AdminNotice type={notice.type} message={notice.message} />}
 
+      {isDirty && (
+        <AdminNotice
+          type="warning"
+          message="Perubahan pengaturan masih berupa draf lokal. Klik 'Save Site Settings' di bawah untuk menerapkan."
+        />
+      )}
+
       {loading ? (
         <div className="h-96 rounded-2xl bg-white" aria-busy="true" />
       ) : (

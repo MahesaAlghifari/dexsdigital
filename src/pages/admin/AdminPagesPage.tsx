@@ -15,6 +15,7 @@ import { usePageMeta } from '@/hooks/usePageMeta'
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard'
 import { getAdminPageContent, listPageContents, savePageContent } from '@/services/adminService'
 import {
+  normalizeAboutCapabilities,
   normalizeAboutPhilosophy,
   normalizeAboutTeamMembers,
   normalizeClientLogos,
@@ -58,6 +59,8 @@ import {
   AdminImageField,
   AdminNotice,
   AdminUnsavedChangesDialog,
+  getStableObjectKey,
+  preserveObjectKey,
 } from '@/components/admin/AdminUi'
 
 const PAGE_TABS: Array<{ slug: PageContentSlug; label: string; publicPath: string; description: string }> = [
@@ -236,11 +239,13 @@ function ReadOnlyPageDetail({ slug, data }: { slug: PageContentSlug; data: Recor
 
   if (slug === 'about') {
     const d = data as unknown as AboutData
+    const aboutOpts = { aboutManaged: Boolean(d.aboutManaged) }
     const capHeading = d.capabilitiesHeading?.title
       ? d.capabilitiesHeading
-      : { eyebrow: 'OUR CAPABILITIES', title: 'Strategy through execution.' }
-    const philosophy = normalizeAboutPhilosophy(d.philosophy, ABOUT_DATA.philosophy)
-    const teamMembers = normalizeAboutTeamMembers(d.teamMembers, ABOUT_TEAM_DEFAULT)
+      : { eyebrow: 'OUR CAPABILITIES', title: 'Strategy through execution' }
+    const philosophy = normalizeAboutPhilosophy(d.philosophy, ABOUT_DATA.philosophy, aboutOpts)
+    const capabilities = normalizeAboutCapabilities(d.capabilities, ABOUT_DATA.capabilities, aboutOpts)
+    const teamMembers = normalizeAboutTeamMembers(d.teamMembers, ABOUT_TEAM_DEFAULT, aboutOpts)
 
     return (
       <div className="space-y-6">
@@ -291,7 +296,7 @@ function ReadOnlyPageDetail({ slug, data }: { slug: PageContentSlug; data: Recor
 
         <DetailSectionCard badge="04 · Capabilities" title={capHeading.title}>
           <DetailField label="Capabilities Eyebrow" value={capHeading.eyebrow} />
-          <DetailBadgeList label="Capabilities" items={d.capabilities} />
+          <DetailBadgeList label="Capabilities" items={capabilities} />
         </DetailSectionCard>
 
         <DetailSectionCard badge="05 · Our Team" title={`${teamMembers.length} Team Portraits`}>
@@ -438,6 +443,7 @@ export default function AdminPagesPage() {
       setDraftSlug(null)
       return
     }
+    if (loading) return
     if (draftSlug !== activeSlug) {
       const baseline = cloneRecord(savedPagesMap[activeSlug])
       setDraftData(baseline)
@@ -445,7 +451,7 @@ export default function AdminPagesPage() {
       setRawMode(false)
       setDraftSlug(activeSlug)
     }
-  }, [activeSlug, isEditing, draftSlug, savedPagesMap])
+  }, [activeSlug, isEditing, loading, draftSlug, savedPagesMap])
 
   function openDetail(slug: PageContentSlug) {
     setNotice(null)
@@ -525,11 +531,18 @@ export default function AdminPagesPage() {
         const currentDraft = payload as unknown as ServicesOverviewData
         finalPayload = {
           ...currentDraft,
+          contentManaged: true,
           plansByCategory: latestServices.plansByCategory,
           planHighlightsByCategory: latestServices.planHighlightsByCategory,
           planDisclaimerByCategory: latestServices.planDisclaimerByCategory,
           planShowPriceByCategory: latestServices.planShowPriceByCategory,
           ...(latestServices.packagesManaged ? { packagesManaged: true } : {}),
+        } as unknown as Record<string, unknown>
+      } else if (activeSlug === 'about' && !rawMode) {
+        const currentAbout = payload as unknown as AboutData
+        finalPayload = {
+          ...currentAbout,
+          aboutManaged: true,
         } as unknown as Record<string, unknown>
       }
 
@@ -686,11 +699,21 @@ export default function AdminPagesPage() {
 
       {notice && <AdminNotice type={notice.type} message={notice.message} />}
 
+      {isDirty && (
+        <AdminNotice
+          type="warning"
+          message="Perubahan pada halaman ini masih berupa draf lokal. Klik 'Simpan Perubahan' di bawah untuk menerapkan ke website."
+        />
+      )}
+
       <AdminNotice
         type="info"
         message="Catatan Bahasa: Teks bawaan otomatis menyesuaikan mode bahasa Inggris (ENG) dan Indonesia (IN). Teks kustom yang Anda ubah di sini akan langsung tampil sesuai ketikan Anda di kedua mode bahasa."
       />
 
+      {loading ? (
+        <div className="h-96 rounded-2xl bg-white" aria-busy="true" />
+      ) : (
       <form onSubmit={handleSave} className="space-y-6">
         {rawMode ? (
           <section className={`${ADMIN_CARD_CLASS} space-y-3 p-6 sm:p-8`}>
@@ -1083,11 +1106,13 @@ export default function AdminPagesPage() {
 
             {activeSlug === 'about' && (() => {
               const d = draftData as unknown as AboutData
+              const aboutOpts = { aboutManaged: Boolean(d.aboutManaged) }
               const capHeading = d.capabilitiesHeading ?? {
                 eyebrow: 'OUR CAPABILITIES',
-                title: 'Strategy through execution.',
+                title: 'Strategy through execution',
               }
-              const teamMembers: AboutTeamMember[] = normalizeAboutTeamMembers(d.teamMembers, ABOUT_TEAM_DEFAULT)
+              const teamMembers: AboutTeamMember[] = normalizeAboutTeamMembers(d.teamMembers, ABOUT_TEAM_DEFAULT, aboutOpts)
+              const capabilitiesList = normalizeAboutCapabilities(d.capabilities, ABOUT_DATA.capabilities, aboutOpts)
               return (
                 <>
                   <StandardHeroCard prefix="ab" hero={d.hero} onChange={(hero) => updateDraft({ ...d, hero })} />
@@ -1127,14 +1152,14 @@ export default function AdminPagesPage() {
                   <section className={`${ADMIN_CARD_CLASS} space-y-4 p-6 sm:p-8`}>
                     <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">03 · Philosophy</span>
                     {(() => {
-                      const phil = normalizeAboutPhilosophy(d.philosophy, ABOUT_DATA.philosophy)
+                      const phil = normalizeAboutPhilosophy(d.philosophy, ABOUT_DATA.philosophy, aboutOpts)
                       return (
                         <>
                           <FieldInput
                             id="ab-phil-t"
                             label="Section Title"
                             value={phil.title}
-                            onChange={(title) => updateDraft({ ...d, philosophy: { ...phil, title } })}
+                            onChange={(title) => updateDraft({ ...d, aboutManaged: true, philosophy: { ...phil, title } })}
                           />
                           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                             {phil.items.map((item, i) => (
@@ -1146,6 +1171,7 @@ export default function AdminPagesPage() {
                                   onChange={(title) =>
                                     updateDraft({
                                       ...d,
+                                      aboutManaged: true,
                                       philosophy: {
                                         ...phil,
                                         items: phil.items.map((it, idx) => (idx === i ? { ...it, title } : it)),
@@ -1160,6 +1186,7 @@ export default function AdminPagesPage() {
                                   onChange={(description) =>
                                     updateDraft({
                                       ...d,
+                                      aboutManaged: true,
                                       philosophy: {
                                         ...phil,
                                         items: phil.items.map((it, idx) => (idx === i ? { ...it, description } : it)),
@@ -1182,16 +1209,21 @@ export default function AdminPagesPage() {
                         id="ab-cap-eye"
                         label="Capabilities Eyebrow"
                         value={capHeading.eyebrow}
-                        onChange={(eyebrow) => updateDraft({ ...d, capabilitiesHeading: { ...capHeading, eyebrow } })}
+                        onChange={(eyebrow) => updateDraft({ ...d, aboutManaged: true, capabilitiesHeading: { ...capHeading, eyebrow } })}
                       />
                       <FieldInput
                         id="ab-cap-title"
                         label="Capabilities Title"
                         value={capHeading.title}
-                        onChange={(title) => updateDraft({ ...d, capabilitiesHeading: { ...capHeading, title } })}
+                        onChange={(title) => updateDraft({ ...d, aboutManaged: true, capabilitiesHeading: { ...capHeading, title } })}
                       />
                     </div>
-                    <LinesEditor id="ab-caps" label="Capabilities" items={d.capabilities} onChange={(capabilities) => updateDraft({ ...d, capabilities })} />
+                    <LinesEditor
+                      id="ab-caps"
+                      label="Capabilities"
+                      items={capabilitiesList}
+                      onChange={(capabilities) => updateDraft({ ...d, aboutManaged: true, capabilities })}
+                    />
                   </section>
                   <section className={`${ADMIN_CARD_CLASS} space-y-5 p-6 sm:p-8`}>
                     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1204,6 +1236,7 @@ export default function AdminPagesPage() {
                         onClick={() =>
                           updateDraft({
                             ...d,
+                            aboutManaged: true,
                             teamMembers: [
                               ...teamMembers,
                               {
@@ -1219,6 +1252,11 @@ export default function AdminPagesPage() {
                         + Add Member
                       </button>
                     </div>
+                    {teamMembers.length === 0 ? (
+                      <p className="rounded-xl border border-dashed border-line bg-ice/45 p-5 text-center text-xs text-slate">
+                        Semua anggota tim telah dihapus. Klik "+ Add Member" di atas untuk menambahkan anggota baru.
+                      </p>
+                    ) : (
                     <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
                       {teamMembers.map((member, idx) => {
                         const moveTeamMember = (dir: -1 | 1) => {
@@ -1227,10 +1265,10 @@ export default function AdminPagesPage() {
                           const next = [...teamMembers]
                           const [moved] = next.splice(idx, 1)
                           next.splice(target, 0, moved)
-                          updateDraft({ ...d, teamMembers: next })
+                          updateDraft({ ...d, aboutManaged: true, teamMembers: next })
                         }
                         return (
-                        <div key={`ab-team-${idx}`} className="space-y-3 rounded-xl border border-line/50 bg-ice/60 p-5">
+                        <div key={getStableObjectKey(member, 'about-team')} className="space-y-3 rounded-xl border border-line/50 bg-ice/60 p-5">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <span className="inline-flex rounded-full bg-white px-2.5 py-0.5 font-display text-xs font-bold text-blue">
                               Anggota 0{idx + 1}
@@ -1254,20 +1292,19 @@ export default function AdminPagesPage() {
                               >
                                 ↓
                               </button>
-                              {teamMembers.length > 1 && (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    updateDraft({
-                                      ...d,
-                                      teamMembers: teamMembers.filter((_, i) => i !== idx),
-                                    })
-                                  }
-                                  className="ml-1 text-xs font-semibold text-danger hover:underline"
-                                >
-                                  Hapus
-                                </button>
-                              )}
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateDraft({
+                                    ...d,
+                                    aboutManaged: true,
+                                    teamMembers: teamMembers.filter((_, i) => i !== idx),
+                                  })
+                                }
+                                className="ml-1 text-xs font-semibold text-danger hover:underline"
+                              >
+                                Hapus
+                              </button>
                             </div>
                           </div>
                           <FieldInput
@@ -1277,7 +1314,10 @@ export default function AdminPagesPage() {
                             onChange={(name) =>
                               updateDraft({
                                 ...d,
-                                teamMembers: teamMembers.map((m, i) => (i === idx ? { ...m, name } : m)),
+                                aboutManaged: true,
+                                teamMembers: teamMembers.map((m, i) =>
+                                  i === idx ? preserveObjectKey(m, { ...m, name }) : m,
+                                ),
                               })
                             }
                           />
@@ -1288,7 +1328,10 @@ export default function AdminPagesPage() {
                             onChange={(role) =>
                               updateDraft({
                                 ...d,
-                                teamMembers: teamMembers.map((m, i) => (i === idx ? { ...m, role } : m)),
+                                aboutManaged: true,
+                                teamMembers: teamMembers.map((m, i) =>
+                                  i === idx ? preserveObjectKey(m, { ...m, role }) : m,
+                                ),
                               })
                             }
                           />
@@ -1303,8 +1346,9 @@ export default function AdminPagesPage() {
                             onChange={(nextUrl) =>
                               updateDraft({
                                 ...d,
+                                aboutManaged: true,
                                 teamMembers: teamMembers.map((m, i) =>
-                                  i === idx ? { ...m, imageUrl: nextUrl ?? '' } : m,
+                                  i === idx ? preserveObjectKey(m, { ...m, imageUrl: nextUrl ?? '' }) : m,
                                 ),
                               })
                             }
@@ -1313,6 +1357,7 @@ export default function AdminPagesPage() {
                         )
                       })}
                     </div>
+                    )}
                   </section>
                 </>
               )
@@ -1405,6 +1450,7 @@ export default function AdminPagesPage() {
           </button>
         </div>
       </form>
+      )}
 
       <AdminUnsavedChangesDialog
         open={unsavedGuard.isDialogOpen}
