@@ -78,6 +78,7 @@ jobs:
           exclude: |
             **/.git*
             **/.git*/**
+            .nojekyll
             .well-known/**
             **/.well-known/**
             cgi-bin/**
