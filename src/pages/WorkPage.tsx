@@ -3,8 +3,8 @@ import { Link, useLoaderData, useNavigation, useSearchParams } from 'react-route
 import { WORK_FILTERS } from '@/data/projects'
 import { useAutoIntroScroll } from '@/hooks/useAutoIntroScroll'
 import { usePageMeta } from '@/hooks/usePageMeta'
+import { localizeProject, useLanguage } from '@/i18n'
 import type { Project } from '@/types'
-import { MarqueeTicker } from '@/components/home/MarqueeTicker'
 import { CtaSection } from '@/components/ui/CtaSection'
 import { SubpageHero } from '@/components/ui/SubpageHero'
 import { ProjectCard } from '@/components/work/ProjectCard'
@@ -12,9 +12,11 @@ import { ProjectVisual } from '@/components/work/ProjectVisual'
 import { StackLogoBadge } from '@/components/work/StackLogoRegistry'
 
 export default function WorkPage() {
-  usePageMeta('Work | Dexs Digital')
+  const { lang, t } = useLanguage()
+  usePageMeta(t.meta.work.title, t.meta.work.description)
   useAutoIntroScroll('work-mvp')
-  const projects = useLoaderData() as Project[]
+  const rawProjects = useLoaderData() as Project[]
+  const projects = rawProjects.map((item) => localizeProject(item, lang))
   const [searchParams, setSearchParams] = useSearchParams()
   const rawCategory = searchParams.get('category') ?? 'All Projects'
   const visibleFilters = WORK_FILTERS.filter(
@@ -57,9 +59,9 @@ export default function WorkPage() {
     <>
       <SubpageHero
         pattern="work"
-        eyebrow="OUR WORK"
-        title="All our project work. Built for real results."
-        text="Focused websites and performance campaigns engineered for measurable results."
+        eyebrow={t.work.heroEyebrow}
+        title={t.work.heroTitle}
+        text={t.work.heroText}
         showBottomNotch={false}
       />
 
@@ -68,37 +70,37 @@ export default function WorkPage() {
         ref={resultsRef}
         className="scroll-mt-20 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col"
       >
-        <MarqueeTicker leadText="SELECTED" accentText="OUR WORK" accentStyle="pill" />
-
-        <div className="bg-white pt-10 pb-16 lg:flex lg:flex-1 lg:flex-col lg:justify-center lg:py-16">
+        <div className="bg-white pt-12 pb-16 sm:pt-14 lg:flex lg:flex-1 lg:flex-col lg:justify-center lg:py-20">
           <div className="shell">
           {projects.length === 0 ? (
             <div className="rounded-none border-2 border-navy bg-ice p-10 text-center sm:p-14">
-              <p className="font-display text-xs font-bold tracking-[0.18em] text-blue uppercase">PORTFOLIO IN PROGRESS</p>
+              <p className="font-display text-xs font-bold tracking-[0.18em] text-blue uppercase">
+                {t.work.emptyPortfolioTag}
+              </p>
               <h2 className="mx-auto mt-3 max-w-xl font-display text-2xl font-bold tracking-tight text-navy uppercase sm:text-3xl">
-                New case studies are on the way.
+                {t.work.emptyPortfolioTitle}
               </h2>
               <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-slate">
-                We are curating our latest web development and performance marketing engagements. Explore our services or reach out to discuss your next project.
+                {t.work.emptyPortfolioText}
               </p>
               <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
                 <Link
                   to="/contact"
                   className="inline-flex min-h-11 items-center rounded-none bg-blue px-6 font-display text-xs font-bold tracking-[0.14em] text-white uppercase transition-colors hover:bg-navy"
                 >
-                  Start a Project
+                  {t.work.startProject}
                 </Link>
                 <Link
                   to="/services"
                   className="inline-flex min-h-11 items-center rounded-none border-2 border-navy bg-white px-6 font-display text-xs font-bold tracking-[0.14em] text-navy uppercase transition-colors hover:bg-navy hover:text-white"
                 >
-                  Explore Services
+                  {t.work.exploreServices}
                 </Link>
               </div>
             </div>
           ) : (
             <>
-              <div className="flex flex-wrap justify-center gap-2.5" role="group" aria-label="Filter projects by category">
+              <div className="flex flex-wrap justify-center gap-2.5" role="group" aria-label={t.work.filterAria}>
                 {visibleFilters.map((item) => {
                   const isActive = item === activeFilter
                   return (
@@ -113,7 +115,7 @@ export default function WorkPage() {
                           : 'bg-white text-navy hover:border-blue hover:bg-blue hover:text-white'
                       }`}
                     >
-                      {item}
+                      {t.work.filterLabels[item] ?? item}
                     </button>
                   )
                 })}
@@ -121,13 +123,17 @@ export default function WorkPage() {
 
               {visible.length === 0 ? (
                 <div className="my-12 rounded-none border-2 border-navy bg-ice p-10 text-center">
-                  <p className="text-sm text-slate">No projects found in &ldquo;{activeFilter}&rdquo; yet.</p>
+                  <p className="text-sm text-slate">
+                    {t.work.emptyCategoryPrefix}
+                    {t.work.filterLabels[activeFilter] ?? activeFilter}
+                    {t.work.emptyCategorySuffix}
+                  </p>
                   <button
                     type="button"
                     onClick={() => selectFilter('All Projects')}
                     className="mt-5 inline-flex min-h-11 items-center rounded-none bg-blue px-6 font-display text-xs font-bold tracking-[0.14em] text-white uppercase transition-colors hover:bg-navy"
                   >
-                    Show all projects
+                    {t.work.showAllProjects}
                   </button>
                 </div>
               ) : visible.length === 1 ? (
@@ -193,7 +199,7 @@ export default function WorkPage() {
                             to={`/work/${project.slug}`}
                             className="inline-flex min-h-11 items-center rounded-none bg-navy px-6 py-3 font-display text-xs font-bold tracking-[0.14em] text-white uppercase transition-colors hover:bg-blue"
                           >
-                            LEARN MORE
+                            {t.work.learnMore}
                           </Link>
                         </div>
                       </div>

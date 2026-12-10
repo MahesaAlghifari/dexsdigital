@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { HomeHeroBumper, type MontageBeatIndex } from '@/components/home/HomeHeroBumper'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
+import { useLanguage } from '@/i18n'
 
 const BEAT_DURATIONS_MS: readonly number[] = [1800, 2200, 2200, 2200, 2100] // Total = 10500ms (10.5s)
 const BEAT_LABELS = ['01', '02', '03', '04', '05'] as const
 
 export function HomeShowreelHero() {
   const reducedMotion = usePrefersReducedMotion()
+  const { t } = useLanguage()
 
   const [activeBeat, setActiveBeat] = useState<MontageBeatIndex>(() => (reducedMotion ? 1 : 0))
   const [beatRunId, setBeatRunId] = useState(1)
@@ -170,7 +172,7 @@ export function HomeShowreelHero() {
             <div className="pointer-events-auto flex items-center gap-1.5">
               <div
                 role="tablist"
-                aria-label="Showreel beats"
+                aria-label={t.home.showreelBeatsAria}
                 className="inline-flex border border-white/25 bg-[#0b1120]"
               >
                 {BEAT_LABELS.map((label, idx) => {
@@ -217,7 +219,7 @@ export function HomeShowreelHero() {
                   aria-pressed={isUserPaused}
                   className="inline-flex min-h-11 items-center justify-center rounded-none border border-white/25 bg-[#0b1120] px-3 font-mono text-[11px] font-bold tracking-[0.12em] text-white uppercase transition-colors hover:border-blue hover:bg-blue"
                 >
-                  {isUserPaused ? 'PLAY' : 'PAUSE'}
+                  {isUserPaused ? t.home.showreelPlay : t.home.showreelPause}
                 </button>
               )}
             </div>

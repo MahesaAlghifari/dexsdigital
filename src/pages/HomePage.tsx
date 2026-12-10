@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Link, useLoaderData } from 'react-router'
 import { usePageMeta } from '@/hooks/usePageMeta'
+import { localizeHomeData, useLanguage } from '@/i18n'
 import type { HomeData, Project } from '@/types'
 import { HomeBriefSection } from '@/components/home/HomeBriefSection'
 import { HomeLogosGrid } from '@/components/home/HomeLogosGrid'
@@ -12,8 +13,10 @@ import { HomeWorkShowcaseGrid } from '@/components/home/HomeWorkShowcaseGrid'
 import { MarqueeTicker } from '@/components/home/MarqueeTicker'
 
 export default function HomePage() {
-  usePageMeta('Dexs Digital | Web Development & Performance Marketing')
-  const { home, projects } = useLoaderData() as { home: HomeData; projects: Project[] }
+  const { lang, t } = useLanguage()
+  usePageMeta(t.meta.home.title, t.meta.home.description)
+  const { home: rawHome, projects } = useLoaderData() as { home: HomeData; projects: Project[] }
+  const home = localizeHomeData(rawHome, lang)
   const featured = projects.filter((project) => project.isFeaturedHome)
   const selected = (featured.length > 0 ? featured : projects).slice(0, 4)
 
@@ -34,7 +37,7 @@ export default function HomePage() {
         aria-label="Our Capabilities"
         className="scroll-mt-20 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col lg:snap-start"
       >
-        <MarqueeTicker leadText="SAY HELLO TO" accentText="OUR CAPABILITIES" />
+        <MarqueeTicker leadText={t.home.marqueeCapLead} accentText={t.home.marqueeCapAccent} />
         <HomePillarsAccordion pillars={home.pillars} />
       </section>
 
@@ -42,7 +45,7 @@ export default function HomePage() {
         aria-label="Trusted by Our Clients"
         className="scroll-mt-20 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col lg:snap-start"
       >
-        <MarqueeTicker leadText="TRUSTED BY" accentText="OUR CLIENTS" />
+        <MarqueeTicker leadText={t.home.marqueeClientsLead} accentText={t.home.marqueeClientsAccent} />
         <HomeLogosGrid />
       </section>
 
@@ -62,17 +65,17 @@ export default function HomePage() {
         <div className="shell flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-4">
             <span className="inline-block rounded-none bg-blue px-3.5 py-1.5 font-display text-xs font-extrabold tracking-[0.14em] uppercase">
-              COME SAY HELLO
+              {t.home.bottomBadge}
             </span>
             <p className="font-display text-base font-extrabold tracking-[-0.01em] text-white uppercase sm:text-lg">
-              Ready to build something measurable?
+              {t.home.bottomPrompt}
             </p>
           </div>
           <Link
             to="/contact"
             className="inline-flex min-h-11 items-center rounded-none border border-white/25 px-5 py-2.5 font-display text-xs font-bold tracking-[0.14em] text-eyebrow-navy uppercase transition-colors hover:border-blue hover:bg-blue hover:text-white"
           >
-            START A CONVERSATION →
+            {t.home.bottomCta}
           </Link>
         </div>
       </section>

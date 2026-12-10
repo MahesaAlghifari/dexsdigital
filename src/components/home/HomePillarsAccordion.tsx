@@ -4,6 +4,7 @@ import dexsHeroImg from '@/assets/dexs-hero-1280.webp'
 import logoDexs from '@/assets/logo-dexs.png'
 import { HOME_PILLARS_DEFAULT } from '@/data/services'
 import { useSectionInView } from '@/hooks/useSectionInView'
+import { useLanguage } from '@/i18n'
 import type { HomePillarItem } from '@/types'
 import { normalizeHomePillars } from '@/utils/contentNormalization'
 import { resolveMediaUrl } from '@/utils/mediaUrl'
@@ -20,6 +21,7 @@ const PANEL_MEDIA: Array<{ src: string; objectPosition: string; flip?: boolean }
 
 export function HomePillarsAccordion({ pillars }: { pillars?: HomePillarItem[] }) {
   const { ref, inView } = useSectionInView<HTMLDivElement>({ threshold: 0.08 })
+  const { t } = useLanguage()
   const items = normalizeHomePillars(pillars, HOME_PILLARS_DEFAULT)
   const [activeIndex, setActiveIndex] = useState(0)
 
@@ -119,7 +121,7 @@ export function HomePillarsAccordion({ pillars }: { pillars?: HomePillarItem[] }
                       </div>
                     ) : (
                       <span className="dexs-pillar-badge-in inline-block bg-blue/25 px-3 py-1 font-display text-xs font-extrabold tracking-[0.14em] text-eyebrow-navy uppercase">
-                        {String(index + 1).padStart(2, '0')} / CAPABILITY
+                        {String(index + 1).padStart(2, '0')} / {t.home.capabilityBadgeSuffix}
                       </span>
                     )}
 

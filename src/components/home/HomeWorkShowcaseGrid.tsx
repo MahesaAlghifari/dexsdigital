@@ -3,6 +3,7 @@ import { ProjectMockupFrame } from '@/components/work/ProjectMockupFrame'
 import { ProjectVisual } from '@/components/work/ProjectVisual'
 import { StackLogoBadge } from '@/components/work/StackLogoRegistry'
 import { useSectionInView } from '@/hooks/useSectionInView'
+import { localizeProject, useLanguage } from '@/i18n'
 import type { Project } from '@/types'
 
 function getCompactBadgeLabel(project: Project): string {
@@ -62,7 +63,8 @@ function ProjectMediaFrame({
 
 export function HomeWorkShowcaseGrid({ projects }: { projects: Project[] }) {
   const { ref, inView } = useSectionInView<HTMLDivElement>({ threshold: 0.08 })
-  const showcaseProjects = projects.slice(0, 4)
+  const { lang, t } = useLanguage()
+  const showcaseProjects = projects.slice(0, 4).map((p) => localizeProject(p, lang))
 
   if (showcaseProjects.length === 0) {
     return null
@@ -74,7 +76,7 @@ export function HomeWorkShowcaseGrid({ projects }: { projects: Project[] }) {
   return (
     <div
       ref={ref}
-      aria-label="Our Work"
+      aria-label={t.home.ourWorkBadge}
       className="bg-white py-16 sm:py-20 lg:flex lg:flex-1 lg:flex-col lg:justify-center lg:py-24 2xl:py-28"
     >
       <div className="shell">
@@ -85,15 +87,13 @@ export function HomeWorkShowcaseGrid({ projects }: { projects: Project[] }) {
         >
           <div>
             <span className="inline-block rounded-none bg-blue px-3 py-1 font-display text-[11px] font-bold tracking-[0.16em] text-white uppercase">
-              OUR WORK
+              {t.home.ourWorkBadge}
             </span>
             <h2 className="mt-3 font-display text-2xl font-extrabold tracking-[-0.02em] text-navy uppercase sm:text-4xl">
-              Selected Case Studies
+              {t.home.ourWorkHeading}
             </h2>
           </div>
-          <p className="max-w-md text-sm text-slate">
-            Focused websites and performance campaigns engineered for measurable commercial growth.
-          </p>
+          <p className="max-w-md text-sm text-slate">{t.home.ourWorkSubcopy}</p>
         </div>
 
         {singleProject ? (
@@ -153,7 +153,7 @@ export function HomeWorkShowcaseGrid({ projects }: { projects: Project[] }) {
                     to={`/work/${singleProject.slug}`}
                     className="inline-flex min-h-11 items-center rounded-none bg-navy px-6 py-3 font-display text-xs font-bold tracking-[0.14em] text-white uppercase transition-colors hover:bg-blue"
                   >
-                    LEARN MORE
+                    {t.home.learnMore}
                   </Link>
                 </div>
               </div>
@@ -202,7 +202,7 @@ export function HomeWorkShowcaseGrid({ projects }: { projects: Project[] }) {
                         to={`/work/${project.slug}`}
                         className="inline-flex min-h-11 shrink-0 items-center rounded-none bg-navy px-5 py-2.5 font-display text-[11px] font-bold tracking-[0.14em] text-white uppercase transition-colors hover:bg-blue"
                       >
-                        LEARN MORE
+                        {t.home.learnMore}
                       </Link>
                     </div>
                   </article>
@@ -217,7 +217,7 @@ export function HomeWorkShowcaseGrid({ projects }: { projects: Project[] }) {
             to="/work"
             className="inline-flex min-h-12 items-center rounded-none bg-navy px-9 py-3.5 font-display text-xs font-bold tracking-[0.16em] text-white uppercase transition-colors hover:bg-blue"
           >
-            SEE MORE PROJECTS
+            {t.home.seeMoreProjects}
           </Link>
         </div>
       </div>

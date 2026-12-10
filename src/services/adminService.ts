@@ -19,6 +19,7 @@ import type {
   SocialLink,
 } from '@/types'
 import { DEFAULT_MOCKUP_FIT, sanitizeBackdropMeta, sanitizeBackdropText, sanitizeMockupFit } from '@/utils/homography'
+import { normalizeSocialLinks, normalizeWhatsappNumberValue } from '@/utils/contentNormalization'
 import type { Database, Json } from '@/types/database'
 import { parseDeliverables, parseGalleryImages, parseMetrics, parseStackKeys } from '@/utils/projectParsers'
 import { normalizeWhatsAppNumber } from '@/utils/whatsapp'
@@ -550,7 +551,7 @@ export async function getAdminSiteSettings(): Promise<SiteSettings> {
       ((data as Record<string, unknown>).office_address as string | undefined) ||
       SITE_SETTINGS.officeAddress,
     contactEmail: data.contact_email || SITE_SETTINGS.contactEmail,
-    whatsappNumber: data.whatsapp_number ?? SITE_SETTINGS.whatsappNumber ?? '',
+    whatsappNumber: normalizeWhatsappNumberValue(data.whatsapp_number),
     whatsappMessage: data.whatsapp_message ?? SITE_SETTINGS.whatsappMessage ?? '',
     responseTimeText: data.response_time_text || SITE_SETTINGS.responseTimeText,
     copyrightStartYear: data.copyright_start_year ?? SITE_SETTINGS.copyrightStartYear,
@@ -559,7 +560,7 @@ export async function getAdminSiteSettings(): Promise<SiteSettings> {
     navLinks: asArray<NavItem>(data.nav_links, SITE_SETTINGS.navLinks),
     footerServices: asArray<NavItem>(data.footer_services, SITE_SETTINGS.footerServices),
     footerCompany: asArray<NavItem>(data.footer_company, SITE_SETTINGS.footerCompany),
-    socialLinks: asArray<SocialLink>(data.social_links, SITE_SETTINGS.socialLinks),
+    socialLinks: normalizeSocialLinks(asArray<SocialLink>(data.social_links, SITE_SETTINGS.socialLinks)),
     legalLinks: asArray<SocialLink>(data.legal_links, SITE_SETTINGS.legalLinks),
   }
 }

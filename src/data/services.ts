@@ -5,6 +5,7 @@ import type {
   HomeTestimonialItem,
   ServiceConnectedGrowthBlock,
   ServiceDeliveryStep,
+  ServicePlanHighlight,
   ServicePlanItem,
   ServicesOverviewData,
 } from '@/types'
@@ -62,12 +63,12 @@ export const HOME_PILLARS_DEFAULT: HomePillarItem[] = [
 
 export const HOME_TESTIMONIALS_DEFAULT: HomeTestimonialItem[] = [
   {
-    eyebrow: 'FOUNDER SAY',
+    eyebrow: 'ABOUT DEXS',
     heading: 'DEXS DIGITAL',
     quote:
-      '“We build digital systems that unite crisp commercial positioning, fast React engineering, and conversion architecture — so businesses own a growth engine they can scale without agency bottlenecks.”',
-    author: 'AFRIZAR KUMAR',
-    role: 'Founder & CEO Dexs Digital',
+      'Dexs Digital is a Digital Marketing, Web & Creative Agency uniting strategy, creative content, web engineering, and data-driven advertising into one integrated system focused on qualified leads and measurable growth.',
+    author: 'INTEGRATED GROWTH SYSTEM',
+    role: 'Strategy · Creative · Web · Paid Ads',
   },
 ]
 
@@ -265,42 +266,68 @@ export const SERVICES_PROCESS_DEFAULT: Record<'web' | 'marketing', ServiceDelive
   ],
 }
 
+export const SERVICES_PLAN_HIGHLIGHTS_DEFAULT: Record<'web' | 'marketing', ServicePlanHighlight[]> = {
+  web: [
+    { title: 'Modern Design', subtitle: 'Professional & responsive layout', icon: 'design' },
+    { title: 'Safe & Stable', subtitle: 'Built on a trusted platform', icon: 'shield' },
+    { title: 'Optimal Performance', subtitle: 'Fast loading & SEO friendly', icon: 'speed' },
+    { title: 'Support', subtitle: 'Ongoing technical support', icon: 'support' },
+  ],
+  marketing: [],
+}
+
+export const SERVICES_PLAN_DISCLAIMER_DEFAULT: Record<'web' | 'marketing', string> = {
+  web: 'Prices already include all services listed above. No hidden additional fees.',
+  marketing: '',
+}
+
+const WEB_SHARED_FEATURES = [
+  'Professional & Responsive Design',
+  'Domain .com / .id (1 Year)',
+  'Hosting (1 Year)',
+  'SSL Certificate (HTTPS)',
+  'Basic SEO (On-Page)',
+  'WhatsApp Integration',
+  'Contact Form',
+  'Google Analytics Setup',
+  'Website Management Training',
+  '30-Day Support Warranty',
+]
+
 export const SERVICES_PLANS_DEFAULT: Record<'web' | 'marketing', ServicePlanItem[]> = {
   web: [
     {
-      name: 'Starter Landing Site',
-      cadence: 'Focused One-Page',
-      summary: 'High-converting campaign or company landing page built fast for immediate credibility.',
-      features: [
-        'Custom responsive layout',
-        'Mobile-first speed optimization',
-        'Lead & WhatsApp integration',
-        'Basic SEO metadata setup',
-      ],
+      name: 'STELLAR',
+      cadence: '3 PAGES',
+      summary: 'Ideal for starter businesses',
+      price: 'Rp 1.750.000',
+      techBadge: 'WordPress Based',
+      featuresHeading: 'INCLUDED',
+      features: ['3 Pages (Home, About, Contact)', ...WEB_SHARED_FEATURES],
       to: '/contact?service=Web+Development',
     },
     {
-      name: 'Business Growth Website',
-      cadence: 'Most Popular · Full Site',
-      summary: 'Multi-page brand website designed to explain your value clearly and capture inbound leads.',
-      features: [
-        'Custom UI & UX design system',
-        'Responsive multi-page development',
-        'Admin Dashboard integration',
-        'Visual user manual & handover',
-      ],
+      name: 'PLUS',
+      highlightBadge: 'PAKET 3',
+      cadence: '5 PAGES',
+      summary: 'Ideal for growing businesses',
+      price: 'Rp 2.750.000',
+      techBadge: 'WordPress Based',
+      featuresHeading: 'INCLUDED',
+      features: ['5 Pages (Home, About, Service, Blog, Contact)', ...WEB_SHARED_FEATURES],
       to: '/contact?service=Web+Development',
       featured: true,
     },
     {
-      name: 'Custom Web Platform',
-      cadence: 'Scale & Web App',
-      summary: 'Tailored interactive web applications with structured databases and custom workflows.',
+      name: 'BISNIS',
+      cadence: '7 PAGES',
+      summary: 'Ideal for professional businesses',
+      price: 'Rp 3.750.000',
+      techBadge: 'WordPress Based',
+      featuresHeading: 'INCLUDED',
       features: [
-        'Full-stack architecture & API',
-        'Role-based Admin Dashboard tools',
-        'Analytics & event instrumentation',
-        'Post-launch technical support',
+        '7 Pages (Home, About, Service, Portfolio, Blog, Testimonials, Contact)',
+        ...WEB_SHARED_FEATURES,
       ],
       to: '/contact?service=Web+Development',
     },
@@ -408,6 +435,8 @@ export const SERVICES_OVERVIEW: ServicesOverviewData = {
   connectedGrowthByCategory: SERVICES_CONNECTED_GROWTH_DEFAULT,
   processByCategory: SERVICES_PROCESS_DEFAULT,
   plansByCategory: SERVICES_PLANS_DEFAULT,
+  planHighlightsByCategory: SERVICES_PLAN_HIGHLIGHTS_DEFAULT,
+  planDisclaimerByCategory: SERVICES_PLAN_DISCLAIMER_DEFAULT,
   portfolioProof: SERVICES_PORTFOLIO_PROOF_DEFAULT,
   ctaTitle: "Let's design a smarter path to growth.",
 }

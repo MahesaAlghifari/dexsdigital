@@ -1,9 +1,12 @@
 import { Link } from 'react-router'
+import { localizeProject, useLanguage } from '@/i18n'
 import type { Project } from '@/types'
 import { ProjectVisual } from './ProjectVisual'
 import { StackLogoBadge } from './StackLogoRegistry'
 
-export function ProjectCard({ project, large = false }: { project: Project; large?: boolean }) {
+export function ProjectCard({ project: rawProject, large = false }: { project: Project; large?: boolean }) {
+  const { lang, t } = useLanguage()
+  const project = localizeProject(rawProject, lang)
   const leadMetric = project.metrics[0]
   const visibleStacks = project.stackKeys.slice(0, 3)
 
@@ -46,7 +49,7 @@ export function ProjectCard({ project, large = false }: { project: Project; larg
         </div>
 
         <span className="inline-flex min-h-11 shrink-0 items-center rounded-none bg-navy px-4 py-2 font-display text-[11px] font-bold tracking-[0.14em] text-white uppercase transition-colors group-hover:bg-blue">
-          LEARN MORE
+          {t.work.learnMore}
         </span>
       </div>
     </Link>

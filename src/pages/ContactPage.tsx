@@ -4,6 +4,7 @@ import { SITE_SETTINGS } from '@/data/site'
 import { useAutoIntroScroll } from '@/hooks/useAutoIntroScroll'
 import { useCopyFeedback } from '@/hooks/useCopyFeedback'
 import { usePageMeta } from '@/hooks/usePageMeta'
+import { localizeContactData, localizeSiteSettings, useLanguage } from '@/i18n'
 import { submitLead } from '@/services/leadsService'
 import type { ContactData, LeadFieldName, LeadFormErrors, SiteSettings } from '@/types'
 import { buildWhatsAppUrl, formatWhatsAppDisplay } from '@/utils/whatsapp'
@@ -13,10 +14,13 @@ import { FormField } from '@/components/ui/FormField'
 import { SubpageHero } from '@/components/ui/SubpageHero'
 
 export default function ContactPage() {
-  usePageMeta('Contact | Dexs Digital')
+  const { lang, t } = useLanguage()
+  usePageMeta(t.meta.contact.title, t.meta.contact.description)
   useAutoIntroScroll('contact-mvp')
-  const data = useLoaderData() as ContactData
-  const siteSettings = (useRouteLoaderData('root') as SiteSettings | undefined) ?? SITE_SETTINGS
+  const rawData = useLoaderData() as ContactData
+  const data = localizeContactData(rawData, lang)
+  const rawSettings = (useRouteLoaderData('root') as SiteSettings | undefined) ?? SITE_SETTINGS
+  const siteSettings = localizeSiteSettings(rawSettings, lang)
   const [searchParams] = useSearchParams()
 
   const requestedService = searchParams.get('service') ?? ''
@@ -58,18 +62,18 @@ export default function ContactPage() {
     const requiredFields: LeadFieldName[] = ['name', 'email', 'phone', 'company', 'service', 'details']
     for (const key of requiredFields) {
       if (!String(formData.get(key) ?? '').trim()) {
-        next[key] = 'This field is required.'
+        next[key] = t.contact.errorRequired
       }
     }
 
     const emailVal = String(formData.get('email') ?? '').trim()
     if (emailVal && !/^\S+@\S+\.\S+$/.test(emailVal)) {
-      next.email = 'Enter a valid business email.'
+      next.email = t.contact.errorEmailInvalid
     }
 
     const phoneVal = String(formData.get('phone') ?? '').trim()
     if (phoneVal && phoneVal.replace(/[^\d]/g, '').length < 8) {
-      next.phone = 'Enter a valid phone or WhatsApp number (min. 8 digits).'
+      next.phone = t.contact.errorPhoneInvalid
     }
 
     setErrors(next)
@@ -92,7 +96,7 @@ export default function ContactPage() {
       setSubmitMode(response.mode)
       setSent(true)
     } catch {
-      setSubmitError('Unable to submit your inquiry right now. Please try again or reach us directly.')
+      setSubmitError(t.contact.errorSubmit)
     } finally {
       setIsSubmitting(false)
     }
@@ -135,7 +139,7 @@ export default function ContactPage() {
                       aria-label={`Copy ${contactEmail}`}
                       className="mt-3 inline-flex min-h-9 items-center rounded-none border border-line bg-ice/60 px-3.5 text-xs font-semibold text-navy hover:border-blue hover:text-blue"
                     >
-                      {copied ? 'Copied' : 'Copy Email'}
+                      {copied ? t.contact.sideEmailCopied : t.contact.sideEmailCopy}
                     </button>
                     <span className="sr-only" aria-live="polite">
                       {copied ? `Copied ${contactEmail} to clipboard.` : ''}
@@ -153,7 +157,9 @@ export default function ContactPage() {
                       </svg>
                     </span>
                     <div className="min-w-0 flex-1">
-                      <span className="block text-[11px] font-semibold tracking-[0.12em] text-slate uppercase">WHATSAPP</span>
+                      <span className="block text-[11px] font-semibold tracking-[0.12em] text-slate uppercase">
+                        {t.contact.whatsappHeading}
+                      </span>
                       {whatsappDisplay && <p className="mt-1 text-xs font-medium text-slate">{whatsappDisplay}</p>}
                       <a
                         href={whatsappUrl}
@@ -161,7 +167,7 @@ export default function ContactPage() {
                         rel="noopener noreferrer"
                         className="mt-2.5 inline-flex min-h-10 items-center rounded-none bg-[#25D366] px-4 text-xs font-semibold text-white transition hover:bg-[#1fb857]"
                       >
-                        Chat via WhatsApp
+                        {t.contact.whatsappChatBtn}
                       </a>
                     </div>
                   </div>
@@ -196,12 +202,12 @@ export default function ContactPage() {
                 >
                   ✓
                 </span>
-                <p className="mb-4 text-xs font-semibold tracking-[0.15em] text-blue">INQUIRY RECEIVED</p>
-                <h2 className="font-display text-3xl font-bold text-navy sm:text-4xl">Thank you. We’ll be in touch.</h2>
+                <p className="mb-4 text-xs font-semibold tracking-[0.15em] text-blue">{t.contact.receivedEyebrow}</p>
+                <h2 className="font-display text-3xl font-bold text-navy sm:text-4xl">{t.contact.receivedHeading}</h2>
                 <p className="my-5 max-w-xl text-slate">
                   {submitMode === 'supabase'
-                    ? 'Your inquiry has been saved and our team will reply within 1x24 hours.'
-                    : 'Your project details have been captured in this preview. In production, our team will reach out within 1x24 hours.'}
+                    ? t.contact.receivedBodySupabase
+                    : t.contact.receivedBodyPreview}
                 </p>
                 <button
                   type="button"
@@ -212,7 +218,7 @@ export default function ContactPage() {
                   }}
                   className="link-shift inline-flex min-h-11 items-center gap-3.5 border-b border-navy bg-transparent py-2.5 text-sm font-semibold hover:gap-5 hover:border-blue hover:text-blue"
                 >
-                  Send another inquiry <ArrowIcon />
+                  {t.contact.sendAnother} <ArrowIcon />
                 </button>
               </div>
             ) : (
@@ -224,9 +230,9 @@ export default function ContactPage() {
                 noValidate
                 className="grid grid-cols-1 gap-5 md:grid-cols-2"
               >
-                <FormField label="Full Name" name="name" error={errors.name} required autoComplete="name" />
+                <FormField label={t.contact.labelName} name="name" error={errors.name} required autoComplete="name" />
                 <FormField
-                  label="Business Email"
+                  label={t.contact.labelEmail}
                   name="email"
                   type="email"
                   inputMode="email"
@@ -235,17 +241,17 @@ export default function ContactPage() {
                   required
                 />
                 <FormField
-                  label="Phone / WhatsApp Number"
+                  label={t.contact.labelPhone}
                   name="phone"
                   type="tel"
                   inputMode="tel"
                   autoComplete="tel"
-                  placeholder="e.g. +62 812-3456-7890"
+                  placeholder={t.contact.placeholderPhone}
                   error={errors.phone}
                   required
                 />
                 <FormField
-                  label="Company Name"
+                  label={t.contact.labelCompany}
                   name="company"
                   autoComplete="organization"
                   error={errors.company}
@@ -254,7 +260,7 @@ export default function ContactPage() {
 
                 <div className="flex flex-col gap-2 md:col-span-full">
                   <label htmlFor="contact-service" className="text-xs font-semibold">
-                    Service Required
+                    {t.contact.labelService}
                   </label>
                   <select
                     id="contact-service"
@@ -267,11 +273,11 @@ export default function ContactPage() {
                     className="w-full rounded-none border border-line bg-white px-4 py-[15px] text-base focus:border-blue focus:shadow-[0_0_0_3px_rgba(36,91,219,0.08)] lg:text-sm"
                   >
                     <option value="" disabled>
-                      Select a service
+                      {t.contact.selectServicePlaceholder}
                     </option>
                     {data.serviceOptions.map((option) => (
                       <option key={option} value={option}>
-                        {option}
+                        {t.contact.serviceOptionLabels[option] ?? option}
                       </option>
                     ))}
                   </select>
@@ -284,7 +290,7 @@ export default function ContactPage() {
 
                 <div className="flex flex-col gap-2 md:col-span-full">
                   <label htmlFor="contact-details" className="text-xs font-semibold">
-                    Project Details
+                    {t.contact.labelDetails}
                   </label>
                   <textarea
                     id="contact-details"
@@ -293,7 +299,7 @@ export default function ContactPage() {
                     aria-required="true"
                     aria-invalid={!!errors.details || undefined}
                     aria-describedby={errors.details ? 'contact-details-error' : undefined}
-                    placeholder="Tell us about your project scope, goals, and timeline."
+                    placeholder={t.contact.placeholderDetails}
                     className="w-full rounded-none border border-line bg-white px-4 py-[15px] text-base focus:border-blue focus:shadow-[0_0_0_3px_rgba(36,91,219,0.08)] lg:text-sm"
                   />
                   {errors.details && (
@@ -311,7 +317,7 @@ export default function ContactPage() {
 
                 <div className="md:col-span-full pt-1">
                   <Button type="submit" disabled={isSubmitting}>
-                    {isSubmitting ? 'Submitting...' : 'Submit Inquiry'} <ArrowIcon />
+                    {isSubmitting ? t.contact.submittingBtn : t.contact.submitBtn} <ArrowIcon />
                   </Button>
                 </div>
               </form>

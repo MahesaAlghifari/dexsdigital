@@ -1,6 +1,11 @@
 import { RouterProvider } from 'react-router'
+import { LanguageProvider } from './contexts/LanguageContext'
 import { router } from './router'
 
 export default function App() {
-  return <RouterProvider router={router} />
+  return (
+    <LanguageProvider>
+      <RouterProvider router={router} />
+    </LanguageProvider>
+  )
 }

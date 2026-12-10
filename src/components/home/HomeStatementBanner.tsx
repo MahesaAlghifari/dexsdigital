@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { useSectionInView } from '@/hooks/useSectionInView'
+import { useLanguage } from '@/i18n'
 import type { HomeData } from '@/types'
 
 interface HomeStatementBannerProps {
@@ -10,8 +11,9 @@ interface HomeStatementBannerProps {
 
 export function HomeStatementBanner({ hero, intro, primaryCta }: HomeStatementBannerProps) {
   const { ref, inView } = useSectionInView<HTMLElement>({ threshold: 0.12 })
+  const { t } = useLanguage()
   const ctaTo = primaryCta?.to || '/contact'
-  const ctaLabel = primaryCta?.label?.trim() || 'GET IN TOUCH'
+  const ctaLabel = primaryCta?.label?.trim() || t.home.statementTouchCta
   const badgeText = hero?.tag?.trim() || intro.index || '01 / STRATEGY & EXECUTION'
   const revealClass = `dexs-stmt-reveal ${inView ? 'is-inview' : ''}`
 
@@ -133,7 +135,7 @@ export function HomeStatementBanner({ hero, intro, primaryCta }: HomeStatementBa
               to={ctaTo}
               className="inline-flex min-h-12 items-center justify-center rounded-none bg-navy px-8 py-3.5 font-display text-xs font-bold tracking-[0.14em] text-white uppercase transition-colors hover:bg-white hover:text-navy"
             >
-              {ctaLabel === 'Start a Project' ? 'GET IN TOUCH' : ctaLabel}
+              {ctaLabel === 'Start a Project' ? t.home.statementTouchCta : ctaLabel}
             </Link>
             {hero?.secondaryCta?.to && (
               <Link

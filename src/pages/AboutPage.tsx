@@ -5,12 +5,16 @@ import { CONTACT_DATA } from '@/data/contact'
 import { SITE_SETTINGS } from '@/data/site'
 import { useAutoIntroScroll } from '@/hooks/useAutoIntroScroll'
 import { usePageMeta } from '@/hooks/usePageMeta'
+import { localizeAboutData, localizeSiteSettings, useLanguage } from '@/i18n'
 import { submitLead } from '@/services/leadsService'
 import type { AboutData, SiteSettings } from '@/types'
-import { normalizeAboutCapabilities, normalizeAboutTeamMembers } from '@/utils/contentNormalization'
+import {
+  normalizeAboutCapabilities,
+  normalizeAboutPhilosophy,
+  normalizeAboutTeamMembers,
+} from '@/utils/contentNormalization'
 import { resolveMediaUrl } from '@/utils/mediaUrl'
 import { buildWhatsAppUrl, formatWhatsAppDisplay } from '@/utils/whatsapp'
-import { MarqueeTicker } from '@/components/home/MarqueeTicker'
 import { CtaSection } from '@/components/ui/CtaSection'
 import { EditorialLabelStack } from '@/components/ui/EditorialLabelStack'
 import { SubpageHero } from '@/components/ui/SubpageHero'
@@ -18,17 +22,21 @@ import { SubpageHero } from '@/components/ui/SubpageHero'
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export default function AboutPage() {
-  usePageMeta('About | Dexs Digital')
+  const { lang, t } = useLanguage()
+  usePageMeta(t.meta.about.title, t.meta.about.description)
   useAutoIntroScroll('about-mvp')
-  const data = useLoaderData() as AboutData
-  const siteSettings = (useRouteLoaderData('root') as SiteSettings | undefined) ?? SITE_SETTINGS
+  const rawData = useLoaderData() as AboutData
+  const data = localizeAboutData(rawData, lang)
+  const rawSettings = (useRouteLoaderData('root') as SiteSettings | undefined) ?? SITE_SETTINGS
+  const siteSettings = localizeSiteSettings(rawSettings, lang)
   const whatsappUrl = buildWhatsAppUrl(siteSettings.whatsappNumber, siteSettings.whatsappMessage)
   const whatsappDisplay = formatWhatsAppDisplay(siteSettings.whatsappNumber)
   const capHeading = data.capabilitiesHeading?.title
     ? data.capabilitiesHeading
-    : { eyebrow: 'OUR CAPABILITIES', title: 'Strategy through execution.' }
+    : { eyebrow: t.about.capabilitiesKicker, title: lang === 'IN' ? 'Dari strategi hingga eksekusi.' : 'Strategy through execution.' }
   const customShowcaseUrl = data.showcaseImageUrl?.trim() ? resolveMediaUrl(data.showcaseImageUrl) : null
   const capabilities = normalizeAboutCapabilities(data.capabilities, ABOUT_DATA.capabilities)
+  const philosophy = normalizeAboutPhilosophy(data.philosophy, ABOUT_DATA.philosophy)
   const teamMembers = normalizeAboutTeamMembers(data.teamMembers, ABOUT_TEAM_DEFAULT)
 
   const [service, setService] = useState('')
@@ -51,7 +59,7 @@ export default function AboutPage() {
     const cleanDetails = details.trim()
 
     if (!cleanName || !cleanEmail || !EMAIL_RE.test(cleanEmail) || !service) {
-      setFormError('Please select a service and enter your name and valid email.')
+      setFormError(t.about.errorValidation)
       return
     }
 
@@ -65,7 +73,7 @@ export default function AboutPage() {
         service,
         details: cleanDetails || 'Requested direct consultation from About page.',
       })
-      setFormSuccess(`Thanks, ${cleanName}. Your inquiry is logged and our team responds ${siteSettings.responseTimeText.toLowerCase()}`)
+      setFormSuccess(`${t.about.successPrefix} ${cleanName}. ${t.about.successBodyPrefix} ${siteSettings.responseTimeText.toLowerCase()}`)
       setService('')
       setName('')
       setPhone('')
@@ -73,7 +81,7 @@ export default function AboutPage() {
       setEmail('')
       setDetails('')
     } catch {
-      setFormError('Unable to send your message right now. Please reach us directly via email or WhatsApp above.')
+      setFormError(t.about.errorSubmit)
     } finally {
       setSubmitting(false)
     }
@@ -94,9 +102,7 @@ export default function AboutPage() {
         id="about-mvp"
         className="scroll-mt-20 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col"
       >
-        <MarqueeTicker leadText="STRATEGY & CRAFT" accentText="ABOUT DEXS" />
-
-        <div className="bg-white py-12 sm:py-16 lg:flex lg:flex-1 lg:flex-col lg:justify-center lg:py-16">
+        <div className="bg-white py-14 sm:py-16 lg:flex lg:flex-1 lg:flex-col lg:justify-center lg:py-20">
           <div className="shell">
             <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
               <div className="lg:col-span-5">
@@ -144,25 +150,30 @@ export default function AboutPage() {
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
             <div className="lg:col-span-5">
               <EditorialLabelStack
-                kicker="SAY HELLO TO"
-                headline={data.philosophy.eyebrow || 'OUR PHILOSOPHY'}
-                subBadge={data.philosophy.title}
+                kicker={t.about.philosophyKicker}
+                headline={philosophy.eyebrow}
+                subBadge={philosophy.title}
                 sticky
               />
             </div>
 
             <div className="space-y-12 lg:col-span-7">
-              <div className="space-y-3" role="list" aria-label="Studio philosophy principles">
-                {data.philosophy.items.map((item) => (
+              <div className="space-y-3" role="list" aria-label={philosophy.eyebrow}>
+                {philosophy.items.map((item) => (
                   <div
                     key={item.number}
                     role="listitem"
-                    className="flex items-center gap-4 rounded-none border-2 border-navy bg-white p-5 shadow-[4px_4px_0_0_#111827]"
+                    className="flex items-start gap-4 rounded-none border-2 border-navy bg-white p-5 shadow-[4px_4px_0_0_#111827]"
                   >
-                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-none bg-blue font-display text-xs font-extrabold text-white select-none">
+                    <span className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-none bg-blue font-display text-xs font-extrabold text-white select-none">
                       {item.number}
                     </span>
-                    <h3 className="font-display text-lg font-bold text-navy sm:text-xl">{item.title}</h3>
+                    <div className="min-w-0 space-y-1">
+                      <h3 className="font-display text-lg font-bold text-navy sm:text-xl">{item.title}</h3>
+                      {item.description && (
+                        <p className="text-sm leading-relaxed text-slate">{item.description}</p>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>
@@ -192,14 +203,14 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section aria-label="Our Team" className="border-t border-line bg-white py-14 lg:min-h-[calc(100svh-80px)] lg:py-20">
+      <section aria-label={t.about.teamHeadline} className="border-t border-line bg-white py-14 lg:min-h-[calc(100svh-80px)] lg:py-20">
         <div className="shell">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
             <div className="lg:col-span-5">
               <EditorialLabelStack
-                kicker="SAY"
-                headline="HELLO"
-                subBadge="TO SOME OF THE TEAM"
+                kicker={t.about.teamKicker}
+                headline={t.about.teamHeadline}
+                subBadge={t.about.teamSubBadge}
                 sticky
               />
             </div>
@@ -232,15 +243,15 @@ export default function AboutPage() {
       </section>
 
       <section
-        aria-label="Direct Contact and Quick Brief"
+        aria-label={t.about.directSubBadge}
         className="scroll-mt-20 border-t-4 border-blue bg-ice py-14 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col lg:justify-center lg:py-20"
       >
         <div className="shell">
           <div className="mb-10">
             <EditorialLabelStack
-              kicker="DIRECT"
-              headline="CONTACT"
-              subBadge="REACH THE STUDIO OR SEND A BRIEF"
+              kicker={t.about.directKicker}
+              headline={t.about.directHeadline}
+              subBadge={t.about.directSubBadge}
             />
           </div>
 
@@ -255,7 +266,7 @@ export default function AboutPage() {
                   <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                 </svg>
               </div>
-              <span className="mt-4 block text-[11px] font-semibold tracking-[0.12em] text-slate uppercase">EMAIL</span>
+              <span className="mt-4 block text-[11px] font-semibold tracking-[0.12em] text-slate uppercase">{t.about.emailLabel}</span>
               <p className="mt-1.5 font-display text-base font-bold text-blue break-all">{siteSettings.contactEmail}</p>
             </a>
 
@@ -271,9 +282,9 @@ export default function AboutPage() {
                     <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.49 0 .14 5.34.14 11.91c0 2.1.55 4.15 1.6 5.96L0 24l6.3-1.65a11.88 11.88 0 0 0 5.75 1.47h.01c6.57 0 11.92-5.34 11.92-11.91 0-3.18-1.24-6.17-3.46-8.43Zm-8.46 18.32h-.01a9.88 9.88 0 0 1-5.04-1.38l-.36-.22-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.25c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.9 6.99c0 5.45-4.44 9.89-9.89 9.89Zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.76-1.66-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.08-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.21 5.08 4.5.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35Z" />
                   </svg>
                 </div>
-                <span className="mt-4 block text-[11px] font-semibold tracking-[0.12em] text-slate uppercase">WHATSAPP</span>
+                <span className="mt-4 block text-[11px] font-semibold tracking-[0.12em] text-slate uppercase">{t.about.whatsappLabel}</span>
                 <p className="mt-1.5 font-display text-base font-bold text-navy">
-                  Chat via WhatsApp {whatsappDisplay ? `(${whatsappDisplay})` : ''}
+                  {t.about.whatsappChatPrefix} {whatsappDisplay ? `(${whatsappDisplay})` : ''}
                 </p>
               </a>
             ) : (
@@ -283,8 +294,8 @@ export default function AboutPage() {
                     <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.49 0 .14 5.34.14 11.91c0 2.1.55 4.15 1.6 5.96L0 24l6.3-1.65a11.88 11.88 0 0 0 5.75 1.47h.01c6.57 0 11.92-5.34 11.92-11.91 0-3.18-1.24-6.17-3.46-8.43Z" />
                   </svg>
                 </div>
-                <span className="mt-4 block text-[11px] font-semibold tracking-[0.12em] text-slate uppercase">WHATSAPP</span>
-                <p className="mt-1.5 text-sm text-slate">Available via contact inquiry</p>
+                <span className="mt-4 block text-[11px] font-semibold tracking-[0.12em] text-slate uppercase">{t.about.whatsappLabel}</span>
+                <p className="mt-1.5 text-sm text-slate">{t.about.whatsappFallback}</p>
               </div>
             )}
 
@@ -296,7 +307,7 @@ export default function AboutPage() {
                 </svg>
               </div>
               <span className="mt-4 block text-[11px] font-semibold tracking-[0.12em] text-slate uppercase">
-                RESPONSE TIME
+                {t.about.responseTimeLabel}
               </span>
               <p className="mt-1.5 font-display text-base font-bold text-navy">{siteSettings.responseTimeText}</p>
             </div>
@@ -311,21 +322,21 @@ export default function AboutPage() {
             <div className="mb-8 flex flex-col gap-2 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <span className="inline-block rounded-none bg-blue px-2.5 py-1 font-display text-[10px] font-bold tracking-[0.14em] text-white uppercase">
-                  QUICK BRIEF
+                  {t.about.quickBriefBadge}
                 </span>
                 <h3 className="mt-3 font-display text-2xl font-extrabold tracking-[-0.02em] text-navy uppercase sm:text-3xl">
-                  Start a direct project inquiry.
+                  {t.about.quickBriefHeading}
                 </h3>
               </div>
               <p className="text-xs font-medium tracking-[0.06em] text-slate uppercase">
-                Reply guarantee: {siteSettings.responseTimeText}
+                {t.about.replyGuaranteePrefix} {siteSettings.responseTimeText}
               </p>
             </div>
 
             <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
               <div>
                 <label htmlFor="about-service" className="block font-display text-[11px] font-bold tracking-[0.12em] text-navy uppercase">
-                  Service Required *
+                  {t.about.serviceRequired}
                 </label>
                 <select
                   id="about-service"
@@ -334,10 +345,10 @@ export default function AboutPage() {
                   required
                   className="mt-2 w-full rounded-none border border-navy/25 bg-ice/40 px-4 py-3 text-sm text-navy focus:border-blue focus:bg-white focus:outline-none"
                 >
-                  <option value="">Select a service...</option>
+                  <option value="">{t.about.servicePlaceholder}</option>
                   {CONTACT_DATA.serviceOptions.map((opt) => (
                     <option key={opt} value={opt}>
-                      {opt}
+                      {t.contact.serviceOptionLabels[opt] ?? opt}
                     </option>
                   ))}
                 </select>
@@ -345,14 +356,14 @@ export default function AboutPage() {
 
               <div>
                 <label htmlFor="about-name" className="block font-display text-[11px] font-bold tracking-[0.12em] text-navy uppercase">
-                  Name *
+                  {t.about.nameLabel}
                 </label>
                 <input
                   id="about-name"
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Your full name"
+                  placeholder={t.about.namePlaceholder}
                   required
                   className="mt-2 w-full rounded-none border border-navy/25 bg-ice/40 px-4 py-3 text-sm text-navy placeholder:text-slate focus:border-blue focus:bg-white focus:outline-none"
                 />
@@ -360,35 +371,35 @@ export default function AboutPage() {
 
               <div>
                 <label htmlFor="about-phone" className="block font-display text-[11px] font-bold tracking-[0.12em] text-navy uppercase">
-                  Phone Number
+                  {t.about.phoneLabel}
                 </label>
                 <input
                   id="about-phone"
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="+62 812-3456-7890"
+                  placeholder={t.contact.placeholderPhone}
                   className="mt-2 w-full rounded-none border border-navy/25 bg-ice/40 px-4 py-3 text-sm text-navy placeholder:text-slate focus:border-blue focus:bg-white focus:outline-none"
                 />
               </div>
 
               <div>
                 <label htmlFor="about-company" className="block font-display text-[11px] font-bold tracking-[0.12em] text-navy uppercase">
-                  Company
+                  {t.about.companyLabel}
                 </label>
                 <input
                   id="about-company"
                   type="text"
                   value={company}
                   onChange={(e) => setCompany(e.target.value)}
-                  placeholder="Company or brand name"
+                  placeholder={t.about.companyPlaceholder}
                   className="mt-2 w-full rounded-none border border-navy/25 bg-ice/40 px-4 py-3 text-sm text-navy placeholder:text-slate focus:border-blue focus:bg-white focus:outline-none"
                 />
               </div>
 
               <div className="sm:col-span-2">
                 <label htmlFor="about-email" className="block font-display text-[11px] font-bold tracking-[0.12em] text-navy uppercase">
-                  Email *
+                  {t.about.emailFieldLabel}
                 </label>
                 <input
                   id="about-email"
@@ -403,14 +414,14 @@ export default function AboutPage() {
 
               <div className="sm:col-span-2">
                 <label htmlFor="about-details" className="block font-display text-[11px] font-bold tracking-[0.12em] text-navy uppercase">
-                  Project Scope / Notes
+                  {t.about.scopeLabel}
                 </label>
                 <textarea
                   id="about-details"
                   rows={4}
                   value={details}
                   onChange={(e) => setDetails(e.target.value)}
-                  placeholder="Share goals, timeline, or links you would like us to review."
+                  placeholder={t.about.scopePlaceholder}
                   className="mt-2 w-full rounded-none border border-navy/25 bg-ice/40 p-4 text-sm text-navy placeholder:text-slate focus:border-blue focus:bg-white focus:outline-none"
                 />
               </div>
@@ -422,7 +433,7 @@ export default function AboutPage() {
                 disabled={submitting}
                 className="inline-flex min-h-12 items-center justify-center rounded-none bg-blue px-8 py-4 font-display text-xs font-bold tracking-[0.14em] text-white uppercase transition-colors hover:bg-navy disabled:opacity-60"
               >
-                {submitting ? 'SENDING...' : 'SEND MESSAGE'}
+                {submitting ? t.about.submitSending : t.about.submitIdle}
               </button>
             </div>
 
@@ -441,7 +452,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <CtaSection />
+      <CtaSection title={t.about.ctaTitle} />
     </>
   )
 }

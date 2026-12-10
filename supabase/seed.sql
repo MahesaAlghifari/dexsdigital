@@ -22,9 +22,9 @@ INSERT INTO public.site_settings (
 VALUES (
   1,
   'DEXS DIGITAL',
-  'A digital growth partner combining strategy, design, and performance for ambitious businesses.',
+  'A Digital Marketing, Web & Creative Agency helping brands scale high-quality leads, sales, and long-term brand growth through strategy, creative content, and data-driven advertising.',
   'dexsinfo@dexsdigital.com',
-  '6285117625951',
+  '6285117625851',
   'Hello Dexs Digital, I would like to discuss a project.',
   'Within 1x24 hours.',
   2025,
@@ -46,8 +46,11 @@ VALUES (
     { "label": "Insights", "to": "/insights" }
   ]'::jsonb,
   '[
+    { "label": "Instagram", "href": "" },
+    { "label": "Threads", "href": "" },
     { "label": "LinkedIn", "href": "" },
-    { "label": "Instagram", "href": "" }
+    { "label": "TikTok", "href": "" },
+    { "label": "Facebook", "href": "" }
   ]'::jsonb,
   '[
     { "label": "Privacy Policy", "href": "/privacy-policy" },
@@ -175,6 +178,130 @@ VALUES
         { "title": "EXPERIENCE", "subtitle": "Clear, relevant journeys" },
         { "title": "OPTIMIZATION", "subtitle": "Measured improvement" }
       ]
+    },
+    "plansByCategory": {
+      "web": [
+        {
+          "name": "STELLAR",
+          "cadence": "3 PAGES",
+          "summary": "Ideal for starter businesses",
+          "price": "Rp 1.750.000",
+          "techBadge": "WordPress Based",
+          "featuresHeading": "INCLUDED",
+          "features": [
+            "3 Pages (Home, About, Contact)",
+            "Professional & Responsive Design",
+            "Domain .com / .id (1 Year)",
+            "Hosting (1 Year)",
+            "SSL Certificate (HTTPS)",
+            "Basic SEO (On-Page)",
+            "WhatsApp Integration",
+            "Contact Form",
+            "Google Analytics Setup",
+            "Website Management Training",
+            "30-Day Support Warranty"
+          ],
+          "to": "/contact?service=Web+Development"
+        },
+        {
+          "name": "PLUS",
+          "highlightBadge": "PAKET 3",
+          "cadence": "5 PAGES",
+          "summary": "Ideal for growing businesses",
+          "price": "Rp 2.750.000",
+          "techBadge": "WordPress Based",
+          "featuresHeading": "INCLUDED",
+          "features": [
+            "5 Pages (Home, About, Service, Blog, Contact)",
+            "Professional & Responsive Design",
+            "Domain .com / .id (1 Year)",
+            "Hosting (1 Year)",
+            "SSL Certificate (HTTPS)",
+            "Basic SEO (On-Page)",
+            "WhatsApp Integration",
+            "Contact Form",
+            "Google Analytics Setup",
+            "Website Management Training",
+            "30-Day Support Warranty"
+          ],
+          "to": "/contact?service=Web+Development",
+          "featured": true
+        },
+        {
+          "name": "BISNIS",
+          "cadence": "7 PAGES",
+          "summary": "Ideal for professional businesses",
+          "price": "Rp 3.750.000",
+          "techBadge": "WordPress Based",
+          "featuresHeading": "INCLUDED",
+          "features": [
+            "7 Pages (Home, About, Service, Portfolio, Blog, Testimonials, Contact)",
+            "Professional & Responsive Design",
+            "Domain .com / .id (1 Year)",
+            "Hosting (1 Year)",
+            "SSL Certificate (HTTPS)",
+            "Basic SEO (On-Page)",
+            "WhatsApp Integration",
+            "Contact Form",
+            "Google Analytics Setup",
+            "Website Management Training",
+            "30-Day Support Warranty"
+          ],
+          "to": "/contact?service=Web+Development"
+        }
+      ],
+      "marketing": [
+        {
+          "name": "Starter",
+          "cadence": "For Emerging Brands · Customizable",
+          "summary": "Built for emerging brands establishing structured creative, verified tracking, and initial paid acquisition tailored to your budget.",
+          "features": [
+            "Brand, market & tracking audit (Meta/GA4)",
+            "Structured Meta Ads or Google Search setup",
+            "Core creative & ad copy angles",
+            "Clear monthly Leads, CPL & CTR report"
+          ],
+          "to": "/contact?service=Performance+Marketing"
+        },
+        {
+          "name": "Growth",
+          "cadence": "Most Popular · Scale Leads & Sales",
+          "summary": "Designed to scale high-quality leads and sales while cutting wasted ad spend through continuous creative testing.",
+          "features": [
+            "Ad funnel & retargeting optimization",
+            "Educational short-form video & creative testing",
+            "Dedicated offer page alignment",
+            "30–180 day KPI tracking & CPL reduction"
+          ],
+          "to": "/contact?service=Performance+Marketing",
+          "featured": true
+        },
+        {
+          "name": "Scale",
+          "cadence": "Full Digital Growth System",
+          "summary": "Complete growth partnership uniting multi-channel ads, specialist creative & copy production, and landing page CRO—customizable to budget.",
+          "features": [
+            "Full-funnel creative, ads & web CRO sprints",
+            "Specialist Ads, Creative & Copy team",
+            "Transparent real-time analytics monitoring",
+            "Executive growth reviews & KPI scaling"
+          ],
+          "to": "/contact?service=Both+Services"
+        }
+      ]
+    },
+    "planHighlightsByCategory": {
+      "web": [
+        { "title": "Modern Design", "subtitle": "Professional & responsive layout", "icon": "design" },
+        { "title": "Safe & Stable", "subtitle": "Built on a trusted platform", "icon": "shield" },
+        { "title": "Optimal Performance", "subtitle": "Fast loading & SEO friendly", "icon": "speed" },
+        { "title": "Support", "subtitle": "Ongoing technical support", "icon": "support" }
+      ],
+      "marketing": []
+    },
+    "planDisclaimerByCategory": {
+      "web": "Prices already include all services listed above. No hidden additional fees.",
+      "marketing": ""
     },
     "ctaTitle": "Let''s design a smarter path to growth."
   }'::jsonb
@@ -314,11 +441,23 @@ VALUES
     },
     "philosophy": {
       "eyebrow": "OUR PHILOSOPHY",
-      "title": "Simple principles. Serious standards.",
+      "title": "Professional, High Integrity, and Best-in-Class Service.",
       "items": [
-        { "number": "01", "title": "Clarity over complexity." },
-        { "number": "02", "title": "Purpose over decoration." },
-        { "number": "03", "title": "Results over assumptions." }
+        {
+          "number": "01",
+          "title": "Professional Execution",
+          "description": "Specialist teams executing strategy, web engineering, creative content, and performance ads to rigorous studio standards."
+        },
+        {
+          "number": "02",
+          "title": "Integrity & Transparency",
+          "description": "Honest metrics, open real-time reporting, and disciplined budget accountability built on mutual trust."
+        },
+        {
+          "number": "03",
+          "title": "Best-in-Class Service",
+          "description": "Responsive communication, tailored digital solutions, and dedicated long-term partner support."
+        }
       ]
     },
     "capabilities": [
@@ -331,6 +470,7 @@ VALUES
     ],
     "teamMembers": [
       { "name": "AFRIZAR KUMAR", "role": "Founder & CEO Dexs Digital", "imageUrl": "/media/team/afrizar-kumar.webp" },
+      { "name": "WAHYU HANDOKO", "role": "Chief Finance Officer Dexs", "imageUrl": "/media/team/wahyu-handoko.webp" },
       { "name": "MAHESA ALGHIFARI", "role": "Web Developer & Designer", "imageUrl": "/media/team/mahesa-alghifari.webp" },
       { "name": "FALVA FIDELLILAH", "role": "Digital Marketing Strategist", "imageUrl": "/media/team/falva-fidellilah.webp" },
       { "name": "ADITYA MAULANA", "role": "Content Writer", "imageUrl": "/media/team/aditya-maulana.webp" },

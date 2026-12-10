@@ -6,7 +6,6 @@ import {
   HOME_BRIEF_DEFAULT,
   HOME_DATA,
   HOME_PILLARS_DEFAULT,
-  HOME_TESTIMONIALS_DEFAULT,
   SERVICES_CONNECTED_GROWTH_DEFAULT,
   SERVICES_OVERVIEW,
   SERVICES_PLANS_DEFAULT,
@@ -16,7 +15,12 @@ import {
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard'
 import { listPageContents, savePageContent } from '@/services/adminService'
-import { normalizeAboutTeamMembers } from '@/utils/contentNormalization'
+import {
+  normalizeAboutPhilosophy,
+  normalizeAboutTeamMembers,
+  normalizeHomeAboutBanner,
+  normalizeServicesData,
+} from '@/utils/contentNormalization'
 import type {
   AboutData,
   AboutTeamMember,
@@ -24,7 +28,6 @@ import type {
   HomeBriefSectionCopy,
   HomeData,
   HomePillarItem,
-  HomeTestimonialItem,
   PageContentSlug,
   ServicesOverviewData,
 } from '@/types'
@@ -271,7 +274,8 @@ function getOfferingIndexForCategory(offerings: ServicesOverviewData['offerings'
   return idx >= 0 ? idx : cat === 'marketing' ? Math.min(1, offerings.length - 1) : 0
 }
 
-function ReadOnlyServicesDetail({ data }: { data: ServicesOverviewData }) {
+function ReadOnlyServicesDetail({ data: rawData }: { data: ServicesOverviewData }) {
+  const data = normalizeServicesData(rawData, SERVICES_OVERVIEW)
   const [cat, setCat] = useState<'web' | 'marketing'>('web')
   const offIdx = getOfferingIndexForCategory(data.offerings, cat)
   const offering = data.offerings[offIdx] ?? data.offerings[0]
@@ -280,6 +284,8 @@ function ReadOnlyServicesDetail({ data }: { data: ServicesOverviewData }) {
     ? data.processByCategory[cat]
     : SERVICES_PROCESS_DEFAULT[cat]
   const plans = data.plansByCategory?.[cat]?.length ? data.plansByCategory[cat] : SERVICES_PLANS_DEFAULT[cat]
+  const planHighlights = data.planHighlightsByCategory?.[cat] ?? []
+  const planDisclaimer = data.planDisclaimerByCategory?.[cat] ?? ''
   const proof = data.portfolioProof?.title ? data.portfolioProof : SERVICES_PORTFOLIO_PROOF_DEFAULT
 
   return (
@@ -334,21 +340,41 @@ function ReadOnlyServicesDetail({ data }: { data: ServicesOverviewData }) {
       </DetailSectionCard>
 
       <DetailSectionCard badge="05 · View Plan" title="Engagement Plan Cards">
+        {planHighlights.length > 0 && (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {planHighlights.map((hl) => (
+              <div key={hl.title} className="rounded-xl bg-ice/70 p-3">
+                <p className="text-xs font-bold text-navy">{hl.title}</p>
+                <p className="mt-0.5 text-[11px] text-slate">{hl.subtitle}</p>
+              </div>
+            ))}
+          </div>
+        )}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           {plans.map((plan, idx) => (
             <div key={`${plan.name}-${idx}`} className="space-y-2 rounded-xl bg-ice/70 p-4">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[11px] font-semibold text-blue uppercase">{plan.cadence}</span>
-                {plan.featured && (
-                  <span className="rounded-full bg-soft px-2 py-0.5 text-[10px] font-bold text-blue">Featured</span>
-                )}
+                <div className="flex items-center gap-1.5">
+                  {plan.highlightBadge && (
+                    <span className="rounded-full bg-navy px-2 py-0.5 text-[10px] font-bold text-white">
+                      {plan.highlightBadge}
+                    </span>
+                  )}
+                  {plan.featured && (
+                    <span className="rounded-full bg-soft px-2 py-0.5 text-[10px] font-bold text-blue">Featured</span>
+                  )}
+                </div>
               </div>
               <h3 className="font-display text-base font-bold text-navy">{plan.name}</h3>
+              {plan.price && <p className="font-display text-lg font-extrabold text-blue">{plan.price}</p>}
+              {plan.techBadge && <p className="text-[11px] font-semibold text-navy">{plan.techBadge}</p>}
               <p className="text-xs text-slate">{plan.summary}</p>
-              <DetailBadgeList label="Included Features" items={plan.features} />
+              <DetailBadgeList label={plan.featuresHeading || 'Included Features'} items={plan.features} />
             </div>
           ))}
         </div>
+        {planDisclaimer && <DetailField label="Bottom Disclaimer" value={planDisclaimer} />}
       </DetailSectionCard>
 
       <DetailSectionCard badge="06 · Proof & CTA" title={proof.title}>
@@ -366,7 +392,7 @@ function ReadOnlyPageDetail({ slug, data }: { slug: PageContentSlug; data: Recor
   if (slug === 'home') {
     const d = data as unknown as HomeData
     const pillars = d.pillars && d.pillars.length > 0 ? d.pillars : HOME_PILLARS_DEFAULT
-    const testimonials = d.testimonials && d.testimonials.length > 0 ? d.testimonials : HOME_TESTIMONIALS_DEFAULT
+    const aboutBanner = normalizeHomeAboutBanner(d.testimonials)
     const brief = d.briefSection?.heading ? d.briefSection : HOME_BRIEF_DEFAULT
 
     return (
@@ -400,19 +426,17 @@ function ReadOnlyPageDetail({ slug, data }: { slug: PageContentSlug; data: Recor
           </div>
         </DetailSectionCard>
 
-        <DetailSectionCard badge="04 · Founder Say Banner" title="Single Founder Perspective Block">
-          {testimonials[0] && (
-            <div className="space-y-2 rounded-xl bg-ice/70 p-4">
-              <span className="inline-flex rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-blue">
-                {testimonials[0].eyebrow}
-              </span>
-              <h3 className="font-display text-sm font-bold text-navy">{testimonials[0].heading}</h3>
-              <p className="text-xs leading-relaxed text-slate">{testimonials[0].quote}</p>
-              <p className="text-[11px] font-semibold text-navy">
-                {testimonials[0].author} · <span className="font-normal text-slate">{testimonials[0].role}</span>
-              </p>
-            </div>
-          )}
+        <DetailSectionCard badge="04 · About Dexs Banner" title="Homepage About Dexs Block">
+          <div className="space-y-2 rounded-xl bg-ice/70 p-4">
+            <span className="inline-flex rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-blue">
+              {aboutBanner.eyebrow}
+            </span>
+            <h3 className="font-display text-sm font-bold text-navy">{aboutBanner.heading}</h3>
+            <p className="text-xs leading-relaxed text-slate">{aboutBanner.quote}</p>
+            <p className="text-[11px] font-semibold text-navy">
+              {aboutBanner.author} · <span className="font-normal text-slate">{aboutBanner.role}</span>
+            </p>
+          </div>
         </DetailSectionCard>
 
         <DetailSectionCard badge="05 · Digital Brief" title={brief.heading}>
@@ -440,6 +464,7 @@ function ReadOnlyPageDetail({ slug, data }: { slug: PageContentSlug; data: Recor
     const capHeading = d.capabilitiesHeading?.title
       ? d.capabilitiesHeading
       : { eyebrow: 'OUR CAPABILITIES', title: 'Strategy through execution.' }
+    const philosophy = normalizeAboutPhilosophy(d.philosophy, ABOUT_DATA.philosophy)
     const teamMembers = normalizeAboutTeamMembers(d.teamMembers, ABOUT_TEAM_DEFAULT)
 
     return (
@@ -477,12 +502,13 @@ function ReadOnlyPageDetail({ slug, data }: { slug: PageContentSlug; data: Recor
           )}
         </DetailSectionCard>
 
-        <DetailSectionCard badge="03 · Philosophy" title={d.philosophy.title}>
+        <DetailSectionCard badge="03 · Philosophy" title={philosophy.title}>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            {d.philosophy.items.map((item) => (
-              <div key={item.number} className="rounded-xl bg-ice/70 p-4">
+            {philosophy.items.map((item) => (
+              <div key={item.number} className="space-y-1 rounded-xl bg-ice/70 p-4">
                 <p className="font-display text-xs font-bold text-blue">{item.number}</p>
-                <p className="mt-1 font-display text-sm font-bold text-navy">{item.title}</p>
+                <p className="font-display text-sm font-bold text-navy">{item.title}</p>
+                {item.description && <p className="text-xs leading-relaxed text-slate">{item.description}</p>}
               </div>
             ))}
           </div>
@@ -543,12 +569,13 @@ function ReadOnlyPageDetail({ slug, data }: { slug: PageContentSlug; data: Recor
 }
 
 function ServicesEditorSection({
-  data,
+  data: rawData,
   onChange,
 }: {
   data: ServicesOverviewData
   onChange: (next: ServicesOverviewData) => void
 }) {
+  const data = normalizeServicesData(rawData, SERVICES_OVERVIEW)
   const [cat, setCat] = useState<'web' | 'marketing'>('web')
   const offIdx = getOfferingIndexForCategory(data.offerings, cat)
   const offering = data.offerings[offIdx] ?? data.offerings[0]
@@ -561,6 +588,11 @@ function ServicesEditorSection({
 
   const plansByCat = data.plansByCategory ?? SERVICES_PLANS_DEFAULT
   const activePlans = plansByCat[cat]?.length ? plansByCat[cat] : SERVICES_PLANS_DEFAULT[cat]
+
+  const highlightsByCat = data.planHighlightsByCategory ?? { web: [], marketing: [] }
+  const activeHighlights = highlightsByCat[cat] ?? []
+  const disclaimersByCat = data.planDisclaimerByCategory ?? { web: '', marketing: '' }
+  const activeDisclaimer = disclaimersByCat[cat] ?? ''
 
   const proof = data.portfolioProof ?? SERVICES_PORTFOLIO_PROOF_DEFAULT
 
@@ -592,6 +624,27 @@ function ServicesEditorSection({
       plansByCategory: {
         ...plansByCat,
         [cat]: nextPlans,
+      },
+    })
+  }
+
+  function updateHighlight(hlIdx: number, patch: Partial<(typeof activeHighlights)[number]>) {
+    const nextHighlights = activeHighlights.map((h, idx) => (idx === hlIdx ? { ...h, ...patch } : h))
+    onChange({
+      ...data,
+      planHighlightsByCategory: {
+        ...highlightsByCat,
+        [cat]: nextHighlights,
+      },
+    })
+  }
+
+  function updateDisclaimer(nextText: string) {
+    onChange({
+      ...data,
+      planDisclaimerByCategory: {
+        ...disclaimersByCat,
+        [cat]: nextText,
       },
     })
   }
@@ -758,6 +811,31 @@ function ServicesEditorSection({
           </span>
           <h2 className="mt-3 font-display text-lg font-bold text-navy">Engagement Plan Cards</h2>
         </div>
+
+        {activeHighlights.length > 0 && (
+          <div className="space-y-3 rounded-2xl border border-line/50 bg-ice/40 p-4">
+            <p className="text-xs font-semibold text-navy">Top Highlights Bar</p>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {activeHighlights.map((hl, hlIdx) => (
+                <div key={`${cat}-hl-${hlIdx}`} className="space-y-2 rounded-xl bg-white p-3">
+                  <FieldInput
+                    id={`svc-hl-t-${cat}-${hlIdx}`}
+                    label={`Highlight ${hlIdx + 1} Title`}
+                    value={hl.title}
+                    onChange={(title) => updateHighlight(hlIdx, { title })}
+                  />
+                  <FieldInput
+                    id={`svc-hl-s-${cat}-${hlIdx}`}
+                    label="Subtitle"
+                    value={hl.subtitle}
+                    onChange={(subtitle) => updateHighlight(hlIdx, { subtitle })}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
           {activePlans.map((plan, pIdx) => (
             <div key={`${cat}-plan-${pIdx}`} className="space-y-3 rounded-2xl border border-line/50 bg-ice/60 p-5">
@@ -781,18 +859,46 @@ function ServicesEditorSection({
                 value={plan.name}
                 onChange={(name) => updatePlan(pIdx, { name })}
               />
-              <FieldInput
-                id={`svc-plan-cad-${cat}-${pIdx}`}
-                label="Cadence Badge"
-                value={plan.cadence}
-                onChange={(cadence) => updatePlan(pIdx, { cadence })}
-              />
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <FieldInput
+                  id={`svc-plan-cad-${cat}-${pIdx}`}
+                  label="Cadence Badge"
+                  value={plan.cadence}
+                  onChange={(cadence) => updatePlan(pIdx, { cadence })}
+                />
+                <FieldInput
+                  id={`svc-plan-hi-${cat}-${pIdx}`}
+                  label="Highlight Badge (Optional)"
+                  value={plan.highlightBadge ?? ''}
+                  onChange={(highlightBadge) => updatePlan(pIdx, { highlightBadge })}
+                />
+              </div>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <FieldInput
+                  id={`svc-plan-price-${cat}-${pIdx}`}
+                  label="Price (Optional)"
+                  value={plan.price ?? ''}
+                  onChange={(price) => updatePlan(pIdx, { price })}
+                />
+                <FieldInput
+                  id={`svc-plan-tech-${cat}-${pIdx}`}
+                  label="Tech Badge (Optional)"
+                  value={plan.techBadge ?? ''}
+                  onChange={(techBadge) => updatePlan(pIdx, { techBadge })}
+                />
+              </div>
               <FieldInput
                 id={`svc-plan-sum-${cat}-${pIdx}`}
                 label="Summary"
                 value={plan.summary}
                 onChange={(summary) => updatePlan(pIdx, { summary })}
                 multiline
+              />
+              <FieldInput
+                id={`svc-plan-fh-${cat}-${pIdx}`}
+                label="Features Heading (Optional)"
+                value={plan.featuresHeading ?? ''}
+                onChange={(featuresHeading) => updatePlan(pIdx, { featuresHeading })}
               />
               <LinesEditor
                 id={`svc-plan-feat-${cat}-${pIdx}`}
@@ -809,6 +915,13 @@ function ServicesEditorSection({
             </div>
           ))}
         </div>
+
+        <FieldInput
+          id={`svc-plan-disclaimer-${cat}`}
+          label="Bottom Disclaimer Note (Optional)"
+          value={activeDisclaimer}
+          onChange={updateDisclaimer}
+        />
       </section>
 
       <section className={`${ADMIN_CARD_CLASS} space-y-4 p-6 sm:p-8`}>
@@ -1160,8 +1273,6 @@ export default function AdminPagesPage() {
               const d = draftData as unknown as HomeData
               const pillars: HomePillarItem[] =
                 d.pillars && d.pillars.length > 0 ? d.pillars : HOME_PILLARS_DEFAULT
-              const testimonials: HomeTestimonialItem[] =
-                d.testimonials && d.testimonials.length > 0 ? d.testimonials : HOME_TESTIMONIALS_DEFAULT
               const brief: HomeBriefSectionCopy = d.briefSection?.heading ? d.briefSection : HOME_BRIEF_DEFAULT
 
               return (
@@ -1299,17 +1410,11 @@ export default function AdminPagesPage() {
 
                   <section className={`${ADMIN_CARD_CLASS} space-y-5 p-6 sm:p-8`}>
                     <div>
-                      <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">04 · Founder Say</span>
-                      <h2 className="mt-3 font-display text-lg font-bold text-navy">Founder Perspective Banner</h2>
+                      <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">04 · About Dexs</span>
+                      <h2 className="mt-3 font-display text-lg font-bold text-navy">Homepage About Dexs Banner</h2>
                     </div>
                     {(() => {
-                      const founderBlock = testimonials[0] ?? {
-                        eyebrow: 'FOUNDER SAY',
-                        heading: 'DEXS DIGITAL',
-                        quote: '',
-                        author: 'AFRIZAR KUMAR',
-                        role: 'Founder & CEO Dexs Digital',
-                      }
+                      const founderBlock = normalizeHomeAboutBanner(d.testimonials)
                       const updateFounder = (patch: Partial<typeof founderBlock>) =>
                         updateDraft({
                           ...d,
@@ -1333,7 +1438,7 @@ export default function AdminPagesPage() {
                           </div>
                           <FieldInput
                             id="h-tst-q-0"
-                            label="Quote"
+                            label="Narrative"
                             value={founderBlock.quote}
                             onChange={(quote) => updateFounder({ quote })}
                             multiline
@@ -1341,13 +1446,13 @@ export default function AdminPagesPage() {
                           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <FieldInput
                               id="h-tst-au-0"
-                              label="Author Strip"
+                              label="Primary Badge"
                               value={founderBlock.author}
                               onChange={(author) => updateFounder({ author })}
                             />
                             <FieldInput
                               id="h-tst-ro-0"
-                              label="Role / Title Strip"
+                              label="Secondary Strip"
                               value={founderBlock.role}
                               onChange={(role) => updateFounder({ role })}
                             />
@@ -1467,19 +1572,54 @@ export default function AdminPagesPage() {
                   </section>
                   <section className={`${ADMIN_CARD_CLASS} space-y-4 p-6 sm:p-8`}>
                     <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">03 · Philosophy</span>
-                    <FieldInput id="ab-phil-t" label="Section Title" value={d.philosophy.title} onChange={(title) => updateDraft({ ...d, philosophy: { ...d.philosophy, title } })} />
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                      {d.philosophy.items.map((item, i) => (
-                        <div key={item.number} className="rounded-xl border border-line/50 bg-ice/60 p-4">
+                    {(() => {
+                      const phil = normalizeAboutPhilosophy(d.philosophy, ABOUT_DATA.philosophy)
+                      return (
+                        <>
                           <FieldInput
-                            id={`ab-phil-${i}`}
-                            label={`Principle ${item.number}`}
-                            value={item.title}
-                            onChange={(title) => updateDraft({ ...d, philosophy: { ...d.philosophy, items: d.philosophy.items.map((it, idx) => (idx === i ? { ...it, title } : it)) } })}
+                            id="ab-phil-t"
+                            label="Section Title"
+                            value={phil.title}
+                            onChange={(title) => updateDraft({ ...d, philosophy: { ...phil, title } })}
                           />
-                        </div>
-                      ))}
-                    </div>
+                          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                            {phil.items.map((item, i) => (
+                              <div key={item.number} className="space-y-3 rounded-xl border border-line/50 bg-ice/60 p-4">
+                                <FieldInput
+                                  id={`ab-phil-${i}`}
+                                  label={`Principle ${item.number}`}
+                                  value={item.title}
+                                  onChange={(title) =>
+                                    updateDraft({
+                                      ...d,
+                                      philosophy: {
+                                        ...phil,
+                                        items: phil.items.map((it, idx) => (idx === i ? { ...it, title } : it)),
+                                      },
+                                    })
+                                  }
+                                />
+                                <FieldInput
+                                  id={`ab-phil-desc-${i}`}
+                                  label={`Description ${item.number}`}
+                                  value={item.description ?? ''}
+                                  onChange={(description) =>
+                                    updateDraft({
+                                      ...d,
+                                      philosophy: {
+                                        ...phil,
+                                        items: phil.items.map((it, idx) => (idx === i ? { ...it, description } : it)),
+                                      },
+                                    })
+                                  }
+                                  multiline
+                                />
+                              </div>
+                            ))}
+                          </div>
+                        </>
+                      )
+                    })()}
                   </section>
                   <section className={`${ADMIN_CARD_CLASS} space-y-4 p-6 sm:p-8`}>
                     <span className="inline-flex rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-blue">04 · Capabilities</span>

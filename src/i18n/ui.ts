@@ -1,0 +1,978 @@
+export type SiteLang = 'ENG' | 'IN'
+
+export interface UiDictionary {
+  chrome: {
+    skipToContent: string
+    navMainAria: string
+    langSwitchAria: string
+    langInTitle: string
+    langEngTitle: string
+    letsTalk: string
+    openMenuAria: string
+    closeMenuAria: string
+    footerAboutHeading: string
+    footerOfficeHeading: string
+    footerContactHeading: string
+    footerCopyrightTagline: string
+    whatsappGreeting: string
+    scrollToTopAria: string
+    whatsAppButtonAria: string
+    navLabelsByPath: Record<string, string>
+  }
+  ctaSection: {
+    kicker: string
+    headline: string
+    subBadge: string
+    defaultTitle: string
+    subtitle: string
+    buttonLabel: string
+  }
+  meta: {
+    home: { title: string; description: string }
+    services: { title: string; description: string }
+    work: { title: string; description: string }
+    about: { title: string; description: string }
+    insights: { title: string; description: string }
+    contact: { title: string; description: string }
+    privacy: { title: string; description: string }
+    terms: { title: string; description: string }
+    notFound: { title: string }
+  }
+  home: {
+    showreelPlay: string
+    showreelPause: string
+    showreelBeatsAria: string
+    statementExploreCta: string
+    statementTouchCta: string
+    marqueeCapLead: string
+    marqueeCapAccent: string
+    marqueeClientsLead: string
+    marqueeClientsAccent: string
+    capabilityBadgeSuffix: string
+    aboutDexsRibbon: string
+    aboutDexsCta: string
+    aboutDexsVisualTop: string
+    aboutDexsVisualBottom: string
+    ourWorkBadge: string
+    ourWorkHeading: string
+    ourWorkSubcopy: string
+    learnMore: string
+    seeMoreProjects: string
+    briefIssueBadge: string
+    briefMonograph: string
+    briefCardTitle: string
+    briefPlaybookBadge: string
+    briefMetricScore: string
+    briefMetricRoas: string
+    briefMetricLcp: string
+    briefEmailLabel: string
+    briefSubmitting: string
+    briefErrorInvalid: string
+    briefSuccess: string
+    briefErrorFailed: string
+    bottomBadge: string
+    bottomPrompt: string
+    bottomCta: string
+  }
+  services: {
+    marqueeLead: string
+    marqueeAccent: string
+    filterTabAria: string
+    tabWeb: string
+    tabMarketing: string
+    offeringLeadEyebrow: string
+    coreCapabilities: string
+    howWeDeliverEyebrow: string
+    howWeDeliverTitle: string
+    howWeDeliverText: string
+    processBadgeWeb: string
+    processBadgeMarketing: string
+    processSummaryWeb: string
+    processSummaryMarketing: string
+    stepPrefix: string
+    viewProjectDefault: string
+    tiersEyebrow: string
+    tiersTitleWeb: string
+    tiersTitleMarketing: string
+    tiersTextWeb: string
+    tiersTextMarketing: string
+    choosePlan: string
+  }
+  work: {
+    heroEyebrow: string
+    heroTitle: string
+    heroText: string
+    filterAria: string
+    filterLabels: Record<string, string>
+    emptyPortfolioTag: string
+    emptyPortfolioTitle: string
+    emptyPortfolioText: string
+    startProject: string
+    exploreServices: string
+    emptyCategoryPrefix: string
+    emptyCategorySuffix: string
+    showAllProjects: string
+    learnMore: string
+  }
+  caseStudy: {
+    backToWork: string
+    conceptShowcase: string
+    verifiedOutcomes: string
+    sampleBenchmark: string
+    conceptFootnote: string
+    visitLiveSite: string
+    viewRepository: string
+    clientLabel: string
+    industryLabel: string
+    servicesLabel: string
+    timelineLabel: string
+    overviewEyebrow: string
+    clickToEnlarge: string
+    toolsPlatforms: string
+    techStack: string
+    coreToolsSuffix: string
+    processEyebrow: string
+    processTitleMarketing: string
+    processTitleWeb: string
+    processDescMarketing: string
+    processDescWeb: string
+    outcomesEyebrow: string
+    outcomesTitleMarketing: string
+    outcomesTitleWeb: string
+    visualGalleryEyebrowMarketing: string
+    visualGalleryEyebrowWeb: string
+    visualGalleryTitleMarketing: string
+    visualGalleryTitleWeb: string
+    nextPortfolioEyebrow: string
+    continueExploring: string
+    browseAllWork: string
+    ctaTitle: string
+    lightboxPrev: string
+    lightboxNext: string
+    lightboxClose: string
+  }
+  about: {
+    philosophyKicker: string
+    capabilitiesKicker: string
+    teamKicker: string
+    teamHeadline: string
+    teamSubBadge: string
+    directKicker: string
+    directHeadline: string
+    directSubBadge: string
+    emailLabel: string
+    whatsappLabel: string
+    whatsappChatPrefix: string
+    whatsappFallback: string
+    responseTimeLabel: string
+    quickBriefBadge: string
+    quickBriefHeading: string
+    replyGuaranteePrefix: string
+    serviceRequired: string
+    servicePlaceholder: string
+    nameLabel: string
+    namePlaceholder: string
+    phoneLabel: string
+    companyLabel: string
+    companyPlaceholder: string
+    emailFieldLabel: string
+    scopeLabel: string
+    scopePlaceholder: string
+    submitSending: string
+    submitIdle: string
+    errorValidation: string
+    errorSubmit: string
+    successPrefix: string
+    successBodyPrefix: string
+    ctaTitle: string
+  }
+  insights: {
+    heroEyebrow: string
+    heroTitle: string
+    heroText: string
+    filterAria: string
+    allCategory: string
+    emptyText: string
+    showAllArticles: string
+    readMore: string
+    ctaTitle: string
+    backToInsights: string
+    copyLink: string
+    linkCopied: string
+    linkCopiedAria: string
+    shareWhatsapp: string
+    shareWhatsappPrefix: string
+    inThisArticle: string
+    writtenByPrefix: string
+    authorBio: string
+    discussTopic: string
+    keepReading: string
+    relatedTitle: string
+    minReadSuffix: string
+  }
+  contact: {
+    sideEmailCopy: string
+    sideEmailCopied: string
+    whatsappHeading: string
+    whatsappChatBtn: string
+    receivedEyebrow: string
+    receivedHeading: string
+    receivedBodySupabase: string
+    receivedBodyPreview: string
+    sendAnother: string
+    labelName: string
+    labelEmail: string
+    labelPhone: string
+    placeholderPhone: string
+    labelCompany: string
+    labelService: string
+    selectServicePlaceholder: string
+    labelDetails: string
+    placeholderDetails: string
+    errorRequired: string
+    errorEmailInvalid: string
+    errorPhoneInvalid: string
+    errorSubmit: string
+    submittingBtn: string
+    submitBtn: string
+    serviceOptionLabels: Record<string, string>
+  }
+  legal: {
+    eyebrow: string
+    lastUpdated: string
+    privacyTitle: string
+    privacyText: string
+    readTermsLink: string
+    privacyContactEyebrow: string
+    privacyContactTitle: string
+    privacyContactBody: string
+    privacySections: Array<{ number: string; title: string; body: string }>
+    termsTitle: string
+    termsText: string
+    readPrivacyLink: string
+    legalInquiriesEyebrow: string
+    legalInquiriesTitle: string
+    legalInquiriesBody: string
+    termsSections: Array<{ number: string; title: string; body: string }>
+  }
+  system: {
+    notFoundTitle: string
+    returnHome: string
+    errorCodeFallback: string
+    errorTitle: string
+    errorNotFoundTitle: string
+    errorDescription: string
+    tryAgain: string
+  }
+}
+
+export const UI_DICTIONARY: Record<SiteLang, UiDictionary> = {
+  ENG: {
+    chrome: {
+      skipToContent: 'Skip to content',
+      navMainAria: 'Main navigation',
+      langSwitchAria: 'Language switch',
+      langInTitle: 'Bahasa Indonesia',
+      langEngTitle: 'English',
+      letsTalk: "Let's Talk",
+      openMenuAria: 'Open navigation menu',
+      closeMenuAria: 'Close navigation menu',
+      footerAboutHeading: 'ABOUT DEXS',
+      footerOfficeHeading: 'STUDIO OFFICE',
+      footerContactHeading: 'CONTACT',
+      footerCopyrightTagline: 'Advertise Digital Choice.',
+      whatsappGreeting: 'Hello Dexs Digital, I would like to discuss a project.',
+      scrollToTopAria: 'Scroll to top',
+      whatsAppButtonAria: 'Chat on WhatsApp',
+      navLabelsByPath: {
+        '/services': 'Services',
+        '/work': 'Work',
+        '/about': 'About',
+        '/insights': 'Insights',
+      },
+    },
+    ctaSection: {
+      kicker: "LET'S WORK",
+      headline: 'TOGETHER',
+      subBadge: 'NEXT STEP',
+      defaultTitle: 'Your next digital advantage starts here.',
+      subtitle: "Have a business challenge or a project in mind? Let's explore what's possible.",
+      buttonLabel: 'START A PROJECT',
+    },
+    meta: {
+      home: {
+        title: 'Dexs Digital | Web Development & Performance Marketing',
+        description: 'Dexs Digital combines digital strategy, web development, and performance marketing to help businesses grow.',
+      },
+      services: {
+        title: 'Services | Dexs Digital',
+        description: 'Web Development packages and data-driven Performance Marketing built for measurable commercial growth.',
+      },
+      work: {
+        title: 'Work | Dexs Digital',
+        description: 'Selected websites and performance marketing case studies built for measurable commercial outcomes.',
+      },
+      about: {
+        title: 'About | Dexs Digital',
+        description: 'Meet the Dexs Digital team, our philosophy, and how we unite strategy, creative, and engineering.',
+      },
+      insights: {
+        title: 'Insights | Dexs Digital',
+        description: 'Perspectives on web engineering, conversion UX, and performance marketing.',
+      },
+      contact: {
+        title: 'Contact | Dexs Digital',
+        description: 'Start a conversation with Dexs Digital about web development or performance marketing.',
+      },
+      privacy: {
+        title: 'Privacy Policy | Dexs Digital',
+        description: 'How Dexs Digital collects, uses, and protects inquiry data.',
+      },
+      terms: {
+        title: 'Terms & Conditions | Dexs Digital',
+        description: 'Terms governing website usage and engagements with Dexs Digital.',
+      },
+      notFound: {
+        title: 'Page Not Found | Dexs Digital',
+      },
+    },
+    home: {
+      showreelPlay: 'PLAY',
+      showreelPause: 'PAUSE',
+      showreelBeatsAria: 'Showreel beats',
+      statementExploreCta: 'Explore Our Services',
+      statementTouchCta: 'GET IN TOUCH',
+      marqueeCapLead: 'SAY HELLO TO',
+      marqueeCapAccent: 'OUR CAPABILITIES',
+      marqueeClientsLead: 'TRUSTED BY',
+      marqueeClientsAccent: 'OUR CLIENTS',
+      capabilityBadgeSuffix: 'CAPABILITY',
+      aboutDexsRibbon: 'DIGITAL MARKETING · WEB · CREATIVE',
+      aboutDexsCta: 'LEARN ABOUT DEXS',
+      aboutDexsVisualTop: 'STUDIO OVERVIEW',
+      aboutDexsVisualBottom: 'STRATEGY · CREATIVE · PERFORMANCE',
+      ourWorkBadge: 'OUR WORK',
+      ourWorkHeading: 'Selected Case Studies',
+      ourWorkSubcopy: 'Focused websites and performance campaigns engineered for measurable commercial growth.',
+      learnMore: 'LEARN MORE',
+      seeMoreProjects: 'SEE MORE PROJECTS',
+      briefIssueBadge: 'ISSUE 01',
+      briefMonograph: 'DEXS MONOGRAPH',
+      briefCardTitle: 'THE BRIEF',
+      briefPlaybookBadge: 'DIGITAL GROWTH PLAYBOOK',
+      briefMetricScore: 'SCORE',
+      briefMetricRoas: 'ROAS',
+      briefMetricLcp: 'LCP',
+      briefEmailLabel: 'Email address for Digital Brief',
+      briefSubmitting: 'SUBSCRIBING...',
+      briefErrorInvalid: 'Please enter a valid email address to subscribe.',
+      briefSuccess: 'You are subscribed to Digital Brief. Expect actionable notes in your inbox.',
+      briefErrorFailed: 'Unable to save your subscription right now. Please try again shortly.',
+      bottomBadge: 'COME SAY HELLO',
+      bottomPrompt: 'Ready to build something measurable?',
+      bottomCta: 'START A CONVERSATION →',
+    },
+    services: {
+      marqueeLead: 'BUILT FOR GROWTH',
+      marqueeAccent: 'OUR SERVICES',
+      filterTabAria: 'Filter service category',
+      tabWeb: 'Web Development',
+      tabMarketing: 'Performance Marketing',
+      offeringLeadEyebrow: 'CAPABILITIES',
+      coreCapabilities: 'Core Capabilities',
+      howWeDeliverEyebrow: 'HOW WE DELIVER',
+      howWeDeliverTitle: 'Clear milestones from strategy to launch.',
+      howWeDeliverText: 'Structured milestones from discovery and build through measurable launch.',
+      processBadgeWeb: 'Web Development Process',
+      processBadgeMarketing: 'Performance Marketing Process',
+      processSummaryWeb: 'From discovery to live launch and team handover.',
+      processSummaryMarketing: 'Transparent, measurable, and result-oriented creative & ad execution.',
+      stepPrefix: 'STEP',
+      viewProjectDefault: 'VIEW PROJECT',
+      tiersEyebrow: 'COLLABORATION TIERS',
+      tiersTitleWeb: 'Website development packages.',
+      tiersTitleMarketing: 'Starter, Growth, and Scale plans.',
+      tiersTextWeb: 'Transparent WordPress packages ready to launch with domain, hosting, and support included.',
+      tiersTextMarketing: 'Packages are customizable based on your budget requirements.',
+      choosePlan: 'Choose Plan',
+    },
+    work: {
+      heroEyebrow: 'OUR WORK',
+      heroTitle: 'All our project work. Built for real results.',
+      heroText: 'Focused websites and performance campaigns engineered for measurable results.',
+      filterAria: 'Filter projects by category',
+      filterLabels: {
+        'All Projects': 'All Projects',
+        'Web Development': 'Web Development',
+        'Performance Marketing': 'Performance Marketing',
+        'Digital Experience': 'Digital Experience',
+      },
+      emptyPortfolioTag: 'PORTFOLIO IN PROGRESS',
+      emptyPortfolioTitle: 'New case studies are on the way.',
+      emptyPortfolioText:
+        'We are curating our latest web development and performance marketing engagements. Explore our services or reach out to discuss your next project.',
+      startProject: 'Start a Project',
+      exploreServices: 'Explore Services',
+      emptyCategoryPrefix: 'No projects found in “',
+      emptyCategorySuffix: '” yet.',
+      showAllProjects: 'Show all projects',
+      learnMore: 'LEARN MORE',
+    },
+    caseStudy: {
+      backToWork: 'Back to Work',
+      conceptShowcase: 'CONCEPT SHOWCASE',
+      verifiedOutcomes: 'Verified Outcomes',
+      sampleBenchmark: 'Sample Benchmark',
+      conceptFootnote:
+        'Concept showcase benchmarks illustrate expected impact targets — no historical client revenue is claimed.',
+      visitLiveSite: 'Visit Live Site',
+      viewRepository: 'View Repository',
+      clientLabel: 'CLIENT',
+      industryLabel: 'INDUSTRY',
+      servicesLabel: 'SERVICES',
+      timelineLabel: 'TIMELINE',
+      overviewEyebrow: '01 / OVERVIEW',
+      clickToEnlarge: 'Click to Enlarge',
+      toolsPlatforms: 'TOOLS & PLATFORMS',
+      techStack: 'TECH STACK',
+      coreToolsSuffix: 'Core Tools',
+      processEyebrow: '02 / PROCESS',
+      processTitleMarketing: 'How campaigns scale clearly.',
+      processTitleWeb: 'From idea to live launch.',
+      processDescMarketing: 'Each stage connects audience strategy, matched creatives, and clear monthly reporting.',
+      processDescWeb: 'Structured milestones keep design, development, QA, and team handover completely transparent.',
+      outcomesEyebrow: 'MEASURED IMPACT',
+      outcomesTitleMarketing: 'Campaign & Growth Impact',
+      outcomesTitleWeb: 'Key Outcomes',
+      visualGalleryEyebrowMarketing: 'CREATIVES & FUNNELS',
+      visualGalleryEyebrowWeb: 'VISUAL WALKTHROUGH',
+      visualGalleryTitleMarketing: 'Campaign assets & conversion touchpoints.',
+      visualGalleryTitleWeb: 'Interface & key product screens.',
+      nextPortfolioEyebrow: 'NEXT IN PORTFOLIO',
+      continueExploring: 'Continue Exploring',
+      browseAllWork: 'Browse All Work',
+      ctaTitle: 'Ready to build something measurable?',
+      lightboxPrev: 'Previous',
+      lightboxNext: 'Next',
+      lightboxClose: 'Close',
+    },
+    about: {
+      philosophyKicker: 'SAY HELLO TO',
+      capabilitiesKicker: 'OUR CAPABILITIES',
+      teamKicker: 'SAY',
+      teamHeadline: 'HELLO',
+      teamSubBadge: 'TO SOME OF THE TEAM',
+      directKicker: 'DIRECT',
+      directHeadline: 'CONTACT',
+      directSubBadge: 'REACH THE STUDIO OR SEND A BRIEF',
+      emailLabel: 'EMAIL',
+      whatsappLabel: 'WHATSAPP',
+      whatsappChatPrefix: 'Chat via WhatsApp',
+      whatsappFallback: 'Available via contact inquiry',
+      responseTimeLabel: 'RESPONSE TIME',
+      quickBriefBadge: 'QUICK BRIEF',
+      quickBriefHeading: 'Start a direct project inquiry.',
+      replyGuaranteePrefix: 'Reply guarantee:',
+      serviceRequired: 'Service Required *',
+      servicePlaceholder: 'Select a service...',
+      nameLabel: 'Name *',
+      namePlaceholder: 'Your full name',
+      phoneLabel: 'Phone Number',
+      companyLabel: 'Company',
+      companyPlaceholder: 'Company or brand name',
+      emailFieldLabel: 'Email *',
+      scopeLabel: 'Project Scope / Notes',
+      scopePlaceholder: 'Share goals, timeline, or links you would like us to review.',
+      submitSending: 'SENDING...',
+      submitIdle: 'SEND MESSAGE',
+      errorValidation: 'Please select a service and enter your name and valid email.',
+      errorSubmit: 'Unable to send your message right now. Please reach us directly via email or WhatsApp above.',
+      successPrefix: 'Thanks,',
+      successBodyPrefix: 'Your inquiry is logged and our team responds',
+      ctaTitle: 'Looking for a digital partner focused on measurable growth?',
+    },
+    insights: {
+      heroEyebrow: 'INSIGHTS',
+      heroTitle: 'Perspectives on digital growth.',
+      heroText: 'Clear thinking on websites, advertising, conversion, and the systems that connect them.',
+      filterAria: 'Filter insights by category',
+      allCategory: 'All',
+      emptyText: 'No insights found in this category.',
+      showAllArticles: 'Show all articles',
+      readMore: 'READ →',
+      ctaTitle: 'Better questions lead to better growth.',
+      backToInsights: 'Back to Insights',
+      copyLink: 'Copy Link',
+      linkCopied: 'Link Copied',
+      linkCopiedAria: 'Article link copied to clipboard.',
+      shareWhatsapp: 'Share WhatsApp',
+      shareWhatsappPrefix: 'Read',
+      inThisArticle: 'IN THIS ARTICLE',
+      writtenByPrefix: 'Written by',
+      authorBio: 'Practical perspectives on web engineering, user experience, and performance marketing built for real outcomes.',
+      discussTopic: 'Discuss This Topic',
+      keepReading: 'KEEP READING',
+      relatedTitle: 'Related perspectives.',
+      minReadSuffix: 'min read',
+    },
+    contact: {
+      sideEmailCopy: 'Copy Email',
+      sideEmailCopied: 'Copied',
+      whatsappHeading: 'WHATSAPP',
+      whatsappChatBtn: 'Chat via WhatsApp',
+      receivedEyebrow: 'INQUIRY RECEIVED',
+      receivedHeading: 'Thank you. We’ll be in touch.',
+      receivedBodySupabase: 'Your inquiry has been saved and our team will reply within 1x24 hours.',
+      receivedBodyPreview: 'Your project details have been captured in this preview. In production, our team will reach out within 1x24 hours.',
+      sendAnother: 'Send another inquiry',
+      labelName: 'Full Name',
+      labelEmail: 'Business Email',
+      labelPhone: 'Phone / WhatsApp Number',
+      placeholderPhone: 'e.g. +62 812-3456-7890',
+      labelCompany: 'Company Name',
+      labelService: 'Service Required',
+      selectServicePlaceholder: 'Select a service',
+      labelDetails: 'Project Details',
+      placeholderDetails: 'Tell us about your project scope, goals, and timeline.',
+      errorRequired: 'This field is required.',
+      errorEmailInvalid: 'Enter a valid business email.',
+      errorPhoneInvalid: 'Enter a valid phone or WhatsApp number (min. 8 digits).',
+      errorSubmit: 'Unable to submit your inquiry right now. Please try again or reach us directly.',
+      submittingBtn: 'Submitting...',
+      submitBtn: 'Submit Inquiry',
+      serviceOptionLabels: {
+        'Web Development': 'Web Development',
+        'Performance Marketing': 'Performance Marketing',
+        'Both Services': 'Both Services',
+      },
+    },
+    legal: {
+      eyebrow: 'LEGAL',
+      lastUpdated: 'Last updated: December 6, 2026',
+      privacyTitle: 'Privacy Policy',
+      privacyText: 'How Dexs Digital collects, uses, and safeguards your business contact information.',
+      readTermsLink: 'Read Terms & Conditions →',
+      privacyContactEyebrow: 'PRIVACY CONTACT',
+      privacyContactTitle: 'Questions about your data?',
+      privacyContactBody: 'Reach us anytime to request data access, updates, or removal. Typical response time:',
+      privacySections: [
+        {
+          number: '01',
+          title: 'Information We Collect',
+          body: 'When you submit a project inquiry through our Contact form, we collect your Full Name, Business Email, Phone / WhatsApp Number, Company Name, selected Service Required, and Project Details.',
+        },
+        {
+          number: '02',
+          title: 'How We Use Your Data',
+          body: 'We use your submitted details strictly to review your request, prepare tailored project consultations or proposals, and communicate directly with you via Email or WhatsApp.',
+        },
+        {
+          number: '03',
+          title: 'Data Storage & Third Parties',
+          body: 'Inquiry records are stored in access-controlled cloud infrastructure (Supabase with Row Level Security) restricted to authorized Dexs Digital administrators. We never sell, rent, or share your contact data with third-party marketers.',
+        },
+        {
+          number: '04',
+          title: 'Your Rights & Data Removal',
+          body: 'You may request access to, correction of, or permanent deletion of your inquiry data at any time by contacting our team directly via email.',
+        },
+      ],
+      termsTitle: 'Terms & Conditions',
+      termsText: 'Clear terms governing website usage, project scopes, intellectual property, and client collaboration.',
+      readPrivacyLink: 'Read Privacy Policy →',
+      legalInquiriesEyebrow: 'LEGAL INQUIRIES',
+      legalInquiriesTitle: 'Need clarification on these terms?',
+      legalInquiriesBody: 'Contact our studio team directly prior to starting your project or submitting an inquiry.',
+      termsSections: [
+        {
+          number: '01',
+          title: 'Scope of Services',
+          body: 'Dexs Digital provides Web Development and Performance Marketing services. Specific deliverables, timelines, ad spend budgets, and pricing are defined in approved written proposals or client agreements.',
+        },
+        {
+          number: '02',
+          title: 'Project Estimates & Client Collaboration',
+          body: 'Delivery timelines rely on timely access to required assets, feedback rounds, and technical credentials. Scope changes requested after milestone sign-off are quoted and scheduled separately.',
+        },
+        {
+          number: '03',
+          title: 'Intellectual Property & Deliverables',
+          body: 'Upon full settlement of agreed project fees, ownership and usage rights for agreed final website deliverables transfer to the client. Dexs Digital retains ownership of pre-existing tools, internal starter utilities, and portfolio showcase rights unless restricted by a written NDA.',
+        },
+        {
+          number: '04',
+          title: 'Showcase & Concept Case Studies',
+          body: 'Case studies, illustrative visuals, and sample metrics displayed on this website demonstrate our engineering quality, campaign structure, and user-experience standards.',
+        },
+        {
+          number: '05',
+          title: 'Limitation of Liability',
+          body: 'All strategy, engineering, and campaign management services are executed with professional care. Third-party ad platform policies, external API downtime, and downstream sales conversions remain subject to market and operational factors beyond our direct control.',
+        },
+      ],
+    },
+    system: {
+      notFoundTitle: "That page isn't here.",
+      returnHome: 'Return Home',
+      errorCodeFallback: 'ERROR',
+      errorTitle: 'Something went wrong.',
+      errorNotFoundTitle: "That page isn't here.",
+      errorDescription: 'We ran into an unexpected problem while loading this view. Please try again.',
+      tryAgain: 'Try Again',
+    },
+  },
+  IN: {
+    chrome: {
+      skipToContent: 'Lewati ke konten',
+      navMainAria: 'Navigasi utama',
+      langSwitchAria: 'Pilihan bahasa',
+      langInTitle: 'Bahasa Indonesia',
+      langEngTitle: 'English',
+      letsTalk: 'Konsultasi',
+      openMenuAria: 'Buka menu navigasi',
+      closeMenuAria: 'Tutup menu navigasi',
+      footerAboutHeading: 'TENTANG DEXS',
+      footerOfficeHeading: 'KANTOR STUDIO',
+      footerContactHeading: 'KONTAK',
+      footerCopyrightTagline: 'Advertise Digital Choice.',
+      whatsappGreeting: 'Halo Dexs Digital, saya ingin berdiskusi tentang proyek.',
+      scrollToTopAria: 'Kembali ke atas',
+      whatsAppButtonAria: 'Chat di WhatsApp',
+      navLabelsByPath: {
+        '/services': 'Layanan',
+        '/work': 'Portofolio',
+        '/about': 'Tentang',
+        '/insights': 'Insight',
+      },
+    },
+    ctaSection: {
+      kicker: 'MARI BEKERJA',
+      headline: 'BERSAMA',
+      subBadge: 'LANGKAH BERIKUTNYA',
+      defaultTitle: 'Keunggulan digital Anda berikutnya dimulai di sini.',
+      subtitle: 'Punya tantangan bisnis atau proyek digital yang ingin diwujudkan? Mari diskusikan solusi terbaiknya.',
+      buttonLabel: 'MULAI PROYEK',
+    },
+    meta: {
+      home: {
+        title: 'Dexs Digital | Pengembangan Web & Performance Marketing',
+        description: 'Dexs Digital memadukan strategi digital, pengembangan website, konten kreatif, dan performance marketing untuk pertumbuhan bisnis yang terukur.',
+      },
+      services: {
+        title: 'Layanan | Dexs Digital',
+        description: 'Paket pembuatan website profesional dan Performance Marketing berbasis data untuk leads berkualitas.',
+      },
+      work: {
+        title: 'Portofolio | Dexs Digital',
+        description: 'Pilihan studi kasus website dan kampanye iklan berbayar yang dirancang untuk hasil bisnis terukur.',
+      },
+      about: {
+        title: 'Tentang Kami | Dexs Digital',
+        description: 'Kenali tim Dexs Digital, filosofi kerja profesional kami, dan sistem pertumbuhan digital terintegrasi.',
+      },
+      insights: {
+        title: 'Insight | Dexs Digital',
+        description: 'Perspektif praktis seputar pengembangan web, konversi UX, dan strategi performance marketing.',
+      },
+      contact: {
+        title: 'Kontak | Dexs Digital',
+        description: 'Mulai diskusi bersama tim Dexs Digital untuk proyek website atau kampanye iklan digital Anda.',
+      },
+      privacy: {
+        title: 'Kebijakan Privasi | Dexs Digital',
+        description: 'Bagaimana Dexs Digital mengumpulkan, menggunakan, dan menjaga keamanan data kontak bisnis Anda.',
+      },
+      terms: {
+        title: 'Syarat & Ketentuan | Dexs Digital',
+        description: 'Ketentuan penggunaan situs web serta ruang lingkup kolaborasi proyek bersama Dexs Digital.',
+      },
+      notFound: {
+        title: 'Halaman Tidak Ditemukan | Dexs Digital',
+      },
+    },
+    home: {
+      showreelPlay: 'PUTAR',
+      showreelPause: 'JEDA',
+      showreelBeatsAria: 'Segmen showreel',
+      statementExploreCta: 'Jelajahi Layanan',
+      statementTouchCta: 'HUBUNGI KAMI',
+      marqueeCapLead: 'KENALI',
+      marqueeCapAccent: 'KAPABILITAS KAMI',
+      marqueeClientsLead: 'DIPERCAYA OLEH',
+      marqueeClientsAccent: 'KLIEN KAMI',
+      capabilityBadgeSuffix: 'KAPABILITAS',
+      aboutDexsRibbon: 'DIGITAL MARKETING · WEB · KREATIF',
+      aboutDexsCta: 'TENTANG DEXS DIGITAL',
+      aboutDexsVisualTop: 'PROFIL STUDIO',
+      aboutDexsVisualBottom: 'STRATEGI · KREATIF · PERFORMA',
+      ourWorkBadge: 'PORTOFOLIO KAMI',
+      ourWorkHeading: 'Studi Kasus Pilihan',
+      ourWorkSubcopy: 'Website berkonversi tinggi dan kampanye iklan terarah yang dibangun untuk pertumbuhan bisnis terukur.',
+      learnMore: 'SELENGKAPNYA',
+      seeMoreProjects: 'LIHAT SEMUA PROYEK',
+      briefIssueBadge: 'EDISI 01',
+      briefMonograph: 'MONOGRAF DEXS',
+      briefCardTitle: 'RINGKASAN',
+      briefPlaybookBadge: 'PANDUAN PERTUMBUHAN DIGITAL',
+      briefMetricScore: 'SKOR',
+      briefMetricRoas: 'ROAS',
+      briefMetricLcp: 'LCP',
+      briefEmailLabel: 'Alamat email untuk Digital Brief',
+      briefSubmitting: 'MEMPROSES...',
+      briefErrorInvalid: 'Masukkan alamat email yang valid untuk berlangganan.',
+      briefSuccess: 'Anda berhasil terdaftar di Digital Brief. Nantikan insight strategis langsung di kotak masuk Anda.',
+      briefErrorFailed: 'Belum dapat menyimpan pendaftaran saat ini. Silakan coba beberapa saat lagi.',
+      bottomBadge: 'MARI BERKENALAN',
+      bottomPrompt: 'Siap membangun pertumbuhan digital yang terukur?',
+      bottomCta: 'MULAI DISKUSI →',
+    },
+    services: {
+      marqueeLead: 'DIRANCANG UNTUK TUMBUH',
+      marqueeAccent: 'LAYANAN KAMI',
+      filterTabAria: 'Pilih kategori layanan',
+      tabWeb: 'Web Development',
+      tabMarketing: 'Performance Marketing',
+      offeringLeadEyebrow: 'KAPABILITAS',
+      coreCapabilities: 'Kapabilitas Utama',
+      howWeDeliverEyebrow: 'CARA KAMI BEKERJA',
+      howWeDeliverTitle: 'Tahapan jelas dari strategi hingga peluncuran.',
+      howWeDeliverText: 'Tahapan kerja terstruktur mulai dari riset, pengembangan, hingga peluncuran yang terukur.',
+      processBadgeWeb: 'Proses Web Development',
+      processBadgeMarketing: 'Proses Performance Marketing',
+      processSummaryWeb: 'Dari pemetaan strategi hingga peluncuran live dan serah terima tim.',
+      processSummaryMarketing: 'Eksekusi kreatif & kampanye iklan yang transparan, terukur, dan fokus pada hasil.',
+      stepPrefix: 'TAHAP',
+      viewProjectDefault: 'LIHAT PORTOFOLIO',
+      tiersEyebrow: 'PAKET LAYANAN',
+      tiersTitleWeb: 'Paket pengembangan website.',
+      tiersTitleMarketing: 'Paket Starter, Growth, dan Scale.',
+      tiersTextWeb: 'Paket website WordPress transparan siap tayang, lengkap dengan domain, hosting, dan garansi support.',
+      tiersTextMarketing: 'Paket dapat disesuaikan secara fleksibel dengan kebutuhan dan anggaran bisnis Anda.',
+      choosePlan: 'Pilih Paket',
+    },
+    work: {
+      heroEyebrow: 'PORTOFOLIO KAMI',
+      heroTitle: 'Setiap karya dirancang untuk hasil nyata.',
+      heroText: 'Website bisnis dan kampanye iklan berbasis data yang dibangun untuk konversi dan pertumbuhan.',
+      filterAria: 'Filter proyek berdasarkan kategori',
+      filterLabels: {
+        'All Projects': 'Semua Proyek',
+        'Web Development': 'Web Development',
+        'Performance Marketing': 'Performance Marketing',
+        'Digital Experience': 'Digital Experience',
+      },
+      emptyPortfolioTag: 'PORTOFOLIO DIPERBARUI',
+      emptyPortfolioTitle: 'Studi kasus terbaru sedang disiapkan.',
+      emptyPortfolioText:
+        'Kami sedang mengkurasi proyek website dan kampanye iklan terbaru kami. Jelajahi layanan kami atau hubungi tim untuk berdiskusi.',
+      startProject: 'Mulai Proyek',
+      exploreServices: 'Lihat Layanan',
+      emptyCategoryPrefix: 'Belum ada proyek di kategori “',
+      emptyCategorySuffix: '”.',
+      showAllProjects: 'Tampilkan semua proyek',
+      learnMore: 'SELENGKAPNYA',
+    },
+    caseStudy: {
+      backToWork: 'Kembali ke Portofolio',
+      conceptShowcase: 'STUDI KASUS KONSEP',
+      verifiedOutcomes: 'Hasil Terverifikasi',
+      sampleBenchmark: 'Contoh Target Benchmark',
+      conceptFootnote:
+        'Angka pada studi kasus konsep menggambarkan target dampak yang dirancang — bukan klaim pendapatan historis klien.',
+      visitLiveSite: 'Kunjungi Situs',
+      viewRepository: 'Lihat Repositori',
+      clientLabel: 'KLIEN',
+      industryLabel: 'INDUSTRI',
+      servicesLabel: 'LAYANAN',
+      timelineLabel: 'DURASI',
+      overviewEyebrow: '01 / RINGKASAN',
+      clickToEnlarge: 'Klik untuk Perbesar',
+      toolsPlatforms: 'PLATFORM & PERANGKAT',
+      techStack: 'TECH STACK',
+      coreToolsSuffix: 'Teknologi Inti',
+      processEyebrow: '02 / PROSES',
+      processTitleMarketing: 'Bagaimana kampanye diskalakan secara terarah.',
+      processTitleWeb: 'Dari ide hingga peluncuran resmi.',
+      processDescMarketing: 'Setiap tahap menghubungkan riset audiens, materi kreatif relevan, dan laporan bulanan yang jelas.',
+      processDescWeb: 'Tahapan terstruktur menjaga proses desain, pengembangan, QA, dan serah terima tim tetap transparan.',
+      outcomesEyebrow: 'DAMPAK TERUKUR',
+      outcomesTitleMarketing: 'Dampak Kampanye & Pertumbuhan',
+      outcomesTitleWeb: 'Hasil Utama',
+      visualGalleryEyebrowMarketing: 'KREATIF & FUNNEL',
+      visualGalleryEyebrowWeb: 'GALERI VISUAL',
+      visualGalleryTitleMarketing: 'Aset kampanye & titik konversi utama.',
+      visualGalleryTitleWeb: 'Tampilan antarmuka & layar produk utama.',
+      nextPortfolioEyebrow: 'PROYEK LAINNYA',
+      continueExploring: 'Jelajahi Karya Lainnya',
+      browseAllWork: 'Semua Portofolio',
+      ctaTitle: 'Siap membangun hasil yang terukur?',
+      lightboxPrev: 'Sebelumnya',
+      lightboxNext: 'Berikutnya',
+      lightboxClose: 'Tutup',
+    },
+    about: {
+      philosophyKicker: 'KENALI',
+      capabilitiesKicker: 'KAPABILITAS KAMI',
+      teamKicker: 'KENALI',
+      teamHeadline: 'TIM KAMI',
+      teamSubBadge: 'PARA SPESIALIS DI BALIK DEXS',
+      directKicker: 'KONTAK',
+      directHeadline: 'LANGSUNG',
+      directSubBadge: 'HUBUNGI STUDIO ATAU KIRIM BRIEF PROYEK',
+      emailLabel: 'EMAIL',
+      whatsappLabel: 'WHATSAPP',
+      whatsappChatPrefix: 'Chat via WhatsApp',
+      whatsappFallback: 'Tersedia melalui formulir kontak',
+      responseTimeLabel: 'WAKTU RESPON',
+      quickBriefBadge: 'BRIEF CEPAT',
+      quickBriefHeading: 'Mulai konsultasi proyek langsung.',
+      replyGuaranteePrefix: 'Komitmen respon:',
+      serviceRequired: 'Layanan yang Dibutuhkan *',
+      servicePlaceholder: 'Pilih layanan...',
+      nameLabel: 'Nama Lengkap *',
+      namePlaceholder: 'Nama lengkap Anda',
+      phoneLabel: 'Nomor Telepon',
+      companyLabel: 'Perusahaan / Brand',
+      companyPlaceholder: 'Nama perusahaan atau brand',
+      emailFieldLabel: 'Email *',
+      scopeLabel: 'Ruang Lingkup Proyek / Catatan',
+      scopePlaceholder: 'Ceritakan target bisnis, perkiraan waktu, atau referensi yang ingin ditinjau.',
+      submitSending: 'MENGIRIM...',
+      submitIdle: 'KIRIM PESAN',
+      errorValidation: 'Pilih layanan serta masukkan nama dan email yang valid.',
+      errorSubmit: 'Pesan belum dapat dikirim saat ini. Silakan hubungi kami langsung lewat email atau WhatsApp di atas.',
+      successPrefix: 'Terima kasih,',
+      successBodyPrefix: 'Permintaan Anda sudah tercatat dan tim kami akan membalas',
+      ctaTitle: 'Sedang mencari mitra digital yang fokus pada pertumbuhan terukur?',
+    },
+    insights: {
+      heroEyebrow: 'INSIGHT',
+      heroTitle: 'Perspektif seputar pertumbuhan digital.',
+      heroText: 'Pemikiran strategis tentang website, periklanan digital, konversi, dan sistem yang menyatukannya.',
+      filterAria: 'Filter artikel berdasarkan kategori',
+      allCategory: 'Semua',
+      emptyText: 'Belum ada artikel di kategori ini.',
+      showAllArticles: 'Tampilkan semua artikel',
+      readMore: 'BACA →',
+      ctaTitle: 'Pertanyaan yang tepat melahirkan pertumbuhan yang lebih baik.',
+      backToInsights: 'Kembali ke Insight',
+      copyLink: 'Salin Tautan',
+      linkCopied: 'Tautan Disalin',
+      linkCopiedAria: 'Tautan artikel berhasil disalin.',
+      shareWhatsapp: 'Bagikan WhatsApp',
+      shareWhatsappPrefix: 'Baca',
+      inThisArticle: 'DI ARTIKEL INI',
+      writtenByPrefix: 'Ditulis oleh',
+      authorBio: 'Perspektif praktis seputar pengembangan web, UX, dan performance marketing yang berorientasi hasil nyata.',
+      discussTopic: 'Diskusikan Topik Ini',
+      keepReading: 'BACAAN LAINNYA',
+      relatedTitle: 'Artikel terkait.',
+      minReadSuffix: 'menit baca',
+    },
+    contact: {
+      sideEmailCopy: 'Salin Email',
+      sideEmailCopied: 'Tersalin',
+      whatsappHeading: 'WHATSAPP',
+      whatsappChatBtn: 'Chat via WhatsApp',
+      receivedEyebrow: 'PERMINTAAN DITERIMA',
+      receivedHeading: 'Terima kasih. Kami akan segera menghubungi Anda.',
+      receivedBodySupabase: 'Permintaan proyek Anda sudah tersimpan dan tim kami akan membalas dalam 1x24 jam.',
+      receivedBodyPreview: 'Detail proyek Anda telah terekam pada pratinjau ini. Di mode produksi, tim kami merespon dalam 1x24 jam.',
+      sendAnother: 'Kirim permintaan lain',
+      labelName: 'Nama Lengkap',
+      labelEmail: 'Email Bisnis',
+      labelPhone: 'Nomor Telepon / WhatsApp',
+      placeholderPhone: 'mis. +62 812-3456-7890',
+      labelCompany: 'Nama Perusahaan / Brand',
+      labelService: 'Layanan yang Dibutuhkan',
+      selectServicePlaceholder: 'Pilih layanan',
+      labelDetails: 'Detail Proyek',
+      placeholderDetails: 'Ceritakan kebutuhan, target, serta linimasa proyek Anda.',
+      errorRequired: 'Kolom ini wajib diisi.',
+      errorEmailInvalid: 'Masukkan alamat email bisnis yang valid.',
+      errorPhoneInvalid: 'Masukkan nomor telepon atau WhatsApp yang valid (min. 8 digit).',
+      errorSubmit: 'Belum dapat mengirim permintaan saat ini. Silakan coba lagi atau hubungi kami langsung.',
+      submittingBtn: 'Mengirim...',
+      submitBtn: 'Kirim Permintaan',
+      serviceOptionLabels: {
+        'Web Development': 'Web Development (Pembuatan Website)',
+        'Performance Marketing': 'Performance Marketing (Iklan Berbayar)',
+        'Both Services': 'Kedua Layanan (Web & Performance Marketing)',
+      },
+    },
+    legal: {
+      eyebrow: 'LEGAL',
+      lastUpdated: 'Diperbarui terakhir: 6 Desember 2026',
+      privacyTitle: 'Kebijakan Privasi',
+      privacyText: 'Bagaimana Dexs Digital mengumpulkan, menggunakan, dan melindungi informasi kontak bisnis Anda.',
+      readTermsLink: 'Baca Syarat & Ketentuan →',
+      privacyContactEyebrow: 'KONTAK PRIVASI',
+      privacyContactTitle: 'Ada pertanyaan mengenai data Anda?',
+      privacyContactBody: 'Hubungi kami kapan saja untuk meminta akses, pembaruan, atau penghapusan data. Waktu respon normal:',
+      privacySections: [
+        {
+          number: '01',
+          title: 'Informasi yang Kami Kumpulkan',
+          body: 'Saat Anda mengirimkan permintaan proyek melalui formulir Kontak, kami mengumpulkan Nama Lengkap, Email Bisnis, Nomor Telepon / WhatsApp, Nama Perusahaan, Layanan yang Dibutuhkan, serta Detail Proyek.',
+        },
+        {
+          number: '02',
+          title: 'Bagaimana Kami Menggunakan Data Anda',
+          body: 'Seluruh informasi yang Anda kirim digunakan semata-mata untuk meninjau kebutuhan proyek, menyiapkan konsultasi atau penawaran yang relevan, serta berkomunikasi langsung melalui Email atau WhatsApp.',
+        },
+        {
+          number: '03',
+          title: 'Penyimpanan Data & Pihak Ketiga',
+          body: 'Catatan permintaan disimpan dalam infrastruktur cloud dengan kontrol akses ketat (Supabase dengan Row Level Security) yang hanya dapat diakses administrator resmi Dexs Digital. Kami tidak pernah menjual atau membagikan data kontak Anda ke pihak pemasaran eksternal.',
+        },
+        {
+          number: '04',
+          title: 'Hak Anda & Penghapusan Data',
+          body: 'Anda berhak meminta akses, perbaikan, maupun penghapusan permanen data permintaan Anda kapan saja dengan menghubungi tim kami melalui email resmi.',
+        },
+      ],
+      termsTitle: 'Syarat & Ketentuan',
+      termsText: 'Ketentuan jelas yang mengatur penggunaan situs web, ruang lingkup proyek, hak kekayaan intelektual, dan kolaborasi klien.',
+      readPrivacyLink: 'Baca Kebijakan Privasi →',
+      legalInquiriesEyebrow: 'PERTANYAAN LEGAL',
+      legalInquiriesTitle: 'Butuh klarifikasi mengenai ketentuan ini?',
+      legalInquiriesBody: 'Hubungi tim studio kami secara langsung sebelum memulai proyek atau mengajukan permintaan layanan.',
+      termsSections: [
+        {
+          number: '01',
+          title: 'Ruang Lingkup Layanan',
+          body: 'Dexs Digital menyediakan layanan Web Development dan Performance Marketing. Rincian deliverable, linimasa, anggaran belanja iklan, dan biaya ditetapkan dalam proposal tertulis atau perjanjian kerja yang disepakati bersama.',
+        },
+        {
+          number: '02',
+          title: 'Estimasi Proyek & Kolaborasi Klien',
+          body: 'Ketepatan jadwal pengerjaan bergantung pada ketersediaan materi aset, putaran umpan balik, serta akses teknis yang dibutuhkan. Penambahan ruang lingkup setelah persetujuan milestone akan dijadwalkan dan dihitung terpisah.',
+        },
+        {
+          number: '03',
+          title: 'Hak Kekayaan Intelektual & Deliverable',
+          body: 'Setelah pelunasan penuh biaya proyek yang disepakati, hak kepemilikan dan penggunaan hasil akhir situs web dialihkan sepenuhnya kepada klien. Dexs Digital tetap memegang kepemilikan utilitas internal dan hak menampilkan karya pada portofolio kecuali dibatasi perjanjian NDA tertulis.',
+        },
+        {
+          number: '04',
+          title: 'Studi Kasus & Pratinjau Konsep',
+          body: 'Studi kasus, visual ilustrasi, dan metrik contoh pada situs web ini ditampilkan untuk menunjukkan standar rekayasa, struktur kampanye, dan kualitas pengalaman pengguna kami.',
+        },
+        {
+          number: '05',
+          title: 'Batasan Tanggung Jawab',
+          body: 'Seluruh layanan strategi, pengembangan web, dan manajemen kampanye dijalankan secara profesional. Kebijakan platform iklan pihak ketiga, gangguan API eksternal, maupun hasil penjualan akhir dipengaruhi faktor pasar di luar kendali langsung kami.',
+        },
+      ],
+    },
+    system: {
+      notFoundTitle: 'Halaman tidak ditemukan.',
+      returnHome: 'Kembali ke Beranda',
+      errorCodeFallback: 'GALAT',
+      errorTitle: 'Terjadi kesalahan.',
+      errorNotFoundTitle: 'Halaman tidak ditemukan.',
+      errorDescription: 'Terjadi gangguan tak terduga saat memuat tampilan ini. Silakan coba lagi.',
+      tryAgain: 'Coba Lagi',
+    },
+  },
+}

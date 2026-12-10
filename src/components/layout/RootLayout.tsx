@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Outlet, ScrollRestoration, useLoaderData, useLocation } from 'react-router'
 import { SITE_SETTINGS } from '@/data/site'
 import { syncRobotsMeta } from '@/hooks/usePageMeta'
+import { localizeSiteSettings, useLanguage } from '@/i18n'
 import type { SiteSettings } from '@/types'
 import { Footer } from './Footer'
 import { Header } from './Header'
@@ -11,7 +12,9 @@ import { WhatsAppButton } from '@/components/ui/WhatsAppButton'
 import { CustomCursor } from '@/components/ui/CustomCursor'
 
 export function RootLayout() {
-  const settings = (useLoaderData() as SiteSettings | undefined) ?? SITE_SETTINGS
+  const rawSettings = (useLoaderData() as SiteSettings | undefined) ?? SITE_SETTINGS
+  const { lang } = useLanguage()
+  const settings = localizeSiteSettings(rawSettings, lang)
   const [menuOpen, setMenuOpen] = useState(false)
   const toggleButtonRef = useRef<HTMLButtonElement>(null)
   const { pathname } = useLocation()

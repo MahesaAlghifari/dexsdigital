@@ -14,10 +14,14 @@ import type {
 } from '@/types'
 import {
   normalizeAboutCapabilities,
+  normalizeAboutPhilosophy,
   normalizeAboutTeamMembers,
+  normalizeHomeAboutBanner,
   normalizeHomePillars,
+  normalizeServicesData,
+  normalizeSocialLinks,
+  normalizeWhatsappNumberValue,
   OFFICIAL_CONTACT_EMAIL,
-  OFFICIAL_WHATSAPP_NUMBER,
 } from '@/utils/contentNormalization'
 
 function asArray<T>(value: unknown, fallback: T[]): T[] {
@@ -58,10 +62,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
           !data.contact_email || data.contact_email.trim().toLowerCase() === 'hello@dexsdigital.com'
             ? OFFICIAL_CONTACT_EMAIL
             : data.contact_email,
-        whatsappNumber:
-          !data.whatsapp_number || data.whatsapp_number.trim() === '6281200000000'
-            ? OFFICIAL_WHATSAPP_NUMBER
-            : data.whatsapp_number,
+        whatsappNumber: normalizeWhatsappNumberValue(data.whatsapp_number),
         whatsappMessage: data.whatsapp_message ?? SITE_SETTINGS.whatsappMessage ?? '',
         responseTimeText: data.response_time_text || SITE_SETTINGS.responseTimeText,
         copyrightStartYear: data.copyright_start_year ?? SITE_SETTINGS.copyrightStartYear,
@@ -70,7 +71,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
         navLinks: asArray<NavItem>(data.nav_links, SITE_SETTINGS.navLinks),
         footerServices: asArray<NavItem>(data.footer_services, SITE_SETTINGS.footerServices),
         footerCompany: asArray<NavItem>(data.footer_company, SITE_SETTINGS.footerCompany),
-        socialLinks: asArray<SocialLink>(data.social_links, SITE_SETTINGS.socialLinks),
+        socialLinks: normalizeSocialLinks(asArray<SocialLink>(data.social_links, SITE_SETTINGS.socialLinks)),
         legalLinks: asArray<SocialLink>(data.legal_links, SITE_SETTINGS.legalLinks),
       }
     }
@@ -83,17 +84,20 @@ export async function getHomeData(): Promise<HomeData> {
   return {
     ...data,
     pillars: normalizeHomePillars(data.pillars, HOME_PILLARS_DEFAULT),
+    testimonials: [normalizeHomeAboutBanner(data.testimonials)],
   }
 }
 
 export async function getServicesOverview(): Promise<ServicesOverviewData> {
-  return getPageContent('services', SERVICES_OVERVIEW)
+  const data = await getPageContent('services', SERVICES_OVERVIEW)
+  return normalizeServicesData(data, SERVICES_OVERVIEW)
 }
 
 export async function getAboutData(): Promise<AboutData> {
   const data = await getPageContent('about', ABOUT_DATA)
   return {
     ...data,
+    philosophy: normalizeAboutPhilosophy(data.philosophy, ABOUT_DATA.philosophy),
     capabilities: normalizeAboutCapabilities(data.capabilities, ABOUT_DATA.capabilities),
     teamMembers: normalizeAboutTeamMembers(data.teamMembers, ABOUT_DATA.teamMembers ?? []),
   }

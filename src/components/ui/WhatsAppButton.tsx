@@ -1,3 +1,4 @@
+import { useLanguage } from '@/i18n'
 import { buildWhatsAppUrl } from '@/utils/whatsapp'
 
 export function WhatsAppButton({
@@ -9,6 +10,7 @@ export function WhatsAppButton({
   whatsappMessage?: string
   hidden?: boolean
 }) {
+  const { t } = useLanguage()
   const url = buildWhatsAppUrl(whatsappNumber, whatsappMessage)
   if (!url || hidden) return null
 
@@ -17,8 +19,8 @@ export function WhatsAppButton({
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Chat on WhatsApp"
-      title="Chat on WhatsApp"
+      aria-label={t.chrome.whatsAppButtonAria}
+      title={t.chrome.whatsAppButtonAria}
       className="inline-flex h-11 w-11 items-center justify-center rounded-none bg-[#25D366] text-white shadow-[4px_4px_0_0_#111827] transition duration-200 hover:-translate-y-0.5 hover:bg-[#1fb857] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366]"
     >
       <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

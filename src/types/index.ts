@@ -310,9 +310,19 @@ export interface ServicePlanItem {
   name: string
   cadence: string
   summary: string
+  price?: string
+  highlightBadge?: string
+  techBadge?: string
+  featuresHeading?: string
   features: string[]
   to: string
   featured?: boolean
+}
+
+export interface ServicePlanHighlight {
+  title: string
+  subtitle: string
+  icon?: string
 }
 
 export interface ServiceConnectedGrowthBlock {
@@ -329,6 +339,8 @@ export interface ServicesOverviewData {
   connectedGrowthByCategory?: Record<'web' | 'marketing', ServiceConnectedGrowthBlock>
   processByCategory?: Record<'web' | 'marketing', ServiceDeliveryStep[]>
   plansByCategory?: Record<'web' | 'marketing', ServicePlanItem[]>
+  planHighlightsByCategory?: Record<'web' | 'marketing', ServicePlanHighlight[]>
+  planDisclaimerByCategory?: Record<'web' | 'marketing', string>
   portfolioProof?: { eyebrow: string; title: string; ctaLabel: string }
   showcaseImageUrl?: string | null
   showcaseCaption?: string

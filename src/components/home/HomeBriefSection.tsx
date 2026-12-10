@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from 'react'
 import { HOME_BRIEF_DEFAULT } from '@/data/services'
 import { useSectionInView } from '@/hooks/useSectionInView'
+import { useLanguage } from '@/i18n'
 import { submitLead } from '@/services/leadsService'
 import type { HomeBriefSectionCopy } from '@/types'
 
@@ -8,6 +9,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export function HomeBriefSection({ copy }: { copy?: HomeBriefSectionCopy }) {
   const { ref, inView } = useSectionInView<HTMLElement>({ threshold: 0.1 })
+  const { t } = useLanguage()
   const c = copy?.heading ? copy : HOME_BRIEF_DEFAULT
   const [email, setEmail] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -21,7 +23,7 @@ export function HomeBriefSection({ copy }: { copy?: HomeBriefSectionCopy }) {
 
     const cleanEmail = email.trim()
     if (!cleanEmail || !EMAIL_RE.test(cleanEmail)) {
-      setErrorMsg('Please enter a valid email address to subscribe.')
+      setErrorMsg(t.home.briefErrorInvalid)
       return
     }
 
@@ -34,10 +36,10 @@ export function HomeBriefSection({ copy }: { copy?: HomeBriefSectionCopy }) {
         service: 'Digital Brief',
         details: 'Subscribed via Homepage Digital Brief form.',
       })
-      setSuccessMsg('You are subscribed to Digital Brief. Expect actionable notes in your inbox.')
+      setSuccessMsg(t.home.briefSuccess)
       setEmail('')
     } catch {
-      setErrorMsg('Unable to save your subscription right now. Please try again shortly.')
+      setErrorMsg(t.home.briefErrorFailed)
     } finally {
       setSubmitting(false)
     }
@@ -64,19 +66,19 @@ export function HomeBriefSection({ copy }: { copy?: HomeBriefSectionCopy }) {
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-block rounded-none bg-blue px-2.5 py-1 font-display text-[10px] font-bold tracking-[0.16em] text-white uppercase">
-                    ISSUE 01
+                    {t.home.briefIssueBadge}
                   </span>
                   <span className="font-display text-[10px] font-bold tracking-[0.14em] text-navy uppercase">
-                    DEXS MONOGRAPH
+                    {t.home.briefMonograph}
                   </span>
                 </div>
 
                 <p className="mt-4 font-display text-3xl leading-none font-extrabold tracking-[-0.03em] text-navy uppercase sm:text-4xl">
-                  THE BRIEF
+                  {t.home.briefCardTitle}
                 </p>
 
                 <span className="mt-2.5 inline-block rounded-none bg-navy px-2.5 py-1 font-display text-[10px] font-bold tracking-[0.14em] text-eyebrow-navy uppercase">
-                  DIGITAL GROWTH PLAYBOOK
+                  {t.home.briefPlaybookBadge}
                 </span>
 
                 <div className="mt-4 grid grid-cols-3 gap-2 border-y border-navy/15 py-2.5 sm:mt-5 sm:py-3">
@@ -85,21 +87,21 @@ export function HomeBriefSection({ copy }: { copy?: HomeBriefSectionCopy }) {
                     style={{ transitionDelay: inView ? '180ms' : '0ms' }}
                   >
                     <p className="font-display text-xs font-extrabold text-blue sm:text-sm">98</p>
-                    <p className="font-display text-[9px] font-bold tracking-[0.08em] text-slate uppercase">SCORE</p>
+                    <p className="font-display text-[9px] font-bold tracking-[0.08em] text-slate uppercase">{t.home.briefMetricScore}</p>
                   </div>
                   <div
                     className={`dexs-brief-metric ${inViewClass}`}
                     style={{ transitionDelay: inView ? '250ms' : '0ms' }}
                   >
                     <p className="font-display text-xs font-extrabold text-navy sm:text-sm">+3.4×</p>
-                    <p className="font-display text-[9px] font-bold tracking-[0.08em] text-slate uppercase">ROAS</p>
+                    <p className="font-display text-[9px] font-bold tracking-[0.08em] text-slate uppercase">{t.home.briefMetricRoas}</p>
                   </div>
                   <div
                     className={`dexs-brief-metric ${inViewClass}`}
                     style={{ transitionDelay: inView ? '320ms' : '0ms' }}
                   >
                     <p className="font-display text-xs font-extrabold text-navy sm:text-sm">&lt;0.8s</p>
-                    <p className="font-display text-[9px] font-bold tracking-[0.08em] text-slate uppercase">LCP</p>
+                    <p className="font-display text-[9px] font-bold tracking-[0.08em] text-slate uppercase">{t.home.briefMetricLcp}</p>
                   </div>
                 </div>
 
@@ -190,7 +192,7 @@ export function HomeBriefSection({ copy }: { copy?: HomeBriefSectionCopy }) {
 
             <form onSubmit={handleSubmit} noValidate className="pt-1">
               <label htmlFor="home-brief-email" className="sr-only">
-                Email address for Digital Brief
+                {t.home.briefEmailLabel}
               </label>
 
               <div className="flex flex-col gap-2.5 sm:flex-row sm:items-stretch">
@@ -214,7 +216,7 @@ export function HomeBriefSection({ copy }: { copy?: HomeBriefSectionCopy }) {
                   disabled={submitting}
                   className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-none bg-blue px-7 py-3 font-display text-xs font-bold tracking-[0.14em] text-white uppercase transition-colors hover:bg-navy disabled:opacity-60"
                 >
-                  {submitting ? 'SUBSCRIBING...' : c.buttonLabel}
+                  {submitting ? t.home.briefSubmitting : c.buttonLabel}
                 </button>
               </div>
 

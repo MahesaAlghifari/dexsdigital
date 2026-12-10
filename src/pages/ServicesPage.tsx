@@ -2,13 +2,18 @@ import { useEffect, useState } from 'react'
 import { Link, useLoaderData, useLocation } from 'react-router'
 import {
   SERVICES_CONNECTED_GROWTH_DEFAULT,
+  SERVICES_OVERVIEW,
+  SERVICES_PLAN_DISCLAIMER_DEFAULT,
+  SERVICES_PLAN_HIGHLIGHTS_DEFAULT,
   SERVICES_PLANS_DEFAULT,
   SERVICES_PORTFOLIO_PROOF_DEFAULT,
   SERVICES_PROCESS_DEFAULT,
 } from '@/data/services'
 import { useAutoIntroScroll } from '@/hooks/useAutoIntroScroll'
 import { usePageMeta } from '@/hooks/usePageMeta'
-import type { ServiceDeliveryStep, ServicesOverviewData } from '@/types'
+import { localizeServicesData, useLanguage } from '@/i18n'
+import type { ServiceDeliveryStep, ServicePlanHighlight, ServicesOverviewData } from '@/types'
+import { normalizeServicesData } from '@/utils/contentNormalization'
 import { MarqueeTicker } from '@/components/home/MarqueeTicker'
 import { ArrowIcon } from '@/components/ui/ArrowIcon'
 import { CtaSection } from '@/components/ui/CtaSection'
@@ -20,11 +25,13 @@ function ProcessMilestoneTrack({
   badgeText,
   summary,
   steps,
+  stepPrefix,
   accent,
 }: {
   badgeText: string
   summary: string
   steps: ServiceDeliveryStep[]
+  stepPrefix: string
   accent: 'blue' | 'violet'
 }) {
   const isBlue = accent === 'blue'
@@ -61,7 +68,7 @@ function ProcessMilestoneTrack({
                   {step.number}
                 </span>
                 <span className="font-mono text-[11px] font-bold tracking-[0.14em] text-slate uppercase">
-                  STEP {step.number}
+                  {stepPrefix} {step.number}
                 </span>
               </div>
 
@@ -88,12 +95,72 @@ function ProcessMilestoneTrack({
   )
 }
 
+function PlanHighlightIcon({ icon }: { icon?: string }) {
+  const props = {
+    className: 'h-4 w-4 text-white',
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: '2',
+    strokeLinecap: 'square' as const,
+    strokeLinejoin: 'miter' as const,
+    'aria-hidden': true as const,
+  }
+  if (icon === 'shield') {
+    return (
+      <svg {...props}>
+        <path d="M12 2 4 5v6c0 5.25 3.4 10 8 11 4.6-1 8-5.75 8-11V5l-8-3Z" />
+        <path d="m9 12 2 2 4-4" />
+      </svg>
+    )
+  }
+  if (icon === 'speed') {
+    return (
+      <svg {...props}>
+        <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" />
+      </svg>
+    )
+  }
+  if (icon === 'support') {
+    return (
+      <svg {...props}>
+        <path d="M4 13v-1a8 8 0 0 1 16 0v1" />
+        <rect x="2" y="13" width="4" height="6" />
+        <rect x="18" y="13" width="4" height="6" />
+        <path d="M18 19a4 4 0 0 1-4 4h-2" />
+      </svg>
+    )
+  }
+  return (
+    <svg {...props}>
+      <rect x="3" y="4" width="18" height="14" />
+      <path d="M8 21h8" />
+      <path d="M12 18v3" />
+    </svg>
+  )
+}
+
+function WordPressMark({ featured }: { featured?: boolean }) {
+  return (
+    <svg
+      className={`h-3.5 w-3.5 shrink-0 ${featured ? 'text-eyebrow-navy' : 'text-blue'}`}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-8.2 10c0-1.2.26-2.34.72-3.37l3.97 10.88A8.22 8.22 0 0 1 3.8 12Zm8.2 8.2c-.8 0-1.57-.12-2.3-.34l2.44-7.1 2.5 6.86c.02.04.04.08.06.11a8.18 8.18 0 0 1-2.7.47Zm1.13-12.04c.49-.03.93-.08.93-.08.44-.05.39-.7-.05-.67 0 0-1.32.1-2.17.1-.8 0-2.14-.1-2.14-.1-.44-.03-.49.64-.05.67 0 0 .41.05.85.08l1.27 3.47-1.78 5.34L6.97 8.16c.49-.03.93-.08.93-.08.44-.05.39-.7-.05-.67 0 0-1.32.1-2.17.1-.15 0-.33 0-.52-.01A8.19 8.19 0 0 1 12 3.8c2.14 0 4.08.82 5.54 2.16h-.04c-.8 0-1.37.7-1.37 1.45 0 .67.39 1.24.8 1.91.31.54.67 1.24.67 2.25 0 .7-.27 1.51-.62 2.64l-.82 2.74-2.97-8.84-.06.05Zm4.17 10.57 2.38-6.89c.45-1.12.6-2.01.6-2.81 0-.29-.02-.56-.05-.8.53.97.83 2.09.83 3.27a8.2 8.2 0 0 1-3.76 7.23Z" />
+    </svg>
+  )
+}
+
 export default function ServicesPage() {
-  usePageMeta('Services | Dexs Digital')
+  const { lang, t } = useLanguage()
+  usePageMeta(t.meta.services.title, t.meta.services.description)
   useAutoIntroScroll('services-mvp')
-  const { services: data } = useLoaderData() as {
+  const { services: rawServices } = useLoaderData() as {
     services: ServicesOverviewData
   }
+  const data = localizeServicesData(normalizeServicesData(rawServices, SERVICES_OVERVIEW), lang)
   const location = useLocation()
   const [activeCategory, setActiveCategory] = useState<'web' | 'marketing'>(() =>
     location.hash === '#performance-marketing' ? 'marketing' : 'web',
@@ -133,6 +200,10 @@ export default function ServicesPage() {
   const steps = rawSteps && rawSteps.length > 0 ? rawSteps : SERVICES_PROCESS_DEFAULT[activeCategory]
   const rawPlans = data.plansByCategory?.[activeCategory]
   const activePlans = rawPlans && rawPlans.length > 0 ? rawPlans : SERVICES_PLANS_DEFAULT[activeCategory]
+  const activePlanHighlights: ServicePlanHighlight[] =
+    data.planHighlightsByCategory?.[activeCategory] ?? SERVICES_PLAN_HIGHLIGHTS_DEFAULT[activeCategory]
+  const activePlanDisclaimer =
+    data.planDisclaimerByCategory?.[activeCategory] ?? SERVICES_PLAN_DISCLAIMER_DEFAULT[activeCategory]
   const portfolioProof = data.portfolioProof?.title ? data.portfolioProof : SERVICES_PORTFOLIO_PROOF_DEFAULT
 
   function selectCategory(next: 'web' | 'marketing') {
@@ -161,14 +232,14 @@ export default function ServicesPage() {
         id="services-mvp"
         className="scroll-mt-20 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col"
       >
-        <MarqueeTicker leadText="BUILT FOR GROWTH" accentText="OUR SERVICES" />
+        <MarqueeTicker leadText={t.services.marqueeLead} accentText={t.services.marqueeAccent} />
 
         <div className="bg-white pt-12 pb-16 lg:flex lg:flex-1 lg:flex-col lg:justify-center lg:py-16">
           <div className="shell">
         <div
           className="mb-12 flex flex-wrap items-center justify-center gap-3"
           role="tablist"
-          aria-label="Filter service category"
+          aria-label={t.services.filterTabAria}
         >
           <button
             type="button"
@@ -181,7 +252,7 @@ export default function ServicesPage() {
                 : 'bg-white text-navy hover:border-blue hover:bg-blue hover:text-white'
             }`}
           >
-            Web Development
+            {t.services.tabWeb}
           </button>
           <button
             type="button"
@@ -194,7 +265,7 @@ export default function ServicesPage() {
                 : 'bg-white text-navy hover:border-blue hover:bg-blue hover:text-white'
             }`}
           >
-            Performance Marketing
+            {t.services.tabMarketing}
           </button>
         </div>
 
@@ -216,7 +287,7 @@ export default function ServicesPage() {
 
             <div className="rounded-none border-l-4 border-blue bg-ice p-6 sm:p-8 lg:col-span-6">
               <p className="mb-4 font-display text-xs font-bold tracking-[0.14em] text-navy uppercase">
-                CORE CAPABILITIES INCLUDED
+                {t.services.coreCapabilities}
               </p>
               <div className="space-y-3">
                 {activeOffering.features.map((feat) => (
@@ -269,19 +340,20 @@ export default function ServicesPage() {
       <section className="bg-white py-14 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col lg:justify-center lg:py-16">
         <div className="shell">
           <SectionTitle
-            eyebrow="HOW WE DELIVER"
-            title="Clear milestones from strategy to launch."
-            text="Structured milestones from discovery and build through measurable launch."
+            eyebrow={t.services.howWeDeliverEyebrow}
+            title={t.services.howWeDeliverTitle}
+            text={t.services.howWeDeliverText}
           />
 
           <div className="mt-14">
             <ProcessMilestoneTrack
-              badgeText={activeCategory === 'web' ? 'Web Development Process' : 'Performance Marketing Process'}
+              badgeText={activeCategory === 'web' ? t.services.processBadgeWeb : t.services.processBadgeMarketing}
               summary={
                 activeCategory === 'web'
-                  ? 'From discovery to live launch and team handover.'
-                  : 'Transparent, measurable, and result-oriented creative & ad execution.'
+                  ? t.services.processSummaryWeb
+                  : t.services.processSummaryMarketing
               }
+              stepPrefix={t.services.stepPrefix}
               steps={steps}
               accent={activeCategory === 'web' ? 'blue' : 'violet'}
             />
@@ -300,7 +372,7 @@ export default function ServicesPage() {
               to="/work"
               className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-none bg-blue px-7 py-3.5 font-display text-xs font-bold tracking-[0.14em] text-white uppercase transition-colors hover:bg-white hover:text-navy"
             >
-              {portfolioProof.ctaLabel || 'VIEW PROJECT'} <ArrowIcon />
+              {portfolioProof.ctaLabel || t.services.viewProjectDefault} <ArrowIcon />
             </Link>
           </div>
         </div>
@@ -309,53 +381,130 @@ export default function ServicesPage() {
       <section className="border-t border-line bg-ice py-14 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col lg:justify-center lg:py-16">
         <div className="shell">
           <SectionTitle
-            eyebrow="COLLABORATION TIERS"
+            eyebrow={t.services.tiersEyebrow}
             title={
               activeCategory === 'web'
-                ? 'Web development engagement plans.'
-                : 'Starter, Growth, and Scale plans.'
+                ? t.services.tiersTitleWeb
+                : t.services.tiersTitleMarketing
             }
-            text="Packages are customizable based on your budget requirements."
+            text={
+              activeCategory === 'web'
+                ? t.services.tiersTextWeb
+                : t.services.tiersTextMarketing
+            }
           />
 
-          <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3">
+          {activePlanHighlights.length > 0 && (
+            <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {activePlanHighlights.map((item) => (
+                <div
+                  key={item.title}
+                  className="flex items-start gap-3.5 rounded-none border-2 border-navy bg-white p-4 shadow-[4px_4px_0_0_#111827]"
+                >
+                  <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-none bg-blue">
+                    <PlanHighlightIcon icon={item.icon} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-display text-sm font-extrabold text-navy uppercase">{item.title}</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-slate">{item.subtitle}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-stretch">
             {activePlans.map((plan) => (
               <div
                 key={`${activeCategory}-${plan.name}`}
-                className={`flex flex-col justify-between rounded-none p-8 sm:p-9 ${
+                className={`relative flex flex-col justify-between rounded-none p-7 sm:p-8 ${
                   plan.featured
                     ? 'surface-dark border-2 border-blue bg-navy text-white shadow-[6px_6px_0_0_#245bdb] sm:shadow-[10px_10px_0_0_#245bdb]'
                     : 'border-2 border-navy bg-white text-navy'
                 }`}
               >
                 <div>
-                  <span
-                    className={`inline-flex rounded-none px-3 py-1 font-display text-[11px] font-bold tracking-[0.1em] uppercase ${
-                      plan.featured ? 'bg-blue text-white' : 'bg-navy text-white'
-                    }`}
-                  >
-                    {plan.cadence}
-                  </span>
-                  <h3 className="mt-5 font-display text-2xl font-bold">{plan.name}</h3>
-                  <p className={`mt-3 text-sm leading-relaxed ${plan.featured ? 'text-white/80' : 'text-slate'}`}>
+                  {plan.highlightBadge && (
+                    <div className="mb-4">
+                      <span className="inline-flex rounded-none bg-blue px-3 py-1 font-display text-[11px] font-extrabold tracking-[0.14em] text-white uppercase">
+                        {plan.highlightBadge}
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span
+                      className={`inline-flex rounded-none px-3 py-1 font-display text-[11px] font-bold tracking-[0.1em] uppercase ${
+                        plan.featured
+                          ? plan.highlightBadge
+                            ? 'border border-white/25 bg-white/10 text-eyebrow-light'
+                            : 'bg-blue text-white'
+                          : 'bg-navy text-white'
+                      }`}
+                    >
+                      {plan.cadence}
+                    </span>
+
+                    {plan.techBadge && (
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-none border px-2.5 py-1 text-[11px] font-semibold ${
+                          plan.featured
+                            ? 'border-white/20 bg-white/10 text-white/95'
+                            : 'border-line bg-ice text-navy'
+                        }`}
+                      >
+                        <WordPressMark featured={plan.featured} />
+                        <span>{plan.techBadge}</span>
+                      </span>
+                    )}
+                  </div>
+
+                  <h3 className="mt-5 font-display text-2xl font-extrabold tracking-[-0.02em] uppercase">
+                    {plan.name}
+                  </h3>
+                  <p className={`mt-2 text-sm leading-relaxed ${plan.featured ? 'text-white/80' : 'text-slate'}`}>
                     {plan.summary}
                   </p>
 
-                  <ul className="mt-7 space-y-3 border-t border-current/15 pt-6">
-                    {plan.features.map((feat) => (
-                      <li key={feat} className="flex items-start gap-3 text-sm">
-                        <span
-                          aria-hidden="true"
-                          className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-none text-[11px] font-bold ${
-                            plan.featured ? 'bg-blue text-white' : 'bg-navy text-white'
-                          }`}
-                        >
-                          ✓
-                        </span>
-                        <span className={plan.featured ? 'text-white/90' : 'text-navy'}>{feat}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  {plan.price && (
+                    <div className="mt-5 border-y border-current/15 py-4">
+                      <p
+                        className={`font-display text-3xl font-extrabold tracking-[-0.03em] tabular-nums sm:text-[34px] ${
+                          plan.featured ? 'text-white' : 'text-blue'
+                        }`}
+                      >
+                        {plan.price}
+                      </p>
+                    </div>
+                  )}
+
+                  <div className={plan.price ? 'mt-5' : 'mt-7 border-t border-current/15 pt-6'}>
+                    {plan.featuresHeading && (
+                      <p
+                        className={`mb-3 font-display text-[11px] font-extrabold tracking-[0.16em] uppercase ${
+                          plan.featured ? 'text-eyebrow-navy' : 'text-blue'
+                        }`}
+                      >
+                        {plan.featuresHeading}
+                      </p>
+                    )}
+
+                    <ul className="space-y-2.5">
+                      {plan.features.map((feat) => (
+                        <li key={feat} className="flex items-start gap-2.5 text-sm leading-snug">
+                          <span
+                            aria-hidden="true"
+                            className={`mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-none text-[10px] font-bold ${
+                              plan.featured ? 'bg-blue text-white' : 'bg-navy text-white'
+                            }`}
+                          >
+                            ✓
+                          </span>
+                          <span className={plan.featured ? 'text-white/90' : 'text-navy'}>{feat}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
 
                 <div className="mt-8 pt-2">
@@ -367,12 +516,18 @@ export default function ServicesPage() {
                         : 'border-2 border-navy bg-white text-navy hover:bg-navy hover:text-white'
                     }`}
                   >
-                    Choose Plan <ArrowIcon />
+                    {t.services.choosePlan} <ArrowIcon />
                   </Link>
                 </div>
               </div>
             ))}
           </div>
+
+          {activePlanDisclaimer && (
+            <div className="mt-8 rounded-none border-2 border-navy bg-white px-5 py-4 text-center shadow-[4px_4px_0_0_#111827]">
+              <p className="text-xs font-semibold tracking-[0.02em] text-navy sm:text-sm">{activePlanDisclaimer}</p>
+            </div>
+          )}
         </div>
       </section>
 

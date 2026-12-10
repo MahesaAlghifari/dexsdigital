@@ -2,14 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import { useLoaderData, useNavigation, useSearchParams } from 'react-router'
 import { useAutoIntroScroll } from '@/hooks/useAutoIntroScroll'
 import { usePageMeta } from '@/hooks/usePageMeta'
+import { useLanguage } from '@/i18n'
 import type { InsightArticle } from '@/types'
-import { MarqueeTicker } from '@/components/home/MarqueeTicker'
 import { InsightArticleCard } from '@/components/insights/InsightArticleCard'
 import { CtaSection } from '@/components/ui/CtaSection'
 import { SubpageHero } from '@/components/ui/SubpageHero'
 
 export default function InsightsPage() {
-  usePageMeta('Insights | Dexs Digital')
+  const { t } = useLanguage()
+  usePageMeta(t.meta.insights.title, t.meta.insights.description)
   useAutoIntroScroll('insights-mvp')
   const articles = useLoaderData() as InsightArticle[]
   const [searchParams, setSearchParams] = useSearchParams()
@@ -50,9 +51,9 @@ export default function InsightsPage() {
     <>
       <SubpageHero
         pattern="insights"
-        eyebrow="INSIGHTS"
-        title="Perspectives on digital growth."
-        text="Clear thinking on websites, advertising, conversion, and the systems that connect them."
+        eyebrow={t.insights.heroEyebrow}
+        title={t.insights.heroTitle}
+        text={t.insights.heroText}
         showBottomNotch={false}
       />
 
@@ -61,11 +62,9 @@ export default function InsightsPage() {
         ref={resultsRef}
         className="scroll-mt-20 lg:flex lg:min-h-[calc(100svh-80px)] lg:flex-col"
       >
-        <MarqueeTicker leadText="IDEAS & PLAYBOOKS" accentText="OUR INSIGHTS" />
-
-        <div className="bg-white pt-10 pb-16 lg:flex lg:flex-1 lg:flex-col lg:justify-center lg:py-16">
+        <div className="bg-white pt-12 pb-16 sm:pt-14 lg:flex lg:flex-1 lg:flex-col lg:justify-center lg:py-20">
           <div className="shell">
-          <div className="mb-12 flex flex-wrap justify-center gap-2.5" role="group" aria-label="Filter insights by category">
+          <div className="mb-12 flex flex-wrap justify-center gap-2.5" role="group" aria-label={t.insights.filterAria}>
             {categories.map((category) => {
               const isActive = category === activeCategory
               return (
@@ -80,7 +79,7 @@ export default function InsightsPage() {
                       : 'bg-white text-navy hover:border-blue hover:bg-blue hover:text-white'
                   }`}
                 >
-                  {category}
+                  {category === 'All' ? t.insights.allCategory : category}
                 </button>
               )
             })}
@@ -88,13 +87,13 @@ export default function InsightsPage() {
 
           {filtered.length === 0 ? (
             <div className="rounded-none border-2 border-navy bg-ice p-10 text-center">
-              <p className="text-sm text-slate">No insights found in this category.</p>
+              <p className="text-sm text-slate">{t.insights.emptyText}</p>
               <button
                 type="button"
                 onClick={() => selectCategory('All')}
                 className="mt-5 inline-flex min-h-11 items-center rounded-none bg-blue px-6 font-display text-xs font-bold tracking-[0.14em] text-white uppercase transition-colors hover:bg-navy"
               >
-                Show all articles
+                {t.insights.showAllArticles}
               </button>
             </div>
           ) : (
@@ -108,7 +107,7 @@ export default function InsightsPage() {
         </div>
       </section>
 
-      <CtaSection title="Better questions lead to better growth." />
+      <CtaSection title={t.insights.ctaTitle} />
     </>
   )
 }

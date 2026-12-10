@@ -1,6 +1,7 @@
 import { Link, useLoaderData } from 'react-router'
 import { useCopyFeedback } from '@/hooks/useCopyFeedback'
 import { usePageMeta } from '@/hooks/usePageMeta'
+import { localizeInsightDetail, localizeReadTimeLabel, useLanguage } from '@/i18n'
 import type { InsightDetail } from '@/types'
 import { getAuthorInitials, resolveReadTime } from '@/utils/insightMeta'
 import { resolveMediaUrl } from '@/utils/mediaUrl'
@@ -12,9 +13,11 @@ import { SectionTitle } from '@/components/ui/SectionTitle'
 import NotFoundPage from './NotFoundPage'
 
 export default function InsightDetailPage() {
-  const article = useLoaderData() as InsightDetail | null
+  const rawArticle = useLoaderData() as InsightDetail | null
+  const { lang, t } = useLanguage()
+  const article = rawArticle ? localizeInsightDetail(rawArticle, lang) : null
   usePageMeta(
-    article ? `${article.title} | Dexs Digital` : 'Page Not Found | Dexs Digital',
+    article ? `${article.title} | Dexs Digital` : t.meta.notFound.title,
     article?.excerpt,
     { ogImage: article?.coverImageUrl ? resolveMediaUrl(article.coverImageUrl) : undefined },
   )
@@ -26,10 +29,13 @@ export default function InsightDetailPage() {
 
   const authorName = article.authorName || 'Dexs Editorial Team'
   const authorRole = article.authorRole || 'Strategy & Growth Team'
-  const readTime = resolveReadTime(article.readTime, article.bodyBlocks, article.excerpt)
+  const readTime = localizeReadTimeLabel(
+    resolveReadTime(article.readTime, article.bodyBlocks, article.excerpt),
+    lang,
+  )
   const headingBlocks = article.bodyBlocks.filter((block) => block.type === 'heading')
   const shareUrl = typeof window !== 'undefined' ? window.location.href : ''
-  const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(`${article.title}${shareUrl ? ` — ${shareUrl}` : ''}`)}`
+  const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(`${t.insights.shareWhatsappPrefix} "${article.title}"${shareUrl ? ` — ${shareUrl}` : ''}`)}`
 
   return (
     <>
@@ -50,7 +56,7 @@ export default function InsightDetailPage() {
             to="/insights"
             className="inline-flex min-h-10 items-center gap-2 rounded-none bg-white/10 px-4 text-xs font-semibold text-white/90 transition hover:bg-white/18"
           >
-            ← All Insights
+            ← {t.insights.backToInsights}
           </Link>
 
           <div className="mt-6 flex flex-wrap items-center gap-2.5">
@@ -87,7 +93,7 @@ export default function InsightDetailPage() {
                 onClick={() => void copy(shareUrl)}
                 className="inline-flex min-h-10 items-center rounded-none bg-white/15 px-4 text-xs font-semibold text-white transition hover:bg-white/25"
               >
-                {copied ? 'Link Copied' : 'Copy Link'}
+                {copied ? t.insights.linkCopied : t.insights.copyLink}
               </button>
               <a
                 href={whatsappShareUrl}
@@ -95,10 +101,10 @@ export default function InsightDetailPage() {
                 rel="noopener noreferrer"
                 className="inline-flex min-h-10 items-center gap-2 rounded-none bg-[#25D366] px-4 text-xs font-semibold text-white transition hover:bg-[#1fb857]"
               >
-                Share WhatsApp
+                {t.insights.shareWhatsapp}
               </a>
               <span className="sr-only" aria-live="polite">
-                {copied ? 'Article link copied to clipboard.' : ''}
+                {copied ? t.insights.linkCopiedAria : ''}
               </span>
             </div>
           </div>
@@ -121,7 +127,9 @@ export default function InsightDetailPage() {
       <section className="shell max-w-[820px] py-14 sm:py-20">
         {headingBlocks.length >= 2 && (
           <nav aria-label="In this article" className="mb-12 rounded-none bg-ice p-4 sm:p-5">
-            <span className="block text-[11px] font-semibold tracking-[0.14em] text-blue uppercase">IN THIS ARTICLE</span>
+            <span className="block text-[11px] font-semibold tracking-[0.14em] text-blue uppercase">
+              {t.insights.inThisArticle}
+            </span>
             <div className="mt-3 flex flex-wrap gap-2">
               {headingBlocks.map((block) => (
                 <a
@@ -180,16 +188,16 @@ export default function InsightDetailPage() {
               {getAuthorInitials(authorName)}
             </span>
             <div>
-              <h3 className="font-display text-lg font-bold text-navy">Written by {authorName}</h3>
+              <h3 className="font-display text-lg font-bold text-navy">
+                {t.insights.writtenByPrefix} {authorName}
+              </h3>
               <p className="text-xs font-semibold text-blue">{authorRole}</p>
-              <p className="mt-2 max-w-md text-sm leading-relaxed text-slate">
-                Practical perspectives on web engineering, user experience, and performance marketing built for real outcomes.
-              </p>
+              <p className="mt-2 max-w-md text-sm leading-relaxed text-slate">{t.insights.authorBio}</p>
             </div>
           </div>
 
           <Button to="/contact" className="shrink-0">
-            Discuss This Topic <ArrowIcon />
+            {t.insights.discussTopic} <ArrowIcon />
           </Button>
         </div>
       </section>
@@ -197,7 +205,7 @@ export default function InsightDetailPage() {
       {article.related.length > 0 && (
         <section className="bg-ice/60 py-16 lg:py-24">
           <div className="shell">
-            <SectionTitle eyebrow="KEEP READING" title="Related perspectives." />
+            <SectionTitle eyebrow={t.insights.keepReading} title={t.insights.relatedTitle} />
             <div className="mt-12 grid grid-cols-1 gap-7 md:grid-cols-2 lg:gap-8">
               {article.related.map((item, i) => (
                 <InsightArticleCard key={item.slug} article={item} index={i} headingTag="h3" />

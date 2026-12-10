@@ -457,14 +457,14 @@ export default function AdminSettingsPage() {
                 <input
                   id="set-whatsapp-number"
                   type="tel"
-                  placeholder="6285117625951"
+                  placeholder="6285117625851"
                   value={form.whatsappNumber ?? ''}
                   onChange={(e) => setForm((p) => ({ ...p, whatsappNumber: e.target.value }))}
                   onBlur={() => setForm((p) => ({ ...p, whatsappNumber: normalizeWhatsAppNumber(p.whatsappNumber) }))}
                   className={ADMIN_INPUT_CLASS}
                 />
                 <span className="text-[11px] text-slate">
-                  Use country code without +, e.g. 6285117625951. Leave blank to hide WhatsApp buttons.
+                  Use country code without +, e.g. 6285117625851. Leave blank to hide WhatsApp buttons.
                 </span>
               </div>
 

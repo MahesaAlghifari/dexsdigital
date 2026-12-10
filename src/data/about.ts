@@ -2,6 +2,7 @@ import type { AboutData, AboutTeamMember } from '@/types'
 
 export const ABOUT_TEAM_DEFAULT: AboutTeamMember[] = [
   { name: 'AFRIZAR KUMAR', role: 'Founder & CEO Dexs Digital', imageUrl: '/media/team/afrizar-kumar.webp' },
+  { name: 'WAHYU HANDOKO', role: 'Chief Finance Officer Dexs', imageUrl: '/media/team/wahyu-handoko.webp' },
   { name: 'MAHESA ALGHIFARI', role: 'Web Developer & Designer', imageUrl: '/media/team/mahesa-alghifari.webp' },
   { name: 'FALVA FIDELLILAH', role: 'Digital Marketing Strategist', imageUrl: '/media/team/falva-fidellilah.webp' },
   { name: 'ADITYA MAULANA', role: 'Content Writer', imageUrl: '/media/team/aditya-maulana.webp' },
@@ -25,23 +26,26 @@ export const ABOUT_DATA: AboutData = {
     text: 'Without strategy, advertising grows expensive and inefficient. We unite strategy, tailored creative, and performance marketing into one integrated system to increase leads & sales, reduce ad costs, and strengthen positioning.',
   },
   philosophy: {
-    eyebrow: 'WHY CHOOSE DEXS',
-    title: 'Transparent, measurable, and result-oriented.',
+    eyebrow: 'OUR PHILOSOPHY',
+    title: 'Professional, High Integrity, and Best-in-Class Service.',
     items: [
       {
         number: '01',
-        title: 'Results-oriented focus beyond vanity traffic.',
-        description: 'Prioritizing qualified leads, stronger closing rates, lower CPL, and real revenue.',
+        title: 'Professional Execution',
+        description:
+          'Specialist teams executing strategy, web engineering, creative content, and performance ads to rigorous studio standards.',
       },
       {
         number: '02',
-        title: 'Data-driven strategy & tailored creative.',
-        description: 'Market insights paired with audience-specific ads, short-form video, and conversion copy.',
+        title: 'Integrity & Transparency',
+        description:
+          'Honest metrics, open real-time reporting, and disciplined budget accountability built on mutual trust.',
       },
       {
         number: '03',
-        title: 'Specialist execution & transparent reporting.',
-        description: 'Real-time visibility across Meta Business Suite, Google Analytics, and clear KPI reviews.',
+        title: 'Best-in-Class Service',
+        description:
+          'Responsive communication, tailored digital solutions, and dedicated long-term partner support.',
       },
     ],
   },

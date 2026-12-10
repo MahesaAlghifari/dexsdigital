@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useLanguage } from '@/i18n'
 import type { ProjectGalleryImage } from '@/types'
 import { resolveMediaUrl } from '@/utils/mediaUrl'
 import { ProjectMockupFrame } from './ProjectMockupFrame'
@@ -12,6 +13,7 @@ export function ProjectGallery({
   projectName: string
   isMarketing: boolean
 }) {
+  const { t } = useLanguage()
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
   const triggerRefs = useRef<Array<HTMLButtonElement | null>>([])
   const closeBtnRef = useRef<HTMLButtonElement>(null)
@@ -142,7 +144,7 @@ export function ProjectGallery({
               aria-label="Close image preview"
               className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-none bg-white px-5 text-xs font-semibold text-navy transition hover:bg-soft"
             >
-              Close
+              {t.caseStudy.lightboxClose}
             </button>
           </div>
 
@@ -169,18 +171,18 @@ export function ProjectGallery({
                 <button
                   type="button"
                   onClick={() => setActiveIndex((prev) => (prev === null ? 0 : (prev - 1 + images.length) % images.length))}
-                  aria-label="Previous image"
+                  aria-label={t.caseStudy.lightboxPrev}
                   className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-none border border-white/40 bg-white/10 px-5 text-xs font-semibold text-white transition hover:bg-white hover:text-navy"
                 >
-                  ← Prev
+                  ← {t.caseStudy.lightboxPrev}
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveIndex((prev) => (prev === null ? 0 : (prev + 1) % images.length))}
-                  aria-label="Next image"
+                  aria-label={t.caseStudy.lightboxNext}
                   className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-none border border-white/40 bg-white/10 px-5 text-xs font-semibold text-white transition hover:bg-white hover:text-navy"
                 >
-                  Next →
+                  {t.caseStudy.lightboxNext} →
                 </button>
               </div>
             )}

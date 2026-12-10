@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
+import { useLanguage } from '@/i18n'
 
 const SQUARE_SIZE = 40
 const PERIMETER = SQUARE_SIZE * 4
 
 export function ScrollToTopButton({ hidden = false, stacked = false }: { hidden?: boolean; stacked?: boolean }) {
   const prefersReduced = usePrefersReducedMotion()
+  const { t } = useLanguage()
   const [visible, setVisible] = useState(false)
   const [progress, setProgress] = useState(0)
 
@@ -40,7 +42,7 @@ export function ScrollToTopButton({ hidden = false, stacked = false }: { hidden?
   return (
     <button
       type="button"
-      aria-label="Scroll to top"
+      aria-label={t.chrome.scrollToTopAria}
       aria-hidden={!isShown}
       tabIndex={isShown ? 0 : -1}
       onClick={() => window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' })}

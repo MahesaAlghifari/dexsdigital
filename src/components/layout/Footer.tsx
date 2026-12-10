@@ -1,6 +1,8 @@
 import { Link } from 'react-router'
 import { SITE_SETTINGS } from '@/data/site'
+import { useLanguage } from '@/i18n'
 import type { SiteSettings } from '@/types'
+import { normalizeSocialLinks } from '@/utils/contentNormalization'
 import { buildWhatsAppUrl, formatWhatsAppDisplay } from '@/utils/whatsapp'
 
 function SocialIcon({ label }: { label: string }) {
@@ -33,7 +35,15 @@ function SocialIcon({ label }: { label: string }) {
     )
   }
 
-  if (key.includes('facebook')) {
+  if (key.includes('threads')) {
+    return (
+      <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M15.93 11.27a5.4 5.4 0 0 0-.25-.12c-.15-2.73-1.64-4.3-4.14-4.32h-.04c-1.5 0-2.74.64-3.51 1.8l1.62 1.11c.68-1.02 1.73-.94 1.89-.93 1.07.01 1.82.34 2.26.96.32.45.53 1.05.63 1.79a7.77 7.77 0 0 0-2.06-.21c-2.6.15-4.27 1.66-4.16 3.77.06 1.08.6 2 1.52 2.61.78.52 1.78.77 2.83.71 1.38-.07 2.46-.6 3.22-1.56.58-.73.94-1.67 1.11-2.86.67.4 1.17.93 1.44 1.57.47 1.09.5 2.88-.97 4.35-1.29 1.29-2.83 1.85-5.17 1.87-2.6-.02-4.56-.85-5.84-2.48-1.2-1.52-1.82-3.71-1.84-6.51.02-2.8.64-4.99 1.84-6.51C7.42 4.86 9.38 4.03 11.98 4c2.62.02 4.61.85 5.91 2.48.64.8 1.12 1.79 1.44 2.95l1.89-.5c-.38-1.43-.98-2.66-1.8-3.69C17.75 3.16 15.27 2.08 12.01 2.06h-.03C8.73 2.08 6.27 3.16 4.61 5.26 3.14 7.12 2.38 9.7 2.36 12.95v.01c.02 3.25.78 5.83 2.25 7.69 1.66 2.1 4.12 3.18 7.37 3.2h.02c2.85-.02 4.87-.77 6.55-2.45 2.17-2.16 2.1-4.88 1.39-6.53-.51-1.18-1.48-2.15-2.81-2.8-.38-.31-.78-.58-1.2-.8Zm-3.68 4.9c-1.15.07-2.34-.45-2.4-1.56-.05-.83.59-1.75 2.51-1.86.22-.01.43-.02.64-.02.69 0 1.33.07 1.92.2-.22 2.74-1.5 3.18-2.67 3.24Z" />
+      </svg>
+    )
+  }
+
+  if (key.includes('facebook') || key === 'fb') {
     return (
       <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.87.24-1.46 1.49-1.46H16.5V4.45c-.26-.04-1.17-.11-2.22-.11-2.2 0-3.7 1.34-3.7 3.8v2.36H8v3h2.58V21h2.92Z" />
@@ -66,34 +76,9 @@ function SocialIcon({ label }: { label: string }) {
   )
 }
 
-function MailIcon() {
-  return (
-    <svg
-      className="h-5 w-5"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="square"
-      strokeLinejoin="miter"
-      aria-hidden="true"
-    >
-      <rect x="2" y="4" width="20" height="16" />
-      <path d="m2 6 10 7 10-7" />
-    </svg>
-  )
-}
-
-function WhatsAppSquareIcon() {
-  return (
-    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.49 0 .14 5.34.14 11.91c0 2.1.55 4.15 1.6 5.96L0 24l6.3-1.65a11.88 11.88 0 0 0 5.75 1.47h.01c6.57 0 11.92-5.34 11.92-11.91 0-3.18-1.24-6.17-3.46-8.43Zm-8.46 18.32h-.01a9.88 9.88 0 0 1-5.04-1.38l-.36-.22-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.25c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.9 6.99c0 5.45-4.44 9.89-9.89 9.89Zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.76-1.66-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.08-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.21 5.08 4.5.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35Z" />
-    </svg>
-  )
-}
-
 export function Footer({ settings, inert = false }: { settings: SiteSettings; inert?: boolean }) {
-  const activeSocial = settings.socialLinks.filter((item) => item.href)
+  const { t } = useLanguage()
+  const socialLinks = normalizeSocialLinks(settings.socialLinks)
   const activeLegal = settings.legalLinks.filter((item) => item.href)
   const whatsappUrl = buildWhatsAppUrl(settings.whatsappNumber, settings.whatsappMessage)
   const whatsappLabel = formatWhatsAppDisplay(settings.whatsappNumber) || settings.whatsappNumber
@@ -136,7 +121,7 @@ export function Footer({ settings, inert = false }: { settings: SiteSettings; in
             {/* Col 2: About DEXS */}
             <div className="flex flex-col items-start">
               <h2 className="font-display text-base font-extrabold tracking-[-0.01em] text-white uppercase sm:text-lg">
-                ABOUT DEXS
+                {t.chrome.footerAboutHeading}
               </h2>
               <p className="mt-3 max-w-[260px] text-sm leading-relaxed text-white/80">
                 {settings.tagline}
@@ -146,7 +131,7 @@ export function Footer({ settings, inert = false }: { settings: SiteSettings; in
             {/* Col 3: Studio Office Address */}
             <div className="flex flex-col items-start">
               <h2 className="font-display text-base font-extrabold tracking-[-0.01em] text-white uppercase sm:text-lg">
-                STUDIO OFFICE
+                {t.chrome.footerOfficeHeading}
               </h2>
               <address className="mt-3 text-sm leading-relaxed text-white/80 not-italic">
                 {addressLines.map((line) => (
@@ -157,60 +142,55 @@ export function Footer({ settings, inert = false }: { settings: SiteSettings; in
               </address>
             </div>
 
-            {/* Col 4: Direct Contact + Social Icon Row */}
+            {/* Col 4: Contact + Social Icon Row */}
             <div className="flex flex-col items-start">
-              <a
-                href={`mailto:${settings.contactEmail}`}
-                className="inline-flex min-h-9 items-center rounded-none text-sm font-medium text-white/95 transition-colors hover:text-eyebrow-navy"
-              >
-                {settings.contactEmail}
-              </a>
-              {whatsappUrl && (
+              <h2 className="font-display text-base font-extrabold tracking-[-0.01em] text-white uppercase sm:text-lg">
+                {t.chrome.footerContactHeading}
+              </h2>
+              <div className="mt-3 flex flex-col items-start">
                 <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href={`mailto:${settings.contactEmail}`}
                   className="inline-flex min-h-9 items-center rounded-none text-sm font-medium text-white/95 transition-colors hover:text-eyebrow-navy"
                 >
-                  {whatsappLabel}
+                  {settings.contactEmail}
                 </a>
-              )}
+                {whatsappUrl && (
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-9 items-center rounded-none text-sm font-medium text-white/95 transition-colors hover:text-eyebrow-navy"
+                  >
+                    {whatsappLabel}
+                  </a>
+                )}
+              </div>
 
-              <div className="mt-6 flex flex-wrap items-center gap-3">
-                {activeSocial.length > 0 ? (
-                  activeSocial.map((item) => (
+              <div className="mt-5 flex flex-wrap items-center gap-2.5">
+                {socialLinks.map((item) =>
+                  /^https?:\/\//i.test(item.href) ? (
                     <a
                       key={`${item.label}-${item.href}`}
                       href={item.href}
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={item.label}
+                      title={item.label}
                       className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-none border border-white/20 bg-white/[0.06] text-white transition-colors hover:border-blue hover:bg-blue"
                     >
                       <SocialIcon label={item.label} />
                     </a>
-                  ))
-                ) : (
-                  <>
-                    <a
-                      href={`mailto:${settings.contactEmail}`}
-                      aria-label={`Email ${settings.contactEmail}`}
+                  ) : (
+                    <Link
+                      key={item.label}
+                      to="/contact"
+                      aria-label={`${item.label} — Connect with Dexs Digital`}
+                      title={`${item.label} (Connect via Contact / Admin Settings)`}
                       className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-none border border-white/20 bg-white/[0.06] text-white transition-colors hover:border-blue hover:bg-blue"
                     >
-                      <MailIcon />
-                    </a>
-                    {whatsappUrl && (
-                      <a
-                        href={whatsappUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`WhatsApp ${whatsappLabel}`}
-                        className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-none border border-white/20 bg-white/[0.06] text-white transition-colors hover:border-blue hover:bg-blue"
-                      >
-                        <WhatsAppSquareIcon />
-                      </a>
-                    )}
-                  </>
+                      <SocialIcon label={item.label} />
+                    </Link>
+                  ),
                 )}
               </div>
             </div>
@@ -222,7 +202,7 @@ export function Footer({ settings, inert = false }: { settings: SiteSettings; in
       <div className="w-full rounded-none bg-blue pt-4 pb-24 text-xs font-medium tracking-[0.04em] text-white/95 sm:py-4">
         <div className="shell flex flex-col items-start justify-between gap-3 pr-14 sm:flex-row sm:items-center sm:pr-20 lg:pr-24">
           <p className="leading-relaxed">
-            © {new Date().getFullYear()} {settings.siteName} — Digital Growth Partner.
+            © {new Date().getFullYear()} {settings.siteName} — {t.chrome.footerCopyrightTagline}
           </p>
 
           {activeLegal.length > 0 && (

@@ -1,10 +1,11 @@
 import { Link } from 'react-router'
+import { localizeInsightArticle, useLanguage } from '@/i18n'
 import type { InsightArticle } from '@/types'
 import { getAuthorInitials, resolveReadTime } from '@/utils/insightMeta'
 import { resolveMediaUrl } from '@/utils/mediaUrl'
 
 export function InsightArticleCard({
-  article,
+  article: rawArticle,
   index,
   headingTag = 'h2',
 }: {
@@ -12,6 +13,8 @@ export function InsightArticleCard({
   index: number
   headingTag?: 'h2' | 'h3'
 }) {
+  const { lang, t } = useLanguage()
+  const article = localizeInsightArticle(rawArticle, lang)
   const authorName = article.authorName || 'Dexs Editorial Team'
   const readTime = resolveReadTime(article.readTime, undefined, article.excerpt)
   const coverSrc = resolveMediaUrl(article.coverImageUrl)
@@ -64,7 +67,7 @@ export function InsightArticleCard({
         </div>
 
         <span className="inline-flex shrink-0 items-center font-display text-xs font-bold tracking-[0.12em] text-navy uppercase transition-colors group-hover:text-blue">
-          READ →
+          {t.insights.readMore}
         </span>
       </div>
     </Link>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLoaderData } from 'react-router'
 import { usePageMeta } from '@/hooks/usePageMeta'
+import { localizeProjectDetail, useLanguage } from '@/i18n'
 import type { CaseStudySection, ProjectDetail, ProjectGalleryImage } from '@/types'
 import { ArrowIcon } from '@/components/ui/ArrowIcon'
 import { CtaSection } from '@/components/ui/CtaSection'
@@ -53,6 +54,7 @@ function StageImageGrid({
   projectName: string
   onSelect: (imageId: string) => void
 }) {
+  const { t } = useLanguage()
   const count = Math.min(4, images.length)
   if (count === 0) return null
 
@@ -102,7 +104,7 @@ function StageImageGrid({
                 aria-hidden="true"
                 className="absolute top-3.5 right-3.5 z-20 inline-flex rounded-none bg-white/95 px-3 py-1 text-[11px] font-semibold text-navy shadow-xs"
               >
-                Click to Enlarge
+                {t.caseStudy.clickToEnlarge}
               </span>
             </div>
             {img.caption && (
@@ -118,9 +120,11 @@ function StageImageGrid({
 }
 
 export default function CaseStudyPage() {
-  const project = useLoaderData() as ProjectDetail | null
+  const rawProject = useLoaderData() as ProjectDetail | null
+  const { lang, t } = useLanguage()
+  const project = useMemo(() => (rawProject ? localizeProjectDetail(rawProject, lang) : null), [rawProject, lang])
   usePageMeta(
-    project ? `${project.name} | Dexs Digital` : 'Page Not Found | Dexs Digital',
+    project ? `${project.name} | Dexs Digital` : t.meta.notFound.title,
     project?.overview,
     { ogImage: project?.coverImageUrl || project?.overviewImageUrl },
   )
@@ -149,7 +153,7 @@ export default function CaseStudyPage() {
     if (overviewVisualUrl) {
       list.push({
         id: 'overview-hero',
-        tag: '01 / OVERVIEW',
+        tag: t.caseStudy.overviewEyebrow,
         title: project.overviewTitle?.trim() || project.name,
         url: overviewVisualUrl,
         caption: project.overview,
@@ -169,7 +173,7 @@ export default function CaseStudyPage() {
       })
     }
     return list
-  }, [project, displaySections])
+  }, [project, displaySections, t.caseStudy.overviewEyebrow])
 
   const closeLightbox = useCallback(() => {
     setLightboxIndex(null)
@@ -294,8 +298,8 @@ export default function CaseStudyPage() {
         }`}
       >
         <CaseStudySectionHeader
-          eyebrow="MEASURED IMPACT"
-          title={isMarketing ? 'Campaign & Growth Impact' : 'Key Outcomes'}
+          eyebrow={t.caseStudy.outcomesEyebrow}
+          title={isMarketing ? t.caseStudy.outcomesTitleMarketing : t.caseStudy.outcomesTitleWeb}
           titleId="outcomes-heading"
           dark={Boolean(isMarketing)}
           rightSlot={
@@ -304,7 +308,7 @@ export default function CaseStudyPage() {
                 isMarketing ? 'bg-white/10 text-eyebrow-light' : 'bg-white text-blue'
               }`}
             >
-              {project.isFictional ? 'Sample Benchmark' : 'Verified Outcomes'}
+              {project.isFictional ? t.caseStudy.sampleBenchmark : t.caseStudy.verifiedOutcomes}
             </span>
           }
         />
@@ -338,7 +342,7 @@ export default function CaseStudyPage() {
 
         {project.isFictional && (
           <p className={`text-left text-xs ${isMarketing ? 'text-white/65' : 'text-slate'}`}>
-            Concept showcase benchmarks illustrate expected impact targets — no historical client revenue is claimed.
+            {t.caseStudy.conceptFootnote}
           </p>
         )}
       </section>
@@ -367,13 +371,13 @@ export default function CaseStudyPage() {
               className="inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-white/75 transition-colors hover:text-white"
             >
               <span aria-hidden="true">←</span>
-              <span>Back to Work</span>
+              <span>{t.caseStudy.backToWork}</span>
             </Link>
 
             <div>
               <span className="inline-flex rounded-none bg-white/10 px-4 py-1.5 text-xs font-medium tracking-[0.12em] text-eyebrow-light">
                 {project.isFictional
-                  ? `${project.category.toUpperCase()} / CONCEPT SHOWCASE`
+                  ? `${project.category.toUpperCase()} / ${t.caseStudy.conceptShowcase}`
                   : project.category.toUpperCase()}
               </span>
             </div>
@@ -400,7 +404,7 @@ export default function CaseStudyPage() {
                     rel="noopener noreferrer"
                     className="btn-lift inline-flex min-h-11 items-center gap-2 rounded-none bg-blue px-6 py-3 text-sm font-medium text-white hover:bg-blue-hover"
                   >
-                    <span>Visit Live Site</span>
+                    <span>{t.caseStudy.visitLiveSite}</span>
                     <ArrowIcon />
                   </a>
                 )}
@@ -411,7 +415,7 @@ export default function CaseStudyPage() {
                     rel="noopener noreferrer"
                     className="inline-flex min-h-11 items-center gap-2 rounded-none bg-white/10 px-5 py-3 text-sm font-medium text-white hover:bg-white/20"
                   >
-                    <span>View Repository</span>
+                    <span>{t.caseStudy.viewRepository}</span>
                     <ArrowIcon />
                   </a>
                 )}
@@ -439,22 +443,22 @@ export default function CaseStudyPage() {
           }`}
         >
           <div className="flex flex-col items-center justify-center px-5 py-6 text-center md:px-6 md:py-8">
-            <dt className="text-[11px] font-medium tracking-[0.12em] text-slate uppercase">CLIENT</dt>
+            <dt className="text-[11px] font-medium tracking-[0.12em] text-slate uppercase">{t.caseStudy.clientLabel}</dt>
             <dd className="mt-1.5 font-display text-sm font-semibold text-navy sm:text-base">
               {project.clientName || project.industry}
             </dd>
           </div>
           <div className="flex flex-col items-center justify-center px-5 py-6 text-center md:px-6 md:py-8">
-            <dt className="text-[11px] font-medium tracking-[0.12em] text-slate uppercase">INDUSTRY</dt>
+            <dt className="text-[11px] font-medium tracking-[0.12em] text-slate uppercase">{t.caseStudy.industryLabel}</dt>
             <dd className="mt-1.5 font-display text-sm font-semibold text-navy sm:text-base">{project.industry}</dd>
           </div>
           <div className="flex flex-col items-center justify-center px-5 py-6 text-center md:px-6 md:py-8">
-            <dt className="text-[11px] font-medium tracking-[0.12em] text-slate uppercase">SERVICES</dt>
+            <dt className="text-[11px] font-medium tracking-[0.12em] text-slate uppercase">{t.caseStudy.servicesLabel}</dt>
             <dd className="mt-1.5 font-display text-sm font-semibold text-navy sm:text-base">{project.services}</dd>
           </div>
           {hasTimeline && (
             <div className="flex flex-col items-center justify-center px-5 py-6 text-center md:px-6 md:py-8">
-              <dt className="text-[11px] font-medium tracking-[0.12em] text-slate uppercase">TIMELINE</dt>
+              <dt className="text-[11px] font-medium tracking-[0.12em] text-slate uppercase">{t.caseStudy.timelineLabel}</dt>
               <dd className="mt-1.5 font-display text-sm font-semibold text-navy sm:text-base">{project.timeline}</dd>
             </div>
           )}
@@ -464,7 +468,7 @@ export default function CaseStudyPage() {
       {/* 3. 01 / OVERVIEW + Merged Tech Stack */}
       <section id="overview" className="shell space-y-10 py-14 sm:py-20">
         <CaseStudySectionHeader
-          eyebrow="01 / OVERVIEW"
+          eyebrow={t.caseStudy.overviewEyebrow}
           title={overviewHeading}
           rightSlot={
             <p className="max-w-md text-left text-sm leading-[1.65] font-normal text-slate sm:text-base">
@@ -495,7 +499,7 @@ export default function CaseStudyPage() {
               aria-hidden="true"
               className="absolute top-4 right-4 z-20 inline-flex rounded-none bg-white/95 px-3.5 py-1.5 text-[11px] font-semibold text-navy shadow-xs"
             >
-              Click to Enlarge
+              {t.caseStudy.clickToEnlarge}
             </span>
           </button>
         ) : (
@@ -509,9 +513,9 @@ export default function CaseStudyPage() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="inline-flex items-center gap-2 font-sans text-xs font-semibold tracking-[0.16em] text-navy uppercase">
                 <span className="h-1.5 w-1.5 shrink-0 rounded-none bg-blue" aria-hidden="true" />
-                <span>{isMarketing ? 'TOOLS & PLATFORMS' : 'TECH STACK'}</span>
+                <span>{isMarketing ? t.caseStudy.toolsPlatforms : t.caseStudy.techStack}</span>
               </h3>
-              <span className="text-xs font-medium text-slate">{project.stackKeys.length} Core Tools</span>
+              <span className="text-xs font-medium text-slate">{project.stackKeys.length} {t.caseStudy.coreToolsSuffix}</span>
             </div>
             <div className="mx-auto grid max-w-4xl grid-cols-2 justify-items-center gap-6 xs:grid-cols-3 sm:grid-cols-[repeat(auto-fit,minmax(120px,1fr))]">
               {project.stackKeys.map((key) => (
@@ -526,13 +530,11 @@ export default function CaseStudyPage() {
       {displaySections.length > 0 && (
         <section id="process" className="shell space-y-10 border-t border-line/70 py-14 sm:py-20">
           <CaseStudySectionHeader
-            eyebrow="02 / PROCESS"
-            title={isMarketing ? 'How campaigns scale clearly.' : 'From idea to live launch.'}
+            eyebrow={t.caseStudy.processEyebrow}
+            title={isMarketing ? t.caseStudy.processTitleMarketing : t.caseStudy.processTitleWeb}
             rightSlot={
               <p className="max-w-md text-left text-sm leading-[1.65] font-normal text-slate sm:text-base">
-                {isMarketing
-                  ? 'Each stage connects audience strategy, matched creatives, and clear monthly reporting.'
-                  : 'Structured milestones keep design, development, QA, and team handover completely transparent.'}
+                {isMarketing ? t.caseStudy.processDescMarketing : t.caseStudy.processDescWeb}
               </p>
             }
           />
@@ -580,8 +582,8 @@ export default function CaseStudyPage() {
       {!hasAnyStageImages && project.galleryImages.length > 0 && (
         <section id="gallery" className="shell space-y-8 border-t border-line/70 py-14 sm:py-20">
           <CaseStudySectionHeader
-            eyebrow={isMarketing ? 'CREATIVES & FUNNELS' : 'VISUAL WALKTHROUGH'}
-            title={isMarketing ? 'Campaign assets & conversion touchpoints.' : 'Interface & key product screens.'}
+            eyebrow={isMarketing ? t.caseStudy.visualGalleryEyebrowMarketing : t.caseStudy.visualGalleryEyebrowWeb}
+            title={isMarketing ? t.caseStudy.visualGalleryTitleMarketing : t.caseStudy.visualGalleryTitleWeb}
           />
           <ProjectGallery
             images={project.galleryImages}
@@ -595,15 +597,15 @@ export default function CaseStudyPage() {
       {project.related.length > 0 && (
         <section aria-labelledby="continue-exploring-heading" className="shell space-y-8 border-t border-line/70 py-14 sm:py-20">
           <CaseStudySectionHeader
-            eyebrow="NEXT IN PORTFOLIO"
-            title="Continue Exploring"
+            eyebrow={t.caseStudy.nextPortfolioEyebrow}
+            title={t.caseStudy.continueExploring}
             titleId="continue-exploring-heading"
             rightSlot={
               <Link
                 to="/work"
                 className="inline-flex min-h-11 items-center gap-2 rounded-none bg-ice px-5 text-xs font-semibold text-navy hover:bg-soft/70 hover:text-blue"
               >
-                <span>Browse All Work</span>
+                <span>{t.caseStudy.browseAllWork}</span>
                 <span aria-hidden="true">→</span>
               </Link>
             }
@@ -616,7 +618,7 @@ export default function CaseStudyPage() {
         </section>
       )}
 
-      <CtaSection title="Ready to build something measurable?" />
+      <CtaSection title={t.caseStudy.ctaTitle} />
 
       {/* Lightbox Modal for Stage & Overview Images */}
       {activeLightbox && (
@@ -651,20 +653,20 @@ export default function CaseStudyPage() {
                           prev === null ? 0 : (prev - 1 + lightboxPhotos.length) % lightboxPhotos.length,
                         )
                       }
-                      aria-label="Previous image"
+                      aria-label={t.caseStudy.lightboxPrev}
                       className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-none bg-white/10 px-4 text-xs font-semibold text-white hover:bg-white/20"
                     >
-                      Previous
+                      {t.caseStudy.lightboxPrev}
                     </button>
                     <button
                       type="button"
                       onClick={() =>
                         setLightboxIndex((prev) => (prev === null ? 0 : (prev + 1) % lightboxPhotos.length))
                       }
-                      aria-label="Next image"
+                      aria-label={t.caseStudy.lightboxNext}
                       className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-none bg-white/10 px-4 text-xs font-semibold text-white hover:bg-white/20"
                     >
-                      Next
+                      {t.caseStudy.lightboxNext}
                     </button>
                   </>
                 )}
@@ -672,10 +674,10 @@ export default function CaseStudyPage() {
                   ref={closeBtnRef}
                   type="button"
                   onClick={closeLightbox}
-                  aria-label="Close lightbox"
+                  aria-label={t.caseStudy.lightboxClose}
                   className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-none bg-blue px-4 text-xs font-semibold text-white hover:bg-blue-hover"
                 >
-                  Close
+                  {t.caseStudy.lightboxClose}
                 </button>
               </div>
             </div>
